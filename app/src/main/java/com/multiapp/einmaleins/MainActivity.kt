@@ -16,6 +16,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         render()
+        Updater.checkOnce(this)
     }
 
     private fun render() {
@@ -58,6 +59,8 @@ class MainActivity : Activity() {
             },
             fullWidth(24),
         )
+
+        root.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, 0xFF9E9E9E.toInt()), fullWidth(16))
 
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
     }

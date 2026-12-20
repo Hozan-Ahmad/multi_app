@@ -6,9 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Jede neue Version bekommt eine höhere Nummer, damit die App das Update erkennt.
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -19,8 +25,20 @@ jobs:
       - name: Tests
         run: ./gradlew test --no-daemon
       - name: APK bauen
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk einmaleins-held.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Einmaleins-Held-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: einmaleins-held.apk
+      # Nur Versionen auf main werden veröffentlicht – von dort holt sich die App ihre Updates.
+      - name: Neue Version veröffentlichen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION_CODE}" einmaleins-held.apk \
+            --title "Einmaleins-Held 1.${VERSION_CODE}" \
+            --notes "Automatisch gebaut aus ${GITHUB_SHA::7}." \
+            --latest

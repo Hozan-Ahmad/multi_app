@@ -11,13 +11,34 @@ android {
         applicationId = "com.multiapp.einmaleins"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Auf GitHub wird die Versionsnummer automatisch hochgezählt (siehe .github/workflows/build.yml).
+        val code = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+        versionCode = code
+        versionName = "1.$code"
+        buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/Hozan-Ahmad/multi_app/releases/latest\"")
+    }
+
+    // Alle Versionen werden mit demselben Schlüssel signiert, damit Updates über die alte App installiert werden können.
+    signingConfigs {
+        create("app") {
+            storeFile = file("einmaleins.keystore")
+            storePassword = "einmaleins"
+            keyAlias = "einmaleins"
+            keyPassword = "einmaleins"
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("app")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("app")
         }
     }
     compileOptions {
@@ -31,4 +52,6 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // org.json steckt in Android, für Tests auf dem PC braucht es die echte Bibliothek.
+    testImplementation("org.json:json:20240303")
 }

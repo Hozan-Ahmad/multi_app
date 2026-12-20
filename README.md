@@ -16,14 +16,22 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🔁 Schwierige Aufgaben:** Alle Aufgaben, die einmal falsch waren, werden gesammelt und können gezielt geübt werden.
   Wird eine davon ohne Fehler gelöst, verschwindet sie aus der Liste.
 
-Die App braucht kein Internet, keine Werbung, keine Berechtigungen.
+Keine Werbung. Internet wird nur genutzt, um nach Updates zu schauen.
 
 ## App auf das Handy bringen
 
-1. Auf GitHub im Reiter **Actions** den neuesten Lauf von „APK bauen“ öffnen.
-2. Unten bei **Artifacts** `Einmaleins-Held-APK` herunterladen und entpacken.
-3. Die Datei `app-debug.apk` aufs Android-Handy kopieren und öffnen
-   (beim ersten Mal „Installation aus unbekannten Quellen“ erlauben).
+1. Auf GitHub unter **Releases** die neueste Version öffnen und `einmaleins-held.apk` herunterladen.
+2. Die Datei auf dem Android-Handy öffnen (beim ersten Mal „Installation aus unbekannten Quellen“ erlauben).
+
+## Automatische Updates
+
+Jede Änderung, die in `main` landet, wird von GitHub Actions gebaut und als neues Release veröffentlicht
+(Versionsnummer = Nummer des Laufs). Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version,
+erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
+Sterne und gespeicherte Aufgaben bleiben erhalten. Dafür muss das GitHub-Projekt öffentlich sein.
+
+Alle Versionen sind mit `app/einmaleins.keystore` signiert, damit Android sie als Update derselben App akzeptiert.
+Der Schlüssel liegt bewusst im Projekt (diese App speichert keine schützenswerten Daten).
 
 ## Selbst bauen
 
