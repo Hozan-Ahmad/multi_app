@@ -2,6 +2,8 @@
 
 Stand: 21.12.2026 · Branch `erklaeren-grundlage`
 
+**Entwürfe zum Anschauen:** Claude-Design-Projekt „Mathe-Held: Entwürfe“ (https://claude.ai/artifact/8XHcsTWzoFiDDFkb7dKfLU), dritte Reihe. Gemeint sind dort `Thema.dc.html` (gelbe Karte „So geht's“), `ErklaerA.dc.html` (Erklär-Bildschirm, gewählt) und `ErklaerB.dc.html` (Vorlage für „Probier selbst“). Die Entwürfe zeigen Brüche als Beispiel. Aufbau, Farben und Abstände gelten genauso für Multiplizieren und Dividieren.
+
 ## Worum es geht
 
 Die App soll künftig jedes Kind in der **Volksschule (1.–4. Klasse)** und der **Mittelschule (1.–4. Klasse)** begleiten. Sie soll nicht nur üben lassen, sondern neue Themen auch **erklären**.
@@ -83,12 +85,14 @@ Nach Schritt 1 gibt es nur zwei Themen, beide in der **2. Klasse Volksschule**: 
 
 - **Oben:** ein X zum Schließen, vier Fortschritts-Striche (bereits gesehene Schritte sind in der Farbe des Themas) und „1 von 4“.
 - **In der Mitte:** eine weiße Karte mit Titel, **Bild**, **Rechnung** und **höchstens 2–3 kurzen Sätzen**. Wichtige Wörter sind fett.
-- **Farbregel in Rechnungen:** Zahlen, die zu angemalten Teilen im Bild gehören, haben die Farbe dieser Teile (blau bzw. pink). Alles andere ist dunkel. Bei Brüchen später heißt das: **Zähler farbig, Nenner dunkel**.
+- **Farbregel in Rechnungen:** Zahlen, die zu angemalten Teilen im Bild gehören, haben die Farbe dieser Teile (blau bzw. pink). Alles andere ist dunkel. Bei Brüchen später heißt das: **Zähler farbig, Nenner dunkel**. Welche Zahlen genau farbig sind, steht unten bei jedem Schritt: Sie sind dort **fett und mit (farbig) markiert**. Rechnungen werden deshalb im Code so gespeichert, dass einzelne Zahlen eine Farbe bekommen können, nicht als einfacher Text. *(Entscheidung des Bauenden, vom Vater noch zu prüfen.)*
 - **Schritt 4** ist immer die gelbe **„Merke!“-Karte** mit dem Mathe-Held und 2–3 Regeln.
-- **Danach** folgt die Karte **„Probier selbst“**: eine Aufgabe mit drei Antwort-Knöpfen.
+- **Danach** folgt als fünfte Seite die Karte **„Probier selbst“**: eine Aufgabe mit drei Antwort-Knöpfen.
   - Richtige Antwort: grüne Meldung „Richtig! …“.
   - Falsche Antwort: orange Meldung „Fast! …“ mit dem Lösungsweg. Das Kind darf noch einmal wählen.
-- **Unten:** „Zurück“ und „Weiter“. Auf der letzten Karte steht statt „Weiter“ der grüne Knopf **„Jetzt üben!“**. Er führt zurück auf die Seite des Themas, wo das Kind eine Reihe oder „Alles gemischt“ wählt.
+  - Oben sind dann alle vier Striche gefüllt, und statt „x von 4“ steht „Probier selbst“.
+- **Unten:** „Zurück“ und „Weiter“. Nur auf der Seite „Probier selbst“ steht statt „Weiter“ der grüne Knopf **„Jetzt üben!“**. Er ist immer antippbar, auch ohne richtige Antwort, damit kein Kind hängen bleibt. Er führt zurück auf die Seite des Themas, wo das Kind eine Reihe oder „Alles gemischt“ wählt. *(Entscheidung des Bauenden.)*
+- „Zurück“ von „Probier selbst“ und wieder „Weiter“ lässt die gewählte Antwort stehen. Erst beim neuen Öffnen der Erklärung ist sie wieder leer.
 - Die Erklärung bringt **keine Sterne** und zählt nicht zum Tagesziel. Sie lässt sich jederzeit wieder öffnen.
 - Die Bilder werden in der App gezeichnet (Punkte, Äpfel, Balken). Es gibt keine Fotos und keine neuen Bibliotheken.
 
@@ -96,8 +100,8 @@ Nach Schritt 1 gibt es nur zwei Themen, beide in der **2. Klasse Volksschule**: 
 
 **Multiplizieren**
 
-1. **Mal heißt: gleich viel, mehrmals.** Bild: 3 Reihen mit je 4 blauen Punkten. Rechnung: 3 × 4 = 4 + 4 + 4 = 12. Text: „3 × 4 heißt: 3-mal die 4. Zähl alle Punkte – es sind 12.“
-2. **Tauschen erlaubt.** Bild: dieselben 12 Punkte, einmal als 3 Reihen zu 4 und einmal als 4 Reihen zu 3. Rechnung: 3 × 4 = 4 × 3 = 12. Text: „Du darfst die Zahlen tauschen. Das Ergebnis bleibt gleich. Nimm die Aufgabe, die du leichter findest.“
+1. **Mal heißt: gleich viel, mehrmals.** Bild: 3 Reihen mit je 4 blauen Punkten. Rechnung: 3 × **4 (farbig)** = **4 (farbig)** + **4 (farbig)** + **4 (farbig)** = 12. Jede blaue 4 steht für eine Reihe Punkte. Text: „3 × 4 heißt: 3-mal die 4. Zähl alle Punkte – es sind 12.“
+2. **Tauschen erlaubt.** Bild: dieselben 12 Punkte, einmal als 3 Reihen zu 4 und einmal als 4 Reihen zu 3. Rechnung: 3 × 4 = 4 × 3 = 12, alles dunkel (hier geht es um das Tauschen, nicht um einzelne Punkte). Text: „Du darfst die Zahlen tauschen. Das Ergebnis bleibt gleich. Nimm die Aufgabe, die du leichter findest.“
 3. **Tricks.** Kein großes Bild, dafür drei kleine Zeilen:
    - „Mal 10: eine 0 anhängen – 7 × 10 = 70“
    - „Mal 5: die Hälfte von mal 10 – 7 × 5 = 35“
@@ -112,8 +116,8 @@ Probier selbst: **4 × 5 = ?** Antworten 9 · **20** · 45.
 
 **Dividieren**
 
-1. **Teilen heißt: gerecht verteilen.** Bild: 12 Äpfel, verteilt auf 3 Teller mit je 4 Äpfeln. Rechnung: 12 : 3 = 4. Text: „12 Äpfel für 3 Kinder. Jedes Kind bekommt gleich viele: 4.“
-2. **Die Mal-Aufgabe hilft.** Bild: dieselben 3 Teller zu 4. Rechnung: 12 : 3 = 4, weil 3 × 4 = 12. Text: „Frag dich: Wie oft passt die 3 in die 12? Die Einmaleins-Reihe verrät es dir.“
+1. **Teilen heißt: gerecht verteilen.** Bild: 12 Äpfel, verteilt auf 3 Teller mit je 4 Äpfeln. Rechnung: 12 : 3 = **4 (farbig)**. Die pinke 4 sind die Äpfel auf einem Teller, den das Bild hervorhebt. Text: „12 Äpfel für 3 Kinder. Jedes Kind bekommt gleich viele: 4.“
+2. **Die Mal-Aufgabe hilft.** Bild: dieselben 3 Teller zu 4. Rechnung: 12 : 3 = **4 (farbig)**, weil 3 × **4 (farbig)** = 12. Text: „Frag dich: Wie oft passt die 3 in die 12? Die Einmaleins-Reihe verrät es dir.“
 3. **Tricks.** Drei kleine Zeilen:
    - „Durch 10: die 0 wegnehmen – 70 : 10 = 7“
    - „Durch 2: die Hälfte – 16 : 2 = 8“
@@ -159,3 +163,8 @@ Die Klassen sind eine feste Liste in der Reihenfolge VS1 … VS4, MS1 … MS4. D
 - Wie die Bilder genau gezeichnet werden (eigene Zeichenfläche im Code oder einfache Formen), solange sie ohne neue Bibliothek auskommen und zum bisherigen Stil passen.
 - Wie der Code für Themen und Klassen genau heißt und aufgeteilt ist.
 - Kleine Abstände und Schriftgrößen, passend zu den bisherigen Bildschirmen.
+
+## Entscheidungen nach der Prüfung (vom Bauenden getroffen)
+
+- **Tests für die Klasse ohne neue Bibliothek:** Robolectric oder Ähnliches wird nicht hinzugefügt, auch nicht nur für Tests. Die Regeln für die Klasse (Kurzform lesen und schreiben, Standard VS2, Name des Eintrags `grade_<id>`, eigene Klasse oder „Wiederholen“) kommen in reine Kotlin-Funktionen ohne Android, so wie heute `ProfileRules`, und werden dort getestet. `Profiles` ruft diese Funktionen nur auf. Der Teil von `Profiles`, der die Sterne betrifft (`progressFile`), bleibt unverändert.
+- **Farbige Zahlen und „Probier selbst“:** siehe Abschnitt 4 und 5.
