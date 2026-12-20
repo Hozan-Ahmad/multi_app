@@ -13,6 +13,7 @@ import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.op
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 
@@ -25,6 +26,7 @@ class QuizActivity : Activity() {
     private lateinit var sounds: Sounds
     private var mode = MODE_TABLE
     private var table = 0
+    private var op = Op.MULTIPLY
     private var input = ""
     private var locked = false
     private val handler = Handler(Looper.getMainLooper())
@@ -40,6 +42,7 @@ class QuizActivity : Activity() {
         sounds = Sounds(progress)
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_TABLE
         table = intent.getIntExtra(EXTRA_TABLE, 1)
+        op = intent.op
         startRound()
     }
 
@@ -52,14 +55,14 @@ class QuizActivity : Activity() {
     private fun accent(): Int = when (mode) {
         MODE_TABLE -> Ui.TABLE_COLORS[table - 1]
         MODE_HARD -> Ui.ORANGE
-        else -> Ui.PURPLE
+        else -> Ui.color(op)
     }
 
     private fun startRound() {
         val facts = when (mode) {
-            MODE_TABLE -> Fact.forTable(table)
-            MODE_HARD -> progress.hardFacts().shuffled().take(15)
-            else -> Fact.mixed(15)
+            MODE_TABLE -> Fact.forTable(table, op = op)
+            MODE_HARD -> progress.hardFacts(op).shuffled().take(15)
+            else -> Fact.mixed(15, op = op)
         }
         if (facts.isEmpty()) {
             finish()
@@ -74,7 +77,7 @@ class QuizActivity : Activity() {
     private fun buildQuizScreen() {
         val root = column()
         val title = when (mode) {
-            MODE_TABLE -> "${table}er-Reihe"
+            MODE_TABLE -> op.tableTitle(table)
             MODE_HARD -> "Schwierige Aufgaben"
             else -> "Alles gemischt"
         }
@@ -124,7 +127,7 @@ class QuizActivity : Activity() {
         input = ""
         locked = false
         counterView.text = "Geschafft: ${session.solved} von ${session.total}"
-        questionView.text = "${fact.a} × ${fact.b} = ?"
+        questionView.text = "${fact.question} = ?"
         answerView.text = ""
         answerView.setTextColor(Ui.TEXT)
         feedbackView.text = ""
@@ -151,12 +154,12 @@ class QuizActivity : Activity() {
             answerView.setTextColor(Ui.GREEN)
             feedbackView.setTextColor(Ui.GREEN)
             feedbackView.text = PRAISE.random()
-            questionView.text = "${fact.a} × ${fact.b} = ${fact.result}"
+            questionView.text = "${fact.question} = ${fact.result}"
             handler.postDelayed({ showQuestion() }, 900)
         } else {
             answerView.setTextColor(Ui.RED)
             feedbackView.setTextColor(Ui.RED)
-            feedbackView.text = "Fast! Richtig ist ${fact.a} × ${fact.b} = ${fact.result}.\nDiese Aufgabe kommt gleich nochmal."
+            feedbackView.text = "Fast! Richtig ist ${fact.question} = ${fact.result}.\nDiese Aufgabe kommt gleich nochmal."
             handler.postDelayed({ showQuestion() }, 2600)
         }
     }
@@ -170,7 +173,7 @@ class QuizActivity : Activity() {
             val missedKeys = missed.map { it.key }.toSet()
             progress.removeHard(played.filter { it.key !in missedKeys })
         }
-        if (mode == MODE_TABLE) progress.saveStars(table, stars)
+        if (mode == MODE_TABLE) progress.saveStars(op, table, stars)
         val goalBefore = progress.dailyGoal().goalReached(progress.today())
         val goal = progress.roundFinished()
         val today = progress.today()
@@ -189,7 +192,7 @@ class QuizActivity : Activity() {
             fullWidth(12),
         )
         if (missed.isNotEmpty()) {
-            val list = missed.joinToString("\n") { "${it.a} × ${it.b} = ${it.result}" }
+            val list = missed.joinToString("\n") { "${it.question} = ${it.result}" }
             root.addView(label("Diese Aufgaben üben wir noch:\n$list", 18f, Ui.ORANGE), fullWidth(12))
         }
         val goalText = if (!goalBefore && goal.goalReached(today)) {

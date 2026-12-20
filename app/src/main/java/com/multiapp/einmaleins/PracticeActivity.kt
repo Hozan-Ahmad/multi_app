@@ -8,10 +8,12 @@ import com.multiapp.einmaleins.Ui.cell
 import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.op
 import com.multiapp.einmaleins.Ui.row
+import com.multiapp.einmaleins.Ui.withOp
 
-/** Multiplizieren: Reihe auswählen, gemischt üben, Fehler wiederholen, Fortschritts-Tafel. */
-class MultiplyActivity : Activity() {
+/** Menü einer Rechenart (Multiplizieren oder Dividieren): Reihe auswählen, gemischt üben, Fehler wiederholen, Fortschritts-Tafel. */
+class PracticeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
@@ -19,36 +21,38 @@ class MultiplyActivity : Activity() {
     }
 
     private fun render() {
+        val op = intent.op
         val progress = Progress(this)
         val root = column()
 
-        root.addView(label("✖️ Multiplizieren", 32f, Ui.PURPLE, bold = true))
-        root.addView(label("⭐ ${progress.totalStars()} von 30 Sternen", 20f), fullWidth(4))
-        root.addView(label("Welche Reihe möchtest du üben?", 18f), fullWidth(20))
+        root.addView(label("${op.icon} ${op.title}", 32f, Ui.color(op), bold = true))
+        root.addView(label("⭐ ${progress.totalStars(op)} von 30 Sternen", 20f), fullWidth(4))
+        root.addView(label(if (op == Op.DIVIDE) "Durch welche Zahl möchtest du teilen?" else "Welche Reihe möchtest du üben?", 18f), fullWidth(20))
 
         for (r in 0 until 5) {
             val line = row()
             for (c in 0 until 2) {
                 val n = r * 2 + c + 1
-                val text = "${n}er-Reihe\n${Ui.starText(progress.stars(n))}"
+                val name = if (op == Op.DIVIDE) ": $n" else op.tableTitle(n)
+                val text = "$name\n${Ui.starText(progress.stars(op, n))}"
                 line.addView(bigButton(text, Ui.TABLE_COLORS[n - 1], 20f) { openTable(n) }, cell())
             }
             root.addView(line, fullWidth(0))
         }
 
         root.addView(
-            bigButton("🎲  Alles gemischt", Ui.PURPLE) { startQuiz(QuizActivity.MODE_MIX, 0) },
+            bigButton("🎲  Alles gemischt", Ui.color(op)) { startQuiz(QuizActivity.MODE_MIX, 0) },
             fullWidth(18),
         )
 
         root.addView(
             bigButton("📊  Meine Fortschritts-Tafel", Ui.GREEN) {
-                startActivity(Intent(this, ProgressActivity::class.java))
+                startActivity(Intent(this, ProgressActivity::class.java).withOp(op))
             },
             fullWidth(12),
         )
 
-        val hard = progress.hardFacts().size
+        val hard = progress.hardFacts(op).size
         if (hard > 0) {
             root.addView(
                 bigButton("🔁  Schwierige Aufgaben üben ($hard)", Ui.ORANGE) {
@@ -64,12 +68,13 @@ class MultiplyActivity : Activity() {
     }
 
     private fun openTable(n: Int) {
-        startActivity(Intent(this, TableActivity::class.java).putExtra(TableActivity.EXTRA_TABLE, n))
+        startActivity(Intent(this, TableActivity::class.java).withOp(intent.op).putExtra(TableActivity.EXTRA_TABLE, n))
     }
 
     private fun startQuiz(mode: String, table: Int) {
         startActivity(
             Intent(this, QuizActivity::class.java)
+                .withOp(intent.op)
                 .putExtra(QuizActivity.EXTRA_MODE, mode)
                 .putExtra(QuizActivity.EXTRA_TABLE, table),
         )

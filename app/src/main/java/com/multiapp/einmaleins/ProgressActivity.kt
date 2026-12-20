@@ -10,6 +10,7 @@ import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.op
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 
@@ -18,27 +19,30 @@ class ProgressActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val op = intent.op
         val progress = Progress(this)
         val hardKeys = progress.hardKeys()
         val root = column().apply { setPadding(dp(8), dp(24), dp(8), dp(24)) }
 
-        root.addView(label("Meine Fortschritts-Tafel", 26f, Ui.PURPLE, bold = true))
+        root.addView(label("${op.icon} Meine Fortschritts-Tafel", 26f, Ui.color(op), bold = true))
 
-        // Jede Aufgabe zählt einmal (3 × 7 und 7 × 3 sind dieselbe) – das sind 55 Stück.
-        val unique = (1..10).flatMap { a -> (a..10).map { b -> Fact(a, b) } }
+        // Beim Geteilt steht links, durch welche Zahl geteilt wird, und oben das Ergebnis.
+        fun factAt(r: Int, c: Int) = if (op == Op.DIVIDE) Fact(r * c, r, op) else Fact(r, c)
+        // Jede Aufgabe zählt einmal: 55 Malaufgaben (3 × 7 und 7 × 3 sind dieselbe) oder 100 Geteilt-Aufgaben.
+        val unique = (1..10).flatMap { r -> (1..10).map { c -> factAt(r, c) } }.distinctBy { it.key }
         val known = unique.count { progress.mastery(it, hardKeys) == Mastery.KNOWN }
         root.addView(label("✅ $known von ${unique.size} Aufgaben sitzen schon!", 18f), fullWidth(6))
 
-        val info = label("Tippe auf ein Feld.", 18f, bold = true).apply { minLines = 2 }
+        val info = label(if (op == Op.DIVIDE) "Links steht, durch welche Zahl du teilst.\nTippe auf ein Feld." else "Tippe auf ein Feld.", 18f, bold = true).apply { minLines = 2 }
 
         for (r in 0..10) {
             val line = row()
             for (c in 0..10) {
                 val cell = when {
-                    r == 0 && c == 0 -> header("×")
+                    r == 0 && c == 0 -> header(op.symbol)
                     r == 0 -> header("$c")
                     c == 0 -> header("$r")
-                    else -> factCell(Fact(r, c), progress.mastery(Fact(r, c), hardKeys), info)
+                    else -> factCell(factAt(r, c), progress.mastery(factAt(r, c), hardKeys), info)
                 }
                 line.addView(cell, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(1), dp(1), dp(1), dp(1)) })
             }
@@ -67,7 +71,7 @@ class ProgressActivity : Activity() {
     private fun header(text: String): TextView = label(text, 13f, Ui.PURPLE, bold = true)
 
     private fun factCell(fact: Fact, mastery: Mastery, info: TextView): TextView =
-        label("${fact.result}", 12f, Ui.TEXT).apply {
+        label("${if (fact.op == Op.DIVIDE) fact.a else fact.result}", 12f, Ui.TEXT).apply {
             background = rounded(color(mastery), 6)
             setOnClickListener {
                 val state = when (mastery) {
@@ -76,7 +80,7 @@ class ProgressActivity : Activity() {
                     Mastery.HARD -> "ist noch schwierig – üben wir! 🔁"
                     Mastery.NEW -> "noch nicht geübt"
                 }
-                info.text = "${fact.a} × ${fact.b} = ${fact.result}\n$state"
+                info.text = "${fact.question} = ${fact.result}\n$state"
             }
         }
 

@@ -9,17 +9,17 @@ class Progress(context: Context) {
         context.getSharedPreferences(ProfileRules.progressFile(context.currentProfileId), Context.MODE_PRIVATE)
     }
 
-    fun stars(table: Int): Int = prefs.getInt("stars_$table", 0)
+    fun stars(op: Op, table: Int): Int = prefs.getInt(op.starsKey(table), 0)
 
-    fun saveStars(table: Int, stars: Int) {
-        if (stars > stars(table)) prefs.edit().putInt("stars_$table", stars).apply()
+    fun saveStars(op: Op, table: Int, stars: Int) {
+        if (stars > stars(op, table)) prefs.edit().putInt(op.starsKey(table), stars).apply()
     }
 
     var soundOn: Boolean
         get() = prefs.getBoolean("sound", true)
         set(value) = prefs.edit().putBoolean("sound", value).apply()
 
-    fun totalStars(): Int = (1..10).sumOf { stars(it) }
+    fun totalStars(op: Op): Int = (1..10).sumOf { stars(op, it) }
 
     // --- Fortschritts-Tafel ---
 
@@ -65,8 +65,8 @@ class Progress(context: Context) {
         return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
     }
 
-    fun hardFacts(): List<Fact> =
-        prefs.getStringSet("hard", emptySet())!!.mapNotNull { Fact.fromKey(it) }
+    fun hardFacts(op: Op): List<Fact> =
+        prefs.getStringSet("hard", emptySet())!!.mapNotNull { Fact.fromKey(it) }.filter { it.op == op }
 
     fun addHard(facts: Collection<Fact>) {
         if (facts.isEmpty()) return
