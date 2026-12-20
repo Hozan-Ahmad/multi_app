@@ -27,6 +27,9 @@
         <activity
             android:name=".QuizActivity"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".ProgressActivity"
+            android:screenOrientation="portrait" />
         <receiver
             android:name=".InstallReceiver"
             android:exported="false" />

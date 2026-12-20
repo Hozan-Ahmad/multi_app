@@ -144,7 +144,9 @@ class QuizActivity : Activity() {
         val value = input.toIntOrNull() ?: return
         val fact = session.current ?: return
         locked = true
-        if (session.answer(value)) {
+        val correct = session.answer(value)
+        progress.record(fact, correct)
+        if (correct) {
             sounds.playCorrect()
             answerView.setTextColor(Ui.GREEN)
             feedbackView.setTextColor(Ui.GREEN)
@@ -169,6 +171,9 @@ class QuizActivity : Activity() {
             progress.removeHard(played.filter { it.key !in missedKeys })
         }
         if (mode == MODE_TABLE) progress.saveStars(table, stars)
+        val goalBefore = progress.dailyGoal().goalReached(progress.today())
+        val goal = progress.roundFinished()
+        val today = progress.today()
 
         val root = column()
         root.addView(label(if (stars == 3) "🏆" else if (stars == 2) "🎉" else "💪", 80f), fullWidth(30))
@@ -187,12 +192,28 @@ class QuizActivity : Activity() {
             val list = missed.joinToString("\n") { "${it.a} × ${it.b} = ${it.result}" }
             root.addView(label("Diese Aufgaben üben wir noch:\n$list", 18f, Ui.ORANGE), fullWidth(12))
         }
+        val goalText = if (!goalBefore && goal.goalReached(today)) {
+            "🎯 Tagesziel geschafft!\n🔥 ${goal.currentStreak(today)} ${days(goal.currentStreak(today))} hintereinander"
+        } else if (!goal.goalReached(today)) {
+            "🎯 Tagesziel: ${goal.roundsOn(today)} von ${DailyGoal.GOAL} Runden – noch ${DailyGoal.GOAL - goal.roundsOn(today)}!"
+        } else {
+            "🎯 Tagesziel heute schon geschafft – super fleißig!"
+        }
+        root.addView(
+            label(goalText, 20f, Ui.TEXT, bold = true).apply {
+                background = rounded(0xFFFFFFFF.toInt(), 16)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            },
+            fullWidth(18),
+        )
         root.addView(bigButton("🔄  Nochmal", accent()) { startRound() }, fullWidth(28))
         root.addView(bigButton("🏠  Zur Startseite", Ui.TEXT) { finish() }, fullWidth(12))
         setContentView(android.widget.ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
     }
 
     companion object {
+        fun days(n: Int): String = if (n == 1) "Tag" else "Tage"
+
         const val EXTRA_MODE = "mode"
         const val EXTRA_TABLE = "table"
         const val MODE_TABLE = "table"
