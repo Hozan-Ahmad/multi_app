@@ -25,7 +25,7 @@
             android:name=".HubActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".MultiplyActivity"
+            android:name=".PracticeActivity"
             android:screenOrientation="portrait" />
         <activity
             android:name=".TableActivity"

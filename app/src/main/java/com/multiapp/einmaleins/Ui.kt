@@ -1,6 +1,7 @@
 package com.multiapp.einmaleins
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -18,6 +19,16 @@ object Ui {
     const val GREEN = 0xFF43A047.toInt()
     const val RED = 0xFFE53935.toInt()
     const val ORANGE = 0xFFFB8C00.toInt()
+
+    private const val TEAL = 0xFF00897B.toInt()
+
+    /** Erkennungsfarbe der Rechenart. */
+    fun color(op: Op): Int = if (op == Op.DIVIDE) TEAL else PURPLE
+
+    /** Gibt die Rechenart an den nächsten Bildschirm weiter. */
+    fun Intent.withOp(op: Op): Intent = putExtra(EXTRA_OP, op.name)
+    val Intent.op: Op get() = Op.entries.firstOrNull { it.name == getStringExtra(EXTRA_OP) } ?: Op.MULTIPLY
+    private const val EXTRA_OP = "op"
 
     /** Fröhliche Farben für die Reihen 1 bis 10. */
     val TABLE_COLORS = intArrayOf(

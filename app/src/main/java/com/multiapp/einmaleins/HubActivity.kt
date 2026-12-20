@@ -11,8 +11,9 @@ import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.label
 import com.multiapp.einmaleins.Ui.rounded
+import com.multiapp.einmaleins.Ui.withOp
 
-/** Hauptmenü eines Kindes: Übungsart wählen. Neue Übungen (z. B. Dividieren) kommen hier dazu. */
+/** Hauptmenü eines Kindes: Übungsart wählen. Neue Übungen kommen hier dazu. */
 class HubActivity : Activity() {
 
     override fun onResume() {
@@ -30,13 +31,14 @@ class HubActivity : Activity() {
         root.addView(goalCard(progress), fullWidth(16))
         root.addView(label("Was möchtest du üben?", 20f), fullWidth(20))
 
-        root.addView(
-            bigButton("✖️  Multiplizieren\n⭐ ${progress.totalStars()} von 30", Ui.PURPLE, 24f) {
-                startActivity(Intent(this, MultiplyActivity::class.java))
-            },
-            fullWidth(12),
-        )
-        root.addView(comingSoon("➗  Dividieren"), fullWidth(12))
+        for (op in Op.entries) {
+            root.addView(
+                bigButton("${op.icon}  ${op.title}\n⭐ ${progress.totalStars(op)} von 30", Ui.color(op), 24f) {
+                    startActivity(Intent(this, PracticeActivity::class.java).withOp(op))
+                },
+                fullWidth(12),
+            )
+        }
         root.addView(comingSoon("➕  Weitere Übungen"), fullWidth(12))
 
         root.addView(

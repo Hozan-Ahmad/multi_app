@@ -10,7 +10,9 @@ import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.op
 import com.multiapp.einmaleins.Ui.rounded
+import com.multiapp.einmaleins.Ui.withOp
 
 /**
  * Zeigt eine Reihe zum Lernen. Die Ergebnisse können versteckt werden;
@@ -19,17 +21,19 @@ import com.multiapp.einmaleins.Ui.rounded
 class TableActivity : Activity() {
 
     private var table = 1
+    private var op = Op.MULTIPLY
     private var hidden = false
     private val resultViews = mutableListOf<TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         table = intent.getIntExtra(EXTRA_TABLE, 1)
+        op = intent.op
         val color = Ui.TABLE_COLORS[table - 1]
         val root = column()
 
-        root.addView(label("Die ${table}er-Reihe", 32f, color, bold = true))
-        root.addView(label(trick(table), 17f), fullWidth(8))
+        root.addView(label(if (op == Op.DIVIDE) op.tableTitle(table) else "Die ${op.tableTitle(table)}", 32f, color, bold = true))
+        root.addView(label(if (op == Op.DIVIDE) divideTrick(table) else trick(table), 17f), fullWidth(8))
 
         for (i in 1..10) {
             val line = label("", 26f, bold = true).apply {
@@ -54,6 +58,7 @@ class TableActivity : Activity() {
             bigButton("✏️  Jetzt üben!", color, 24f) {
                 startActivity(
                     Intent(this, QuizActivity::class.java)
+                        .withOp(op)
                         .putExtra(QuizActivity.EXTRA_MODE, QuizActivity.MODE_TABLE)
                         .putExtra(QuizActivity.EXTRA_TABLE, table),
                 )
@@ -68,8 +73,20 @@ class TableActivity : Activity() {
         resultViews.forEachIndexed { idx, view -> view.text = rowText(idx + 1, show = !hidden) }
     }
 
-    private fun rowText(i: Int, show: Boolean): String =
-        "$i × $table = " + if (show) "${i * table}" else "?"
+    private fun rowText(i: Int, show: Boolean): String {
+        val fact = if (op == Op.DIVIDE) Fact(i * table, table, op) else Fact(i, table)
+        return "${fact.question} = " + if (show) "${fact.result}" else "?"
+    }
+
+    private fun divideTrick(n: Int): String = when (n) {
+        1 -> "Tipp: Geteilt durch 1 ändert die Zahl nicht."
+        2 -> "Tipp: Geteilt durch 2 heißt halbieren."
+        4 -> "Tipp: Geteilt durch 4 heißt zweimal halbieren."
+        5 -> "Tipp: Geteilt durch 10 rechnen und dann verdoppeln."
+        8 -> "Tipp: Geteilt durch 8 heißt dreimal halbieren."
+        10 -> "Tipp: Geteilt durch 10 – einfach eine 0 weglassen!"
+        else -> "Tipp: Denk an die ${n}er-Reihe: $n × ? ergibt die große Zahl."
+    }
 
     private fun trick(n: Int): String = when (n) {
         1 -> "Tipp: Mal 1 ändert die Zahl nicht."
