@@ -1,6 +1,7 @@
 package com.multiapp.einmaleins
 
 import android.content.Context
+import java.util.TimeZone
 
 /** Speichert Sterne pro Reihe und die Aufgaben, die noch schwerfallen. */
 class Progress(context: Context) {
@@ -17,6 +18,50 @@ class Progress(context: Context) {
         set(value) = prefs.edit().putBoolean("sound", value).apply()
 
     fun totalStars(): Int = (1..10).sumOf { stars(it) }
+
+    // --- Fortschritts-Tafel ---
+
+    /** Merkt sich jede Antwort für die Fortschritts-Tafel. */
+    fun record(fact: Fact, correct: Boolean) {
+        val key = "s_${fact.key}"
+        val old = prefs.getInt(key, 0)
+        prefs.edit().putInt(key, MasteryRules.nextStreak(old, correct)).apply()
+    }
+
+    fun mastery(fact: Fact, hardKeys: Set<String>): Mastery {
+        val key = "s_${fact.key}"
+        val streak = if (prefs.contains(key)) prefs.getInt(key, 0) else null
+        return MasteryRules.mastery(streak, fact.key in hardKeys)
+    }
+
+    fun hardKeys(): Set<String> = prefs.getStringSet("hard", emptySet())!!
+
+    // --- Tagesziel ---
+
+    fun dailyGoal(): DailyGoal = DailyGoal(
+        day = prefs.getLong("goal_day", -1),
+        roundsToday = prefs.getInt("goal_rounds", 0),
+        lastGoalDay = prefs.getLong("goal_last", -10),
+        streak = prefs.getInt("goal_streak", 0),
+    )
+
+    /** Zählt eine fertige Runde; gibt den neuen Stand zurück. */
+    fun roundFinished(): DailyGoal {
+        val goal = dailyGoal().onRoundFinished(today())
+        prefs.edit()
+            .putLong("goal_day", goal.day)
+            .putInt("goal_rounds", goal.roundsToday)
+            .putLong("goal_last", goal.lastGoalDay)
+            .putInt("goal_streak", goal.streak)
+            .apply()
+        return goal
+    }
+
+    /** Heutiger Tag als fortlaufende Nummer, in der Zeitzone des Handys. */
+    fun today(): Long {
+        val now = System.currentTimeMillis()
+        return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
+    }
 
     fun hardFacts(): List<Fact> =
         prefs.getStringSet("hard", emptySet())!!.mapNotNull { Fact.fromKey(it) }
