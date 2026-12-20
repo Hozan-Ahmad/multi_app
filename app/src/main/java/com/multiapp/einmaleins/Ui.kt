@@ -32,6 +32,8 @@ object Ui {
     const val PINK_EDGE = 0xFF8C1656.toInt()
     const val YELLOW = 0xFFFFC53D.toInt()
     const val YELLOW_EDGE = 0xFFD9980A.toInt()
+    const val PURPLE = 0xFF6C3FD1.toInt()
+    const val PURPLE_EDGE = 0xFF4A2898.toInt()
     const val GREEN = 0xFF1E7F4B.toInt()
     const val GREEN_EDGE = 0xFF125733.toInt()
     const val GREEN_LIGHT = 0xFFD6F5E3.toInt()
@@ -41,9 +43,9 @@ object Ui {
     const val HINT_BG = 0xFFFFF0C7.toInt()
 
     /** Erkennungsfarbe der Rechenart und ihre dunklere Kante. */
-    fun color(op: Op): Int = if (op == Op.DIVIDE) PINK else BLUE
-    fun edge(op: Op): Int = if (op == Op.DIVIDE) PINK_EDGE else BLUE_EDGE
-    fun symbol(op: Op): Int = if (op == Op.DIVIDE) R.drawable.ic_divide else R.drawable.ic_times
+    fun color(op: Op): Int = when (op) { Op.DIVIDE -> PINK; Op.PLUS_MINUS -> PURPLE; Op.MULTIPLY -> BLUE }
+    fun edge(op: Op): Int = when (op) { Op.DIVIDE -> PINK_EDGE; Op.PLUS_MINUS -> PURPLE_EDGE; Op.MULTIPLY -> BLUE_EDGE }
+    fun symbol(op: Op): Int = when (op) { Op.DIVIDE -> R.drawable.ic_divide; Op.PLUS_MINUS -> R.drawable.ic_plus; Op.MULTIPLY -> R.drawable.ic_times }
 
     /** Gibt die Rechenart an den nächsten Bildschirm weiter. */
     fun Intent.withOp(op: Op): Intent = putExtra(EXTRA_OP, op.name)

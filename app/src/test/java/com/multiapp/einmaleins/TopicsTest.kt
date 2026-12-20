@@ -7,22 +7,23 @@ import org.junit.Test
 
 class TopicsTest {
     @Test
-    fun bothTopicsAreSecondGrade() {
-        assertEquals(listOf(Grade.VS2, Grade.VS2), Topics.ALL.map { it.grade })
+    fun topicGrades() {
+        assertEquals(listOf(Grade.VS1, Grade.VS2, Grade.VS2), Topics.ALL.map { it.grade })
+        assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
     @Test
     fun splitPerGrade() {
         val (own2, rev2) = Topics.forGrade(Grade.VS2)
         assertEquals(listOf(Op.MULTIPLY, Op.DIVIDE), own2.map { it.op })
-        assertTrue(rev2.isEmpty())
+        assertEquals(listOf(Op.PLUS_MINUS), rev2.map { it.op })
         val (own1, rev1) = Topics.forGrade(Grade.VS1)
-        assertTrue(own1.isEmpty())
+        assertEquals(listOf(Op.PLUS_MINUS), own1.map { it.op })
         assertTrue(rev1.isEmpty())
         for (g in listOf(Grade.VS3, Grade.VS4, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4)) {
             val (own, rev) = Topics.forGrade(g)
             assertTrue(own.isEmpty())
-            assertEquals(listOf(Op.MULTIPLY, Op.DIVIDE), rev.map { it.op })
+            assertEquals(listOf(Op.PLUS_MINUS, Op.MULTIPLY, Op.DIVIDE), rev.map { it.op })
         }
     }
 
@@ -75,5 +76,15 @@ class TopicsTest {
     fun byOpFindsTopic() {
         assertEquals(Op.DIVIDE, Topics.byOp(Op.DIVIDE).op)
         assertEquals(Op.MULTIPLY, Topics.byOp(Op.MULTIPLY).op)
+    }
+
+    @Test
+    fun plusMinusColoursWhatIsAddedOrTakenAway() {
+        val steps = Explanations.PLUS_MINUS.steps
+        assertEquals(listOf("3"), steps[0].formula.filter { it.colored }.map { it.text })
+        assertEquals(listOf("3"), steps[1].formula.filter { it.colored }.map { it.text })
+        assertEquals(listOf("2", "3"), steps[2].formula.filter { it.colored }.map { it.text })
+        assertEquals(Picture.Frame20(8, 5), steps[2].picture)
+        assertTrue(Explanations.PLUS_MINUS.tryIt.check(13))
     }
 }

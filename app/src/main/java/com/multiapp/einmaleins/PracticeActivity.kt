@@ -23,7 +23,7 @@ import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
 import com.multiapp.einmaleins.Ui.wrap
 
-/** Menü einer Rechenart (Multiplizieren oder Dividieren): Reihe auswählen, gemischt üben, Fehler wiederholen, Fortschritts-Tafel. */
+/** Menü einer Rechenart (Plus und Minus, Multiplizieren oder Dividieren): Reihe bzw. Stufe auswählen, gemischt üben, Fehler wiederholen, Fortschritts-Tafel. */
 class PracticeActivity : Activity() {
 
     override fun onResume() {
@@ -40,27 +40,23 @@ class PracticeActivity : Activity() {
         root.addView(header(op.title, Ui.color(op)) { finish() }, fullWidth(0))
         root.addView(explainCard(op), fullWidth(20))
         root.addView(row().apply {
-            addView(bar(total / 30f, Ui.YELLOW_EDGE), LinearLayout.LayoutParams(0, dp(18), 1f))
+            addView(bar(total / op.maxStars.toFloat(), Ui.YELLOW_EDGE), LinearLayout.LayoutParams(0, dp(18), 1f))
             addView(icon(R.drawable.star_on, 22).apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) })
-            addView(text("$total von 30", 17f, Font.BODY_BOLD), wrap().apply { marginStart = dp(6) })
+            addView(text("$total von ${op.maxStars}", 17f, Font.BODY_BOLD), wrap().apply { marginStart = dp(6) })
         }, fullWidth(22))
         root.addView(
-            text(if (op == Op.DIVIDE) "Durch welche Zahl möchtest du teilen?" else "Welche Reihe möchtest du üben?", 21f, Font.TITLE, center = false),
+            text(
+                when (op) {
+                    Op.DIVIDE -> "Durch welche Zahl möchtest du teilen?"
+                    Op.PLUS_MINUS -> "Was möchtest du üben?"
+                    Op.MULTIPLY -> "Welche Reihe möchtest du üben?"
+                },
+                21f, Font.TITLE, center = false),
             fullWidth(22),
         )
 
-        val tiles = (1..10).map { n ->
-            val stars = progress.stars(op, n)
-            val full = stars == 3
-            pressable(if (full) Ui.YELLOW else Ui.WHITE, if (full) Ui.YELLOW_EDGE else Ui.LINE, 18) { openTable(op, n) }.apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(0, dp(6), 0, dp(12))
-                contentDescription = "${op.tableTitle(n)}, $stars von 3 Sternen"
-                addView(text(if (op == Op.DIVIDE) ": $n" else "$n", if (op == Op.DIVIDE && n == 10) 23f else 27f, Font.TITLE_BOLD))
-                addView(if (full) text("3 Sterne", 13f, Font.BODY_BOLD) else stars(stars, 16, 0), wrap(6))
-            }
-        }
-        root.addView(grid(5, tiles, 8, 16, cellHeightDp = 92), fullWidth(18))
+        if (op == Op.PLUS_MINUS) root.addView(levelGrid(op, progress), fullWidth(18))
+        else root.addView(tableGrid(op, progress), fullWidth(18))
 
         root.addView(
             bigButton("Alles gemischt", Ui.color(op), Ui.edge(op), iconRes = R.drawable.ic_mix, heightDp = 72, sizeSp = 23f) {
@@ -77,14 +73,51 @@ class PracticeActivity : Activity() {
                 fullWidth(20),
             )
         }
-        root.addView(
-            bigButton("Meine Fortschritts-Tafel", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_grid) {
-                startActivity(Intent(this, ProgressActivity::class.java).withOp(op))
-            },
-            fullWidth(20),
-        )
+        // Die Fortschritts-Tafel ist eine 10×10-Tafel und passt nur zum Einmaleins.
+        if (op != Op.PLUS_MINUS) {
+            root.addView(
+                bigButton("Meine Fortschritts-Tafel", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_grid) {
+                    startActivity(Intent(this, ProgressActivity::class.java).withOp(op))
+                },
+                fullWidth(20),
+            )
+        }
 
         setContentView(screen(root))
+    }
+
+    /** 10 Reihen (1 bis 10); ein Tipp öffnet die Reihe zum Ansehen. */
+    private fun tableGrid(op: Op, progress: Progress): LinearLayout {
+        val tiles = (1..10).map { n ->
+            val stars = progress.stars(op, n)
+            val full = stars == 3
+            pressable(if (full) Ui.YELLOW else Ui.WHITE, if (full) Ui.YELLOW_EDGE else Ui.LINE, 18) { openTable(op, n) }.apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(6), 0, dp(12))
+                contentDescription = "${op.tableTitle(n)}, $stars von 3 Sternen"
+                addView(text(if (op == Op.DIVIDE) ": $n" else "$n", if (op == Op.DIVIDE && n == 10) 23f else 27f, Font.TITLE_BOLD))
+                addView(if (full) text("3 Sterne", 13f, Font.BODY_BOLD) else stars(stars, 16, 0), wrap(6))
+            }
+        }
+        return grid(5, tiles, 8, 16, cellHeightDp = 92)
+    }
+
+    /** 4 Stufen mit Namen; ein Tipp startet gleich eine Runde mit 10 Aufgaben. */
+    private fun levelGrid(op: Op, progress: Progress): LinearLayout {
+        val tiles = (1..op.units).map { n ->
+            val stars = progress.stars(op, n)
+            val full = stars == 3
+            pressable(if (full) Ui.YELLOW else Ui.WHITE, if (full) Ui.YELLOW_EDGE else Ui.LINE, 18) {
+                startQuiz(op, QuizActivity.MODE_TABLE, n)
+            }.apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(8), dp(10), dp(8), dp(14))
+                contentDescription = "${op.tableTitle(n)}, $stars von 3 Sternen"
+                addView(text(op.tableTitle(n), 20f, Font.TITLE_BOLD).apply { maxLines = 2 })
+                addView(if (full) text("3 Sterne", 13f, Font.BODY_BOLD) else stars(stars, 18, 0), wrap(6))
+            }
+        }
+        return grid(2, tiles, 12, 12, cellHeightDp = 110)
     }
 
     /** Gelbe Karte „So geht's“: öffnet die Erklärung des Themas. */

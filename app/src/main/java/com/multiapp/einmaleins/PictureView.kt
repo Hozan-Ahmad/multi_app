@@ -7,7 +7,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte oder Äpfel auf Tellern. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern oder ein Zwanzigerfeld. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -28,6 +28,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Dots -> picture.rows * 38f
         is Picture.DotsSwap -> maxOf(picture.a, picture.b) * 27f
         is Picture.Plates -> 104f
+        is Picture.Frame20 -> 2 * cellDp() + 12f
         Picture.None -> 0f
     }
 
@@ -47,8 +48,44 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 dots(canvas, left + w1 + mid + w2 / 2f, 0f, picture.b, picture.a, d, g)
             }
             is Picture.Plates -> plates(canvas, picture)
+            is Picture.Frame20 -> frame20(canvas, picture)
             Picture.None -> Unit
         }
+    }
+
+    /** Kästchengröße des Zwanzigerfelds: höchstens 30dp, auf schmalen Handys kleiner. */
+    private fun cellDp(): Float {
+        val w = (if (width > 0) width else resources.displayMetrics.widthPixels - px(76f).toInt()) / density
+        return minOf(30f, (w - FRAME_GAP_DP) / 10f)
+    }
+
+    private fun frame20(canvas: Canvas, f: Picture.Frame20) {
+        val cell = px(cellDp()); val pad = cell * 0.12f; val gap = px(FRAME_GAP_DP)
+        val left = (width - (10 * cell + gap)) / 2f
+        for (i in 0 until 20) {
+            val r = i / 10; val c = i % 10
+            val x = left + c * cell + (if (c >= 5) gap else 0f)
+            val y = px(6f) + r * cell
+            val n = i + 1
+            val inA = n <= f.a
+            val marked = if (f.minus) inA && n > f.a - f.b else n > f.a && n <= f.a + f.b
+            fill.color = Ui.WHITE
+            canvas.drawRect(x, y, x + cell, y + cell, fill)
+            stroke.color = Ui.LINE; stroke.strokeWidth = px(1.5f)
+            canvas.drawRect(x, y, x + cell, y + cell, stroke)
+            if (inA || marked) {
+                fill.color = if (marked) color else Ui.DASH
+                canvas.drawCircle(x + cell / 2f, y + cell / 2f, cell / 2f - pad, fill)
+            }
+            if (f.minus && marked) {
+                stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+                canvas.drawLine(x + pad, y + cell - pad, x + cell - pad, y + pad, stroke)
+            }
+        }
+    }
+
+    private companion object {
+        const val FRAME_GAP_DP = 8f
     }
 
     /** Punkte-Block, waagrecht um [cx] zentriert. */
