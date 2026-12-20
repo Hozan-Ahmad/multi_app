@@ -3,7 +3,7 @@ package com.multiapp.einmaleins
 import android.content.Context
 
 /** Ein Kind, das mit der App übt. */
-data class Profile(val id: Int, val name: String, val avatar: String)
+data class Profile(val id: Int, val name: String, val avatar: String, val grade: Grade = Grade.DEFAULT)
 
 object ProfileRules {
     const val MAX_NAME = 15
@@ -29,11 +29,14 @@ object Profiles {
     fun all(context: Context): List<Profile> {
         val p = prefs(context)
         return p.getString("ids", "")!!.split(",").mapNotNull { it.toIntOrNull() }.map { id ->
-            Profile(id, p.getString("name_$id", "?")!!, p.getString("avatar_$id", "🙂")!!)
+            Profile(
+                id, p.getString("name_$id", "?")!!, p.getString("avatar_$id", "🙂")!!,
+                Grade.fromCode(p.getString(GradeRules.key(id), null)),
+            )
         }
     }
 
-    fun create(context: Context, name: String, avatar: String): Profile {
+    fun create(context: Context, name: String, avatar: String, grade: Grade): Profile {
         val p = prefs(context)
         val id = p.getInt("next_id", 1)
         val ids = all(context).map { it.id } + id
@@ -42,8 +45,9 @@ object Profiles {
             .putString("ids", ids.joinToString(","))
             .putString("name_$id", name)
             .putString("avatar_$id", avatar)
+            .putString(GradeRules.key(id), grade.code)
             .apply()
-        return Profile(id, name, avatar)
+        return Profile(id, name, avatar, grade)
     }
 
     fun delete(context: Context, id: Int) {
@@ -52,8 +56,14 @@ object Profiles {
             .putString("ids", ids.joinToString(","))
             .remove("name_$id")
             .remove("avatar_$id")
+            .remove(GradeRules.key(id))
             .apply()
         context.deleteSharedPreferences(ProfileRules.progressFile(id))
+    }
+
+    /** Ändert die Klasse eines Kindes; Sterne und Fortschritt bleiben unverändert. */
+    fun setGrade(context: Context, id: Int, grade: Grade) {
+        prefs(context).edit().putString(GradeRules.key(id), grade.code).apply()
     }
 
     var Context.currentProfileId: Int

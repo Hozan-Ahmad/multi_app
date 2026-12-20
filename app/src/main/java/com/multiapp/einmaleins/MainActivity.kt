@@ -129,7 +129,7 @@ class MainActivity : Activity() {
                 if (name == null) {
                     Toast.makeText(this, "Bitte einen Namen eingeben.", Toast.LENGTH_SHORT).show()
                 } else {
-                    open(Profiles.create(this, name, avatar))
+                    open(Profiles.create(this, name, avatar, Grade.DEFAULT))
                 }
             }
             .setNegativeButton("Abbrechen", null)
