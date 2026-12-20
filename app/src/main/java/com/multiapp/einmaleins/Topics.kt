@@ -14,6 +14,12 @@ sealed interface Picture {
     /** Äpfel auf Tellern; der Teller [highlight] ist hervorgehoben (-1 = keiner). */
     data class Plates(val plates: Int, val perPlate: Int, val highlight: Int = -1) : Picture
 
+    /**
+     * Zwanzigerfeld (2 Reihen zu 10). Plus: [a] Kästchen und [b] angemalte dazu.
+     * Minus: [a] Kästchen, die letzten [b] davon angemalt und durchgestrichen.
+     */
+    data class Frame20(val a: Int, val b: Int, val minus: Boolean = false) : Picture
+
     data object None : Picture
 }
 
@@ -47,6 +53,7 @@ data class Topic(val id: String, val op: Op, val grade: Grade, val explanation: 
 /** Alle Themen der App. Neue Themen kommen hier dazu. */
 object Topics {
     val ALL: List<Topic> = listOf(
+        Topic("plus-minus", Op.PLUS_MINUS, Grade.VS1, Explanations.PLUS_MINUS),
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
     )

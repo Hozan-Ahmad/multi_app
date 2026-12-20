@@ -5,6 +5,31 @@ object Explanations {
     private fun c(text: String) = Piece(text, colored = true)
     private fun p(text: String) = Piece(text)
 
+    val PLUS_MINUS = Explanation(
+        steps = listOf(
+            Step(
+                "Plus heißt: dazugeben",
+                Picture.Frame20(5, 3),
+                listOf(p("5 + "), c("3"), p(" = 8")),
+                "Zu 5 kommen **3 dazu**. Zähl weiter: 6, 7, 8.",
+            ),
+            Step(
+                "Minus heißt: wegnehmen",
+                Picture.Frame20(8, 3, minus = true),
+                listOf(p("8 − "), c("3"), p(" = 5")),
+                "Von 8 nimmst du **3 weg**. Es bleiben **5**.",
+            ),
+            Step(
+                "Über die 10: erst die 10 voll",
+                Picture.Frame20(8, 5),
+                listOf(p("8 + 5 = 8 + "), c("2"), p(" + "), c("3"), p(" = 13")),
+                "Mach zuerst die **10 voll**: 8 + 2 = 10. Dann noch 3 dazu: **13**.",
+            ),
+        ),
+        merke = listOf("Plus: dazugeben. Minus: wegnehmen.", "Über die 10: erst die 10 voll machen.", "Minus über die 10: erst zurück bis 10."),
+        tryIt = TryIt("7 + 6 = ?", listOf(11, 13, 1), 13, "Richtig! 7 + 6 = 13", "Fast! 7 + 3 = 10, dann noch 3 dazu: 13."),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(

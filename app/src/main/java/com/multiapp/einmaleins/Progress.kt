@@ -19,7 +19,7 @@ class Progress(context: Context) {
         get() = prefs.getBoolean("sound", true)
         set(value) = prefs.edit().putBoolean("sound", value).apply()
 
-    fun totalStars(op: Op): Int = (1..10).sumOf { stars(op, it) }
+    fun totalStars(op: Op): Int = (1..op.units).sumOf { stars(op, it) }
 
     // --- Fortschritts-Tafel ---
 

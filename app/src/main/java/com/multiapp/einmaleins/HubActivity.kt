@@ -81,7 +81,7 @@ class HubActivity : Activity() {
     }.apply {
         minimumHeight = dp(118)
         setPadding(dp(18), dp(14), dp(18), dp(20))
-        contentDescription = "${op.title}, $stars von 30 Sternen"
+        contentDescription = "${op.title}, $stars von ${op.maxStars} Sternen"
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER
             background = rounded(Ui.WHITE, 20)
@@ -92,7 +92,7 @@ class HubActivity : Activity() {
             addView(text(op.title, 25f, Font.TITLE, Ui.WHITE, center = false))
             addView(row().apply {
                 addView(icon(R.drawable.star_on, 22))
-                addView(text("$stars von 30", 17f, Font.BODY_BOLD, Ui.WHITE), wrap().apply { marginStart = dp(6) })
+                addView(text("$stars von ${op.maxStars}", 17f, Font.BODY_BOLD, Ui.WHITE), wrap().apply { marginStart = dp(6) })
             }, wrap(4))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         addView(icon(R.drawable.ic_chevron, 28, Ui.WHITE))
