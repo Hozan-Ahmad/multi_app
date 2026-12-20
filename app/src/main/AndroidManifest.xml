@@ -28,6 +28,9 @@
             android:name=".PracticeActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".SettingsActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".TableActivity"
             android:screenOrientation="portrait" />
         <activity
