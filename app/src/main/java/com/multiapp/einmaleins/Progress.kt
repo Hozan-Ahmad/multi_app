@@ -12,6 +12,10 @@ class Progress(context: Context) {
         if (stars > stars(table)) prefs.edit().putInt("stars_$table", stars).apply()
     }
 
+    var soundOn: Boolean
+        get() = prefs.getBoolean("sound", true)
+        set(value) = prefs.edit().putBoolean("sound", value).apply()
+
     fun totalStars(): Int = (1..10).sumOf { stars(it) }
 
     fun hardFacts(): List<Fact> =

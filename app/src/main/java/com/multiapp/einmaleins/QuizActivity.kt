@@ -22,6 +22,7 @@ class QuizActivity : Activity() {
     private lateinit var session: QuizSession
     private var played: List<Fact> = emptyList()
     private lateinit var progress: Progress
+    private lateinit var sounds: Sounds
     private var mode = MODE_TABLE
     private var table = 0
     private var input = ""
@@ -36,6 +37,7 @@ class QuizActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         progress = Progress(this)
+        sounds = Sounds(progress)
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_TABLE
         table = intent.getIntExtra(EXTRA_TABLE, 1)
         startRound()
@@ -43,6 +45,7 @@ class QuizActivity : Activity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        sounds.release()
         super.onDestroy()
     }
 
@@ -142,6 +145,7 @@ class QuizActivity : Activity() {
         val fact = session.current ?: return
         locked = true
         if (session.answer(value)) {
+            sounds.playCorrect()
             answerView.setTextColor(Ui.GREEN)
             feedbackView.setTextColor(Ui.GREEN)
             feedbackView.text = PRAISE.random()

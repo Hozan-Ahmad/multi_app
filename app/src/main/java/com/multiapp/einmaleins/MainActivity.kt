@@ -51,6 +51,14 @@ class MainActivity : Activity() {
             )
         }
 
+        root.addView(
+            bigButton(if (progress.soundOn) "🔊  Ton ist an" else "🔇  Ton ist aus", Ui.TEXT, 18f) {
+                progress.soundOn = !progress.soundOn
+                render()
+            },
+            fullWidth(24),
+        )
+
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
     }
 
