@@ -1,6 +1,7 @@
 package com.multiapp.einmaleins
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -18,7 +19,7 @@ import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.text
 
-/** Einstellungen des Kindes, das gerade übt: Ton ein/aus und Kind wechseln. */
+/** Einstellungen des Kindes, das gerade übt: Ton ein/aus, Klasse und Kind wechseln. */
 class SettingsActivity : Activity() {
 
     override fun onResume() {
@@ -50,6 +51,10 @@ class SettingsActivity : Activity() {
             }, LinearLayout.LayoutParams(dp(68), dp(40)))
         }, fullWidth(26))
 
+        root.addView(settingRow(R.drawable.ic_grid, profile.grade.label) { chooseGrade(profile) }.apply {
+            addView(icon(R.drawable.ic_chevron, 26, Ui.INK))
+        }, fullWidth(20))
+
         root.addView(settingRow(R.drawable.ic_kids, "Kind wechseln") { switchChild() }.apply {
             addView(icon(R.drawable.ic_chevron, 26, Ui.INK))
         }, fullWidth(20))
@@ -62,7 +67,26 @@ class SettingsActivity : Activity() {
         setPadding(dp(18), dp(10), dp(18), dp(16))
         contentDescription = title
         addView(icon(iconRes, 32, Ui.BLUE))
-        addView(text(title, 21f, Font.TITLE, center = false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        addView(text(title, 21f, Font.TITLE, center = false).apply { maxLines = 2 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+    }
+
+    /** Klasse ändern; Sterne und Fortschritt bleiben erhalten. */
+    private fun chooseGrade(profile: Profile) {
+        var grade = profile.grade
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(gradePicker(grade) { grade = it })
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Klasse")
+            .setView(box)
+            .setPositiveButton("Speichern") { _, _ ->
+                Profiles.setGrade(this, profile.id, grade)
+                Profiles.current(this)?.let { render(it) }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
     }
 
     /** Zurück zu „Wer übt heute?“; das Hauptmenü des bisherigen Kindes wird dabei geschlossen. */
