@@ -4,20 +4,26 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.text.InputType
+import android.view.Gravity
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import com.multiapp.einmaleins.Profiles.currentProfileId
-import com.multiapp.einmaleins.Ui.bigButton
-import com.multiapp.einmaleins.Ui.cell
+import com.multiapp.einmaleins.Ui.Font
+import com.multiapp.einmaleins.Ui.avatar
+import com.multiapp.einmaleins.Ui.chunky
 import com.multiapp.einmaleins.Ui.column
+import com.multiapp.einmaleins.Ui.dashed
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
-import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.grid
+import com.multiapp.einmaleins.Ui.icon
+import com.multiapp.einmaleins.Ui.pressable
 import com.multiapp.einmaleins.Ui.rounded
-import com.multiapp.einmaleins.Ui.row
+import com.multiapp.einmaleins.Ui.screen
+import com.multiapp.einmaleins.Ui.text
+import com.multiapp.einmaleins.Ui.wrap
 
 /**
  * Startbildschirm „Wer übt heute?“: Kind auswählen, neues Kind anlegen, Profil löschen (lange drücken).
@@ -35,33 +41,46 @@ class MainActivity : Activity() {
         val profiles = Profiles.all(this)
         val root = column()
 
-        root.addView(label("Einmaleins-Held", 34f, Ui.PURPLE, bold = true))
+        root.addView(icon(R.drawable.hero, 140).apply {
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            contentDescription = "Der Mathe-Held, ein Stern mit Maske und Umhang"
+        })
+        root.addView(text("Mathe-Held", 36f, Font.TITLE_BOLD, Ui.BLUE), fullWidth(4))
         root.addView(
-            label(if (profiles.isEmpty()) "Willkommen! Lege zuerst ein Profil an." else "Wer übt heute?", 22f),
-            fullWidth(12),
+            text(if (profiles.isEmpty()) "Willkommen! Lege zuerst ein Profil an." else "Wer übt heute?", 24f, Font.TITLE),
+            fullWidth(16),
         )
 
-        profiles.chunked(2).forEachIndexed { r, pair ->
-            val line = row()
-            pair.forEachIndexed { c, profile ->
-                val color = Ui.TABLE_COLORS[(r * 2 + c + 4) % Ui.TABLE_COLORS.size]
-                val button = bigButton("${profile.avatar}\n${profile.name}", color, 24f) { open(profile) }
-                button.setOnLongClickListener { confirmDelete(profile); true }
-                line.addView(button, cell(heightDp = 130))
-            }
-            if (pair.size == 1) line.addView(TextView(this), cell(heightDp = 130))
-            root.addView(line, fullWidth(0))
-        }
+        val cards = profiles.map { profileCard(it) }.toMutableList<View>()
+        if (profiles.size < ProfileRules.MAX_PROFILES) cards += newChildCard()
+        root.addView(grid(2, cards, 14, 18, cellHeightDp = 170), fullWidth(20))
 
-        if (profiles.size < ProfileRules.MAX_PROFILES) {
-            root.addView(bigButton("➕  Neues Kind", Ui.GREEN) { createDialog() }, fullWidth(18))
-        }
         if (profiles.isNotEmpty()) {
-            root.addView(label("Profil löschen: lange auf das Bild drücken.", 14f, 0xFF9E9E9E.toInt()), fullWidth(20))
+            root.addView(text("Profil löschen: lange auf das Bild drücken.", 15f, color = Ui.MUTED), fullWidth(24))
         }
-        root.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, 0xFF9E9E9E.toInt()), fullWidth(8))
+        root.addView(text("Version ${BuildConfig.VERSION_NAME}", 14f, color = Ui.MUTED), fullWidth(6))
 
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
+        setContentView(screen(root))
+    }
+
+    private fun profileCard(profile: Profile) = pressable(Ui.WHITE, Ui.LINE, 24) { open(profile) }.apply {
+        orientation = LinearLayout.VERTICAL
+        contentDescription = profile.name
+        addView(avatar(profile.avatar, 92).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+        addView(text(profile.name, 22f, Font.TITLE), wrap(8))
+        setOnLongClickListener { confirmDelete(profile); true }
+    }
+
+    private fun newChildCard() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        background = dashed()
+        isClickable = true
+        isFocusable = true
+        contentDescription = "Neues Kind anlegen"
+        setOnClickListener { createDialog() }
+        addView(icon(R.drawable.ic_plus, 40, Ui.BLUE))
+        addView(text("Neues Kind", 20f, Font.TITLE, Ui.BLUE), wrap(10))
     }
 
     private fun open(profile: Profile) {
@@ -81,24 +100,25 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         }
         box.addView(nameInput)
-        box.addView(label("Wähle ein Tier:", 16f), fullWidth(12))
+        box.addView(text("Wähle ein Tier:", 17f, center = false), fullWidth(14))
 
-        val avatarViews = mutableListOf<TextView>()
-        fun refresh() = avatarViews.forEach {
-            it.background = if (it.text == avatar) rounded(0xFFFFE082.toInt(), 12) else null
+        val choices = mutableMapOf<String, View>()
+        fun refresh() = choices.forEach { (a, v) ->
+            v.background = if (a == avatar) rounded(Ui.YELLOW, 18) else null
+            v.isSelected = a == avatar
         }
-        ProfileRules.AVATARS.chunked(5).forEach { group ->
-            val line = row()
-            for (a in group) {
-                val v = label(a, 30f).apply {
-                    setPadding(0, dp(6), 0, dp(6))
-                    setOnClickListener { avatar = a; refresh() }
-                }
-                avatarViews += v
-                line.addView(v, cell(marginDp = 2))
+        val cells = ProfileRules.AVATARS.map { a ->
+            LinearLayout(this).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                isClickable = true
+                contentDescription = Avatars.look(a).name
+                setOnClickListener { avatar = a; refresh() }
+                addView(avatar(a, 50).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+                choices[a] = this
             }
-            box.addView(line)
         }
+        box.addView(grid(5, cells, 2, 4), fullWidth(8))
         refresh()
 
         AlertDialog.Builder(this)
@@ -118,7 +138,7 @@ class MainActivity : Activity() {
 
     private fun confirmDelete(profile: Profile) {
         AlertDialog.Builder(this)
-            .setTitle("${profile.avatar} ${profile.name} löschen?")
+            .setTitle("${profile.name} löschen?")
             .setMessage("Alle Sterne und der Fortschritt von ${profile.name} gehen dabei verloren.")
             .setPositiveButton("Löschen") { _, _ ->
                 Profiles.delete(this, profile.id)

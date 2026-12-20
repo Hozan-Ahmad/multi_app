@@ -1,0 +1,142 @@
+"""Erzeugt Held, Tiere und Symbole der App als Android-Vektorbilder (app/src/main/res/drawable).
+
+Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
+"""
+import math, os
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'res', 'drawable')
+INK, BLUE, PINK, PINK2, YEL, YEL2 = '#1B2559', '#2C55E0', '#C2257A', '#8C1656', '#FFC53D', '#D9980A'
+W = '#FFFFFF'
+
+
+def circle(cx, cy, r): return ellipse(cx, cy, r, r)
+
+
+def ellipse(cx, cy, rx, ry):
+    return f'M{cx - rx},{cy} a{rx},{ry} 0 1,0 {2 * rx},0 a{rx},{ry} 0 1,0 {-2 * rx},0 Z'
+
+
+def poly(pts): return 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + ' Z'
+
+
+def fill(d, color): return dict(d=d, fill=color)
+
+
+def line(d, color, w, join='round'): return dict(d=d, stroke=color, w=w, join=join)
+
+
+def write(name, size, parts, dp=None, transform=None):
+    out = [f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->\n'
+           f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+           f'    android:width="{dp or size}dp" android:height="{dp or size}dp"\n'
+           f'    android:viewportWidth="{size}" android:viewportHeight="{size}">']
+    pad = '    '
+    if transform:  # (Faktor, x, y): alles verkleinert an diese Stelle setzen
+        k, x, y = transform
+        out.append(f'    <group android:scaleX="{k}" android:scaleY="{k}" android:translateX="{x:.2f}" android:translateY="{y:.2f}">')
+        pad = '        '
+    for p in parts:
+        a = [f'android:pathData="{p["d"]}"']
+        if 'fill' in p: a.append(f'android:fillColor="{p["fill"]}"')
+        if 'stroke' in p:
+            a += [f'android:strokeColor="{p["stroke"]}"', f'android:strokeWidth="{p["w"]}"',
+                  'android:strokeLineCap="round"', f'android:strokeLineJoin="{p.get("join", "round")}"']
+        out.append(pad + '<path\n' + pad + '    ' + ('\n' + pad + '    ').join(a) + ' />')
+    if transform: out.append('    </group>')
+    out.append('</vector>\n')
+    with open(os.path.join(OUT, name + '.xml'), 'w') as f: f.write('\n'.join(out))
+
+
+# --- Held: Stern mit Maske und Umhang ---
+star_pts = [(60 + (44 if i % 2 == 0 else 26) * math.cos(-math.pi / 2 + i * math.pi / 5),
+             58 + (44 if i % 2 == 0 else 26) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+hero = [
+    fill('M36,46 L14,108 Q37,98 60,108 Q83,98 106,108 L84,46 Z', PINK),
+    line('M36,46 L14,108 Q37,98 60,108 Q83,98 106,108 L84,46 Z', PINK2, 3),
+    dict(d=poly(star_pts), fill=YEL, stroke=YEL, w=14),
+    fill('M30,47 Q60,38 90,47 Q90,66 74,66 Q65,66 60,58 Q55,66 46,66 Q30,66 30,47 Z', BLUE),
+    fill(circle(46, 54, 7) + ' ' + circle(74, 54, 7), W),
+    fill(circle(47, 55, 3.6) + ' ' + circle(73, 55, 3.6), INK),
+    line('M50,73 Q60,83 70,73', INK, 4),
+]
+write('hero', 120, hero, dp=120)
+# App-Symbol: der Held passt in den inneren Kreis (66 von 108), den Android immer zeigt.
+K_ICON = 0.66
+write('ic_launcher_foreground', 108, hero, transform=(K_ICON, 54 - 60 * K_ICON, 54 - 61 * K_ICON))
+
+# --- Sterne und Flamme ---
+STAR = 'M12,2.8 L14.8,8.7 L21.2,9.6 L16.6,14.1 L17.7,20.5 L12,17.4 L6.3,20.5 L7.4,14.1 L2.8,9.6 L9.2,8.7 Z'
+write('star_on', 24, [dict(d=STAR, fill=YEL, stroke=YEL2, w=1.6)])
+write('star_off', 24, [dict(d=STAR, fill=W, stroke='#9FB0DC', w=1.6)])
+write('flame', 24, [
+    fill('M12.5,2 C13.1,6 18,8 18,14 A6,6 0 0,1 6,14 C6,11.4 7.3,9.8 8.5,8.5 C8.8,10 9.4,10.8 10.3,11.3 C10,8 10.5,5 12.5,2 Z', '#E8590C'),
+    fill('M12,12.5 C13.6,14 14.5,15.1 14.5,16.7 A2.5,2.5 0 0,1 9.5,16.7 C9.5,15.1 10.4,14 12,12.5 Z', YEL)])
+
+# --- Symbole (einfarbig, werden im Code eingefärbt) ---
+K = '#FF000000'
+icons = {
+    'ic_back': ['M15,5 L8,12 L15,19'],
+    'ic_close': ['M6,6 L18,18 M18,6 L6,18'],
+    'ic_times': ['M6,6 L18,18 M18,6 L6,18'],
+    'ic_plus': ['M12,5 L12,19 M5,12 L19,12'],
+    'ic_chevron': ['M9,5 L16,12 L9,19'],
+    'ic_gear': [circle(12, 12, 3.2), 'M12,3 L12,6 M12,18 L12,21 M3,12 L6,12 M18,12 L21,12 M5.6,5.6 L7.8,7.8 M16.2,16.2 L18.4,18.4 M18.4,5.6 L16.2,7.8 M7.8,16.2 L5.6,18.4'],
+    'ic_mix': ['M4,7 L8,7 L16,17 L20,17 M4,17 L8,17 L10,14.5 M14,9.5 L16,7 L20,7 M18,4.5 L20.5,7 L18,9.5 M18,14.5 L20.5,17 L18,19.5'],
+    'ic_grid': ['M4,4 L20,4 L20,20 L4,20 Z M4,9.3 L20,9.3 M4,14.6 L20,14.6 M9.3,4 L9.3,20 M14.6,4 L14.6,20'],
+    'ic_again': ['M19,12 A7,7 0 1,1 16.8,6.9 M19,4 L19,8 L15,8'],
+    'ic_bulb': ['M9,18 L15,18 M10,21 L14,21 M8.5,14.5 A6,6 0 1,1 15.5,14.5 C14.9,15 14.7,15.5 14.7,16 L9.3,16 C9.3,15.5 9.1,15 8.5,14.5 Z'],
+    'ic_sound': ['M4,9.5 L4,14.5 L7.5,14.5 L12,18.5 L12,5.5 L7.5,9.5 Z M15.5,9 A4.2,4.2 0 0,1 15.5,15 M18,6.5 A8,8 0 0,1 18,17.5'],
+    'ic_kids': [circle(9, 8.5, 3.5), 'M3,19.5 C3,16 5.6,14 9,14 C12.4,14 15,16 15,19.5 M16,5.3 A3.5,3.5 0 0,1 16,11.7 M17.5,14.4 C19.7,15.1 21,16.9 21,19.5'],
+    'ic_eye': ['M2.5,12 C2.5,12 6,5.5 12,5.5 C18,5.5 21.5,12 21.5,12 C21.5,12 18,18.5 12,18.5 C6,18.5 2.5,12 2.5,12 Z', circle(12, 12, 2.8)],
+}
+for name, ds in icons.items():
+    write(name, 24, [line(d, K, 3.4 if name == 'ic_times' else 2.6) for d in ds])
+write('ic_divide', 24, [fill(circle(12, 6.5, 2.8) + ' ' + circle(12, 17.5, 2.8), K), line('M4.5,12 L19.5,12', K, 2.8)])
+
+# --- Tiere (Reihenfolge wie ProfileRules.AVATARS) ---
+eyes = lambda y=33, dx=10, r=3.4: fill(circle(32 - dx, y, r) + ' ' + circle(32 + dx, y, r), INK)
+smile = lambda y=46, w=5: line(f'M{32 - w},{y} Q32,{y + 4} {32 + w},{y}', INK, 2.4)
+animals = {
+    'animal_fox': [fill('M10,8 L27,18 L12,34 Z M54,8 L37,18 L52,34 Z', '#B9480F'),
+                   fill('M32,14 C50,14 56,28 54,38 C51,50 40,57 32,57 C24,57 13,50 10,38 C8,28 14,14 32,14 Z', '#F07A2B'),
+                   fill('M11,39 C20,36 28,42 32,50 C36,42 44,36 53,39 C50,50 40,57 32,57 C24,57 14,50 11,39 Z', W),
+                   eyes(), fill(ellipse(32, 49, 4.4, 3.4), INK)],
+    'animal_panda': [fill(circle(14, 16, 9) + ' ' + circle(50, 16, 9), INK),
+                     dict(d=circle(32, 34, 24), fill=W, stroke='#CBD8F5', w=2),
+                     fill(ellipse(22, 32, 6.5, 8) + ' ' + ellipse(42, 32, 6.5, 8), INK),
+                     fill(circle(23, 31, 2.6) + ' ' + circle(41, 31, 2.6), W),
+                     fill(ellipse(32, 43, 4, 3), INK), smile(49)],
+    'animal_unicorn': [fill('M27,16 L32,1 L37,16 Z', YEL), line('M29,11 L35,9 M30,6.5 L34,5', YEL2, 1.6),
+                       dict(d='M14,22 L17,7 L26,17 Z M50,22 L47,7 L38,17 Z', fill=W, stroke='#CBD8F5', w=2),
+                       dict(d=circle(32, 36, 22), fill=W, stroke='#CBD8F5', w=2),
+                       fill('M20,18 C26,10 40,12 44,20 C38,18 32,21 28,26 C27,22 24,19 20,18 Z', '#E85FA6'),
+                       fill('M44,20 C50,24 52,32 50,40 C47,34 44,30 40,28 Z', '#9B6BE0'),
+                       eyes(36, 9, 3), fill(circle(22, 45, 3.2) + ' ' + circle(42, 45, 3.2), '#FFC2DD'), smile(47, 4)],
+    'animal_frog': [fill(circle(18, 17, 11) + ' ' + circle(46, 17, 11) + ' ' + ellipse(32, 38, 27, 20), '#3FA85F'),
+                    fill(circle(18, 16, 6.5) + ' ' + circle(46, 16, 6.5), W), eyes(17, 13.5, 3.2),
+                    line('M16,40 Q32,54 48,40', INK, 3)],
+    'animal_tiger': [fill(circle(14, 15, 8) + ' ' + circle(50, 15, 8), '#E9782A'), fill(circle(14, 15, 4) + ' ' + circle(50, 15, 4), '#FFD9B8'),
+                     fill(circle(32, 35, 24), '#F28C28'),
+                     fill('M26,12 L29,20 L32,13 L35,20 L38,12 Z M9,30 L18,32 L10,36 Z M55,30 L46,32 L54,36 Z', INK),
+                     fill(ellipse(32, 46, 13, 10), W), eyes(32, 10, 3.2), fill(ellipse(32, 42, 4, 3), '#C2257A'),
+                     line('M32,45 L32,48 M27,50 Q32,53 37,50', INK, 2.2)],
+    'animal_penguin': [fill(circle(32, 34, 25), '#2B3570'),
+                       fill('M32,22 C38,14 50,18 50,30 C50,44 42,54 32,54 C22,54 14,44 14,30 C14,18 26,14 32,22 Z', W),
+                       eyes(31, 8, 3.4), fill('M26,38 L38,38 L32,46 Z', '#F59E0B')],
+    'animal_lion': [fill(circle(32, 34, 28), '#C9731E'), fill(circle(17, 17, 6) + ' ' + circle(47, 17, 6), '#F6B94A'),
+                    fill(circle(32, 36, 19), '#F6B94A'), fill(ellipse(32, 45, 9, 7), '#FFE3A8'), eyes(33, 8, 3),
+                    fill('M28,40 L36,40 L32,44 Z', INK), line('M32,44 L32,46 M28,48 Q32,51 36,48', INK, 2.2)],
+    'animal_koala': [fill(circle(12, 24, 11) + ' ' + circle(52, 24, 11), '#8E9AAF'), fill(circle(12, 24, 6) + ' ' + circle(52, 24, 6), '#E6E9F0'),
+                     fill(circle(32, 36, 21), '#A3AEC2'), eyes(32, 9, 3.2), fill(ellipse(32, 41, 6, 8), INK), smile(51, 4)],
+    'animal_rabbit': [dict(d=ellipse(23, 16, 6, 15) + ' ' + ellipse(41, 16, 6, 15), fill=W, stroke='#CBD8F5', w=2),
+                      fill(ellipse(23, 16, 2.6, 10) + ' ' + ellipse(41, 16, 2.6, 10), '#FFB3CF'),
+                      dict(d=circle(32, 40, 20), fill=W, stroke='#CBD8F5', w=2), eyes(37, 8, 3.2),
+                      fill(ellipse(32, 45, 3.4, 2.6), '#E85FA6'), line('M32,47 L32,50 M28,51 Q32,54 36,51', INK, 2.2)],
+    'animal_dolphin': [fill('M30,14 L38,4 L42,16 Z', '#2E7CD6'),
+                       fill('M8,40 C8,22 22,12 38,14 C52,16 58,28 58,36 C58,42 52,44 46,42 C40,52 26,56 16,52 C10,50 8,46 8,40 Z', '#4F9BEA'),
+                       fill('M14,44 C24,50 38,48 46,42 C40,52 26,56 16,52 C12,50 12,47 14,44 Z', '#D8ECFF'),
+                       fill(circle(36, 28, 3.4), INK), line('M44,36 Q50,39 56,36', INK, 2.2)],
+    'animal_unknown': [fill(circle(32, 32, 24), YEL), eyes(28, 8, 3.4), line('M22,38 Q32,48 42,38', INK, 3)],
+}
+for name, parts in animals.items(): write(name, 64, parts)
+print('geschrieben:', 5 + len(icons) + 1 + len(animals), 'Bilder')

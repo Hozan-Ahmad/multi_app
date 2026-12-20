@@ -2,16 +2,24 @@ package com.multiapp.einmaleins
 
 import android.app.Activity
 import android.content.Intent
-import android.widget.ScrollView
-import android.widget.TextView
-import android.widget.Toast
-import com.multiapp.einmaleins.Ui.bigButton
+import android.view.Gravity
+import android.widget.LinearLayout
+import com.multiapp.einmaleins.Ui.Font
+import com.multiapp.einmaleins.Ui.avatar
 import com.multiapp.einmaleins.Ui.column
+import com.multiapp.einmaleins.Ui.dashed
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
-import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.goalCard
+import com.multiapp.einmaleins.Ui.icon
+import com.multiapp.einmaleins.Ui.iconButton
+import com.multiapp.einmaleins.Ui.pressable
 import com.multiapp.einmaleins.Ui.rounded
+import com.multiapp.einmaleins.Ui.row
+import com.multiapp.einmaleins.Ui.screen
+import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
+import com.multiapp.einmaleins.Ui.wrap
 
 /** Hauptmenü eines Kindes: Übungsart wählen. Neue Übungen kommen hier dazu. */
 class HubActivity : Activity() {
@@ -26,56 +34,58 @@ class HubActivity : Activity() {
         val progress = Progress(this)
         val root = column()
 
-        root.addView(label(profile.avatar, 64f))
-        root.addView(label("Hallo ${profile.name}!", 30f, Ui.PURPLE, bold = true), fullWidth(0))
-        root.addView(goalCard(progress), fullWidth(16))
-        root.addView(label("Was möchtest du üben?", 20f), fullWidth(20))
-
-        for (op in Op.entries) {
-            root.addView(
-                bigButton("${op.icon}  ${op.title}\n⭐ ${progress.totalStars(op)} von 30", Ui.color(op), 24f) {
-                    startActivity(Intent(this, PracticeActivity::class.java).withOp(op))
-                },
-                fullWidth(12),
+        root.addView(row().apply {
+            addView(avatar(profile.avatar, 64))
+            addView(
+                text("Hallo ${profile.name}!", 30f, Font.TITLE, center = false),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) },
             )
-        }
-        root.addView(comingSoon("➕  Weitere Übungen"), fullWidth(12))
+            addView(iconButton(R.drawable.ic_gear, "Einstellungen") {
+                startActivity(Intent(this@HubActivity, SettingsActivity::class.java))
+            })
+        }, fullWidth(0))
 
-        root.addView(
-            bigButton("⚙️  Einstellungen", Ui.TEXT, 18f) {
-                startActivity(Intent(this, SettingsActivity::class.java))
-            },
-            fullWidth(28),
-        )
-
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
-    }
-
-    /** Graue Kachel für Übungen, die bald kommen. */
-    private fun comingSoon(title: String) =
-        bigButton("$title\nkommt bald", 0xFFBDBDBD.toInt(), 22f) {
-            Toast.makeText(this, "Diese Übung kommt bald! 🚧", Toast.LENGTH_SHORT).show()
-        }
-
-    /** Zeigt das Tagesziel (2 Runden) und die Serie an Tagen hintereinander. */
-    private fun goalCard(progress: Progress): TextView {
         val goal = progress.dailyGoal()
         val today = progress.today()
-        val rounds = goal.roundsOn(today)
         val streak = goal.currentStreak(today)
-        val goalLine = if (goal.goalReached(today)) {
-            "🎯 Tagesziel geschafft! ✅"
-        } else {
-            "🎯 Tagesziel: $rounds von ${DailyGoal.GOAL} Runden " + "●".repeat(rounds) + "○".repeat(DailyGoal.GOAL - rounds)
-        }
         val streakLine = when {
-            streak > 0 -> "🔥 $streak ${QuizActivity.days(streak)} hintereinander"
-            else -> "Schaffe dein Ziel heute und starte eine Serie! 🔥"
+            goal.goalReached(today) -> "Tagesziel geschafft! " + if (streak > 1) "$streak ${Ui.days(streak)} hintereinander" else ""
+            streak > 0 -> "$streak ${Ui.days(streak)} hintereinander"
+            else -> "Schaffe dein Ziel heute und starte eine Serie!"
         }
-        return label("$goalLine\n$streakLine", 18f, Ui.TEXT, bold = true).apply {
-            background = rounded(0xFFFFFFFF.toInt(), 16)
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-        }
+        root.addView(goalCard(goal.roundsOn(today), streakLine.trim()), fullWidth(22))
+        root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
+
+        for (op in Op.entries) root.addView(opCard(op, progress.totalStars(op)), fullWidth(16))
+
+        root.addView(text("Weitere Übungen kommen bald", 17f, color = Ui.MUTED).apply {
+            background = dashed(26)
+            minHeight = dp(72)
+            setPadding(dp(12), 0, dp(12), 0)
+        }, fullWidth(16))
+
+        setContentView(screen(root))
     }
 
+    private fun opCard(op: Op, stars: Int) = pressable(Ui.color(op), Ui.edge(op), 26) {
+        startActivity(Intent(this, PracticeActivity::class.java).withOp(op))
+    }.apply {
+        minimumHeight = dp(118)
+        setPadding(dp(18), dp(14), dp(18), dp(20))
+        contentDescription = "${op.title}, $stars von 30 Sternen"
+        addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Ui.WHITE, 20)
+            addView(icon(Ui.symbol(op), 44, Ui.color(op)))
+        }, LinearLayout.LayoutParams(dp(68), dp(68)))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(op.title, 25f, Font.TITLE, Ui.WHITE, center = false))
+            addView(row().apply {
+                addView(icon(R.drawable.star_on, 22))
+                addView(text("$stars von 30", 17f, Font.BODY_BOLD, Ui.WHITE), wrap().apply { marginStart = dp(6) })
+            }, wrap(4))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
+        addView(icon(R.drawable.ic_chevron, 28, Ui.WHITE))
+    }
 }

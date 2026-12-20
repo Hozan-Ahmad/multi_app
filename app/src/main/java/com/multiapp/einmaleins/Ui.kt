@@ -2,40 +2,68 @@ package com.multiapp.einmaleins
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
-/** Kleine Helfer, um die Oberfläche im Code aufzubauen. */
+/** Farben, Schriften und Bausteine der Oberfläche (Entwurf „Mathe-Held“ aus Claude Design). */
 object Ui {
-    const val BG = 0xFFFFF8E7.toInt()
-    const val PURPLE = 0xFF7E57C2.toInt()
-    const val TEXT = 0xFF3A2E5A.toInt()
-    const val GREEN = 0xFF43A047.toInt()
-    const val RED = 0xFFE53935.toInt()
-    const val ORANGE = 0xFFFB8C00.toInt()
+    const val BG = 0xFFEEF4FF.toInt()
+    const val INK = 0xFF1B2559.toInt()
+    const val MUTED = 0xFF4C5785.toInt()
+    const val LINE = 0xFFCBD8F5.toInt()
+    const val DASH = 0xFF8DA2DB.toInt()
+    const val TRACK = 0xFFD3DFF8.toInt()
+    const val WHITE = Color.WHITE
+    const val BLUE = 0xFF2C55E0.toInt()
+    const val BLUE_EDGE = 0xFF1C3AA6.toInt()
+    const val PINK = 0xFFC2257A.toInt()
+    const val PINK_EDGE = 0xFF8C1656.toInt()
+    const val YELLOW = 0xFFFFC53D.toInt()
+    const val YELLOW_EDGE = 0xFFD9980A.toInt()
+    const val GREEN = 0xFF1E7F4B.toInt()
+    const val GREEN_EDGE = 0xFF125733.toInt()
+    const val GREEN_LIGHT = 0xFFD6F5E3.toInt()
+    const val ORANGE = 0xFFE8590C.toInt()
+    const val ORANGE_LIGHT = 0xFFFFE8D9.toInt()
+    const val ORANGE_TEXT = 0xFF7A2E00.toInt()
+    const val HINT_BG = 0xFFFFF0C7.toInt()
 
-    private const val TEAL = 0xFF00897B.toInt()
-
-    /** Erkennungsfarbe der Rechenart. */
-    fun color(op: Op): Int = if (op == Op.DIVIDE) TEAL else PURPLE
+    /** Erkennungsfarbe der Rechenart und ihre dunklere Kante. */
+    fun color(op: Op): Int = if (op == Op.DIVIDE) PINK else BLUE
+    fun edge(op: Op): Int = if (op == Op.DIVIDE) PINK_EDGE else BLUE_EDGE
+    fun symbol(op: Op): Int = if (op == Op.DIVIDE) R.drawable.ic_divide else R.drawable.ic_times
 
     /** Gibt die Rechenart an den nächsten Bildschirm weiter. */
     fun Intent.withOp(op: Op): Intent = putExtra(EXTRA_OP, op.name)
     val Intent.op: Op get() = Op.entries.firstOrNull { it.name == getStringExtra(EXTRA_OP) } ?: Op.MULTIPLY
     private const val EXTRA_OP = "op"
 
-    /** Fröhliche Farben für die Reihen 1 bis 10. */
-    val TABLE_COLORS = intArrayOf(
-        0xFF90A4AE.toInt(), 0xFFEF5350.toInt(), 0xFFFFA726.toInt(), 0xFFFFCA28.toInt(),
-        0xFF66BB6A.toInt(), 0xFF26A69A.toInt(), 0xFF29B6F6.toInt(), 0xFF5C6BC0.toInt(),
-        0xFFAB47BC.toInt(), 0xFFEC407A.toInt(),
-    )
+    // --- Schriften (liegen in assets/fonts, damit sie auch auf Android 7 laufen) ---
+
+    enum class Font(val file: String) {
+        TITLE("fredoka_semibold"), TITLE_BOLD("fredoka_bold"), BODY("nunito_bold"), BODY_BOLD("nunito_extrabold")
+    }
+
+    private val fonts = HashMap<Font, Typeface>()
+
+    fun Context.typeface(f: Font): Typeface = fonts.getOrPut(f) {
+        runCatching { Typeface.createFromAsset(applicationContext.assets, "fonts/${f.file}.ttf") }
+            .getOrDefault(Typeface.DEFAULT_BOLD)
+    }
+
+    // --- Maße und Flächen ---
 
     fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
@@ -45,49 +73,196 @@ object Ui {
             cornerRadius = dp(radiusDp).toFloat()
         }
 
+    fun Context.outlined(fill: Int, stroke: Int, strokeDp: Int, radiusDp: Int): GradientDrawable =
+        rounded(fill, radiusDp).apply { setStroke(dp(strokeDp), stroke) }
+
+    fun Context.dashed(radiusDp: Int = 24): GradientDrawable =
+        rounded(Color.TRANSPARENT, radiusDp).apply { setStroke(dp(3), DASH, dp(9).toFloat(), dp(6).toFloat()) }
+
+    /** Fläche mit dunklerer Kante unten – sieht aus wie ein Baustein; gedrückt rutscht sie nach unten. */
+    fun Context.chunky(face: Int, edge: Int, radiusDp: Int = 22, depthDp: Int = 6, pressable: Boolean = true): Drawable {
+        val depth = dp(depthDp)
+        fun layer(pressed: Boolean) = LayerDrawable(arrayOf(rounded(edge, radiusDp), rounded(face, radiusDp))).apply {
+            if (pressed) setLayerInset(1, 0, depth * 2 / 3, 0, depth / 3) else setLayerInset(1, 0, 0, 0, depth)
+        }
+        if (!pressable) return layer(false)
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), layer(true))
+            addState(intArrayOf(), layer(false))
+        }
+    }
+
+    // --- Bausteine ---
+
     fun Context.column(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        setBackgroundColor(BG)
-        setPadding(dp(20), dp(24), dp(20), dp(24))
+        setPadding(dp(20), dp(28), dp(20), dp(32))
     }
 
     fun Context.row(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
+        gravity = Gravity.CENTER_VERTICAL
     }
 
-    fun Context.label(text: String, sizeSp: Float = 20f, color: Int = TEXT, bold: Boolean = false): TextView =
-        TextView(this).apply {
-            this.text = text
-            textSize = sizeSp
-            setTextColor(color)
-            gravity = Gravity.CENTER
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-        }
+    /** Ganzer Bildschirm: scrollt, falls das Handy kleiner ist. */
+    fun Context.screen(content: View): ScrollView = ScrollView(this).apply {
+        setBackgroundColor(BG)
+        isFillViewport = true
+        addView(content)
+    }
 
-    fun Context.bigButton(text: String, color: Int, sizeSp: Float = 22f, onClick: (View) -> Unit): Button =
-        Button(this).apply {
-            this.text = text
-            isAllCaps = false
-            textSize = sizeSp
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            background = rounded(color)
-            stateListAnimator = null
-            setPadding(dp(12), dp(14), dp(12), dp(14))
+    fun Context.text(
+        value: CharSequence,
+        sizeSp: Float,
+        face: Font = Font.BODY,
+        color: Int = INK,
+        center: Boolean = true,
+    ): TextView = TextView(this).apply {
+        text = value
+        textSize = sizeSp
+        typeface = typeface(face)
+        setTextColor(color)
+        gravity = if (center) Gravity.CENTER else Gravity.START or Gravity.CENTER_VERTICAL
+    }
+
+    /** Bild in fester Größe; einfarbige Symbole werden mit [tint] eingefärbt. */
+    fun Context.icon(res: Int, sizeDp: Int, tint: Int? = null): ImageView = ImageView(this).apply {
+        setImageResource(res)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        if (tint != null) imageTintList = ColorStateList.valueOf(tint)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+    }
+
+    /** Drückbare Fläche, in die man Bild und Text legt. */
+    fun Context.pressable(face: Int, edge: Int, radiusDp: Int = 22, onClick: (View) -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = chunky(face, edge, radiusDp)
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(16), dp(10), dp(16), dp(16))
             setOnClickListener(onClick)
         }
+
+    fun Context.bigButton(
+        title: String,
+        face: Int,
+        edge: Int,
+        fg: Int = WHITE,
+        iconRes: Int? = null,
+        heightDp: Int = 64,
+        sizeSp: Float = 21f,
+        onClick: (View) -> Unit,
+    ): LinearLayout = pressable(face, edge, 22, onClick).apply {
+        minimumHeight = dp(heightDp + 6)
+        if (iconRes != null) addView(icon(iconRes, 26, fg).apply {
+            (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(12)
+        })
+        addView(text(title, sizeSp, Font.TITLE, fg))
+    }
+
+    /** Kleiner weißer Knopf nur mit Bild (Zurück, Einstellungen, Schließen). */
+    fun Context.iconButton(res: Int, description: String, onClick: (View) -> Unit): LinearLayout =
+        pressable(WHITE, LINE, 16, onClick).apply {
+            setPadding(0, 0, 0, dp(6))
+            contentDescription = description
+            addView(icon(res, 26, INK))
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(54))
+        }
+
+    /** Kopfzeile mit Zurück-Knopf und Titel. */
+    fun Context.header(title: String, color: Int, onBack: () -> Unit): LinearLayout = row().apply {
+        addView(iconButton(R.drawable.ic_back, "Zurück") { onBack() })
+        addView(
+            text(title, 28f, Font.TITLE, color, center = false),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) },
+        )
+    }
+
+    /** Weiße Karte mit heller Kante. */
+    fun Context.card(radiusDp: Int = 24, vertical: Boolean = true): LinearLayout = LinearLayout(this).apply {
+        orientation = if (vertical) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        gravity = if (vertical) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        background = chunky(WHITE, LINE, radiusDp, 5, pressable = false)
+        setPadding(dp(18), dp(16), dp(18), dp(21))
+    }
+
+    fun Context.stars(count: Int, sizeDp: Int, gapDp: Int = 2): LinearLayout = row().apply {
+        gravity = Gravity.CENTER
+        contentDescription = "$count von 3 Sternen"
+        for (i in 0 until 3) addView(icon(if (i < count) R.drawable.star_on else R.drawable.star_off, sizeDp).apply {
+            if (i > 0) (layoutParams as LinearLayout.LayoutParams).marginStart = dp(gapDp)
+        })
+    }
+
+    /** Fortschrittsbalken; [fraction] zwischen 0 und 1. */
+    fun Context.bar(fraction: Float, fill: Int): LinearLayout = LinearLayout(this).apply {
+        background = rounded(TRACK, 9)
+        val f = fraction.coerceIn(0f, 1f)
+        addView(View(context).apply { background = rounded(fill, 9) }, LinearLayout.LayoutParams(0, dp(18), f))
+        addView(View(context), LinearLayout.LayoutParams(0, dp(18), 1f - f))
+    }
+
+    /** Tierbild eines Kindes in einem farbigen Kreis. */
+    fun Context.avatar(avatar: String, sizeDp: Int): FrameLayout {
+        val look = Avatars.look(avatar)
+        return FrameLayout(this).apply {
+            background = rounded(look.background, sizeDp / 2)
+            contentDescription = look.name
+            addView(icon(look.drawable, sizeDp * 3 / 4), FrameLayout.LayoutParams(dp(sizeDp * 3 / 4), dp(sizeDp * 3 / 4), Gravity.CENTER))
+            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+        }
+    }
+
+    /** Ordnet [cells] in Zeilen mit [columns] gleich breiten Spalten an. */
+    fun Context.grid(columns: Int, cells: List<View>, gapDp: Int, rowGapDp: Int, cellHeightDp: Int? = null): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            cells.chunked(columns).forEachIndexed { r, group ->
+                val line = LinearLayout(context)
+                for (c in 0 until columns) {
+                    val cell = group.getOrNull(c) ?: View(context)
+                    line.addView(cell, LinearLayout.LayoutParams(0, cellHeightDp?.let { dp(it) } ?: LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (c > 0) marginStart = dp(gapDp)
+                    })
+                }
+                addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    if (r > 0) topMargin = dp(rowGapDp)
+                })
+            }
+        }
+
+    /** Tagesziel-Karte: zwei Balken für die Runden und die Serie mit Flamme. */
+    fun Context.goalCard(rounds: Int, streakLine: String): LinearLayout = card().apply {
+        gravity = Gravity.START
+        addView(row().apply {
+            addView(text("Tagesziel", 17f, Font.BODY_BOLD, center = false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(text("${rounds.coerceAtMost(DailyGoal.GOAL)} von ${DailyGoal.GOAL} Runden", 17f, Font.BODY_BOLD))
+        }, fullWidth(0))
+        addView(row().apply {
+            for (i in 0 until DailyGoal.GOAL) {
+                addView(View(context).apply { background = rounded(if (i < rounds) GREEN else TRACK, 7) },
+                    LinearLayout.LayoutParams(0, dp(14), 1f).apply { if (i > 0) marginStart = dp(8) })
+            }
+        }, fullWidth(12))
+        addView(row().apply {
+            addView(icon(R.drawable.flame, 26))
+            addView(text(streakLine, 16f, center = false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
+        }, fullWidth(12))
+    }
 
     /** LayoutParams: volle Breite mit Abstand nach oben. */
     fun Context.fullWidth(topDp: Int = 12): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(topDp) }
 
-    /** LayoutParams: gleich breite Zellen in einer Zeile. */
-    fun Context.cell(heightDp: Int? = null, marginDp: Int = 6): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(0, heightDp?.let { dp(it) } ?: LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            .apply { setMargins(dp(marginDp), dp(marginDp), dp(marginDp), dp(marginDp)) }
+    /** LayoutParams: eigene Größe mit Abstand nach oben. */
+    fun Context.wrap(topDp: Int = 0): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(topDp) }
 
-    fun starText(stars: Int): String = "★".repeat(stars) + "☆".repeat(3 - stars)
+    fun days(n: Int): String = if (n == 1) "Tag" else "Tage"
 }
