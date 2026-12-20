@@ -42,13 +42,11 @@ class HubActivity : Activity() {
         root.addView(comingSoon("➕  Weitere Übungen"), fullWidth(12))
 
         root.addView(
-            bigButton(if (progress.soundOn) "🔊  Ton ist an" else "🔇  Ton ist aus", Ui.TEXT, 18f) {
-                progress.soundOn = !progress.soundOn
-                render(profile)
+            bigButton("⚙️  Einstellungen", Ui.TEXT, 18f) {
+                startActivity(Intent(this, SettingsActivity::class.java))
             },
             fullWidth(28),
         )
-        root.addView(bigButton("👥  Kind wechseln", Ui.TEXT, 18f) { finish() }, fullWidth(12))
 
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
     }
