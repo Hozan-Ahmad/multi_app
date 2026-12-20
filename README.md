@@ -27,6 +27,16 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 
 Keine Werbung. Internet wird nur genutzt, um nach Updates zu schauen.
 
+## Aussehen
+
+Das Aussehen („Mathe-Held“) wurde mit Claude Design entworfen: große, gut lesbare Knöpfe, ruhige Farben
+(Blau für Multiplizieren, Pink für Dividieren) und gezeichnete Tiere statt Emojis.
+
+- Schriften: Fredoka (Überschriften) und Nunito (Text) liegen in `app/src/main/assets/fonts/`
+  – beide frei nutzbar (SIL Open Font License, Lizenztexte liegen daneben).
+- Held, Tiere und Symbole sind eigene Vektorbilder in `app/src/main/res/drawable/`.
+  Sie werden mit `python3 tools/zeichnungen.py` erzeugt; Änderungen bitte dort machen und das Skript neu ausführen.
+
 ## App auf das Handy bringen
 
 1. Auf GitHub unter **Releases** die neueste Version öffnen und `einmaleins-held.apk` herunterladen.

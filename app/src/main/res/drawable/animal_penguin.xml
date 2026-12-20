@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <path
+        android:pathData="M7,34 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0 Z"
+        android:fillColor="#2B3570" />
+    <path
+        android:pathData="M32,22 C38,14 50,18 50,30 C50,44 42,54 32,54 C22,54 14,44 14,30 C14,18 26,14 32,22 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M20.6,31 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0 Z M36.6,31 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0 Z"
+        android:fillColor="#1B2559" />
+    <path
+        android:pathData="M26,38 L38,38 L32,46 Z"
+        android:fillColor="#F59E0B" />
+</vector>

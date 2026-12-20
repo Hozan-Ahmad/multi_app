@@ -3,16 +3,21 @@ package com.multiapp.einmaleins
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ScrollView
-import android.widget.TextView
+import android.widget.LinearLayout
+import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bigButton
+import com.multiapp.einmaleins.Ui.card
 import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
-import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.header
+import com.multiapp.einmaleins.Ui.icon
 import com.multiapp.einmaleins.Ui.op
-import com.multiapp.einmaleins.Ui.rounded
+import com.multiapp.einmaleins.Ui.row
+import com.multiapp.einmaleins.Ui.screen
+import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
+import com.multiapp.einmaleins.Ui.wrap
 
 /**
  * Zeigt eine Reihe zum Lernen. Die Ergebnisse können versteckt werden;
@@ -23,39 +28,62 @@ class TableActivity : Activity() {
     private var table = 1
     private var op = Op.MULTIPLY
     private var hidden = false
-    private val resultViews = mutableListOf<TextView>()
+    private val revealed = mutableSetOf<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         table = intent.getIntExtra(EXTRA_TABLE, 1)
         op = intent.op
-        val color = Ui.TABLE_COLORS[table - 1]
+        render()
+    }
+
+    private fun render() {
+        val color = Ui.color(op)
         val root = column()
+        root.addView(header(if (op == Op.DIVIDE) op.tableTitle(table) else "Die ${op.tableTitle(table)}", color) { finish() }, fullWidth(0))
 
-        root.addView(label(if (op == Op.DIVIDE) op.tableTitle(table) else "Die ${op.tableTitle(table)}", 32f, color, bold = true))
-        root.addView(label(if (op == Op.DIVIDE) divideTrick(table) else trick(table), 17f), fullWidth(8))
+        root.addView(card(vertical = false).apply {
+            setPadding(dp(16), dp(12), dp(16), dp(17))
+            addView(icon(R.drawable.ic_bulb, 30, Ui.YELLOW_EDGE))
+            addView(
+                text(if (op == Op.DIVIDE) divideTrick(table) else trick(table), 17f, center = false),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
+            )
+        }, fullWidth(20))
 
-        for (i in 1..10) {
-            val line = label("", 26f, bold = true).apply {
-                background = rounded(0xFFFFFFFF.toInt(), 16)
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-                setOnClickListener { text = rowText(i, show = true) }
+        // Zwei Spalten: links 1 bis 5, rechts 6 bis 10.
+        val columns = LinearLayout(this)
+        for (col in 0..1) {
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            for (i in col * 5 + 1..col * 5 + 5) {
+                val fact = if (op == Op.DIVIDE) Fact(i * table, table, op) else Fact(i, table)
+                val show = !hidden || i in revealed
+                list.addView(card(20, vertical = false).apply {
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(dp(6), 0, dp(6), dp(5))
+                    addView(text("${fact.question} =", 22f, Font.TITLE))
+                    addView(text(if (show) "${fact.result}" else "?", 22f, Font.TITLE, color), wrap().apply { marginStart = dp(8) })
+                    if (hidden && !show) {
+                        isClickable = true
+                        contentDescription = "${fact.question}, Ergebnis aufdecken"
+                        setOnClickListener { revealed += i; render() }
+                    }
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(70)).apply { if (i > col * 5 + 1) topMargin = dp(14) })
             }
-            resultViews += line
-            root.addView(line, fullWidth(8))
+            columns.addView(list, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (col > 0) marginStart = dp(12) })
         }
-        updateRows()
+        root.addView(columns, fullWidth(20))
 
         root.addView(
-            bigButton("🙈  Ergebnisse verstecken", Ui.TEXT, 18f) { btn ->
+            bigButton(if (hidden) "Ergebnisse zeigen" else "Ergebnisse verstecken", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_eye, 60, 19f) {
                 hidden = !hidden
-                (btn as TextView).text = if (hidden) "👀  Ergebnisse zeigen" else "🙈  Ergebnisse verstecken"
-                updateRows()
+                revealed.clear()
+                render()
             },
-            fullWidth(18),
+            fullWidth(24),
         )
         root.addView(
-            bigButton("✏️  Jetzt üben!", color, 24f) {
+            bigButton("Jetzt üben!", color, Ui.edge(op), heightDp = 72, sizeSp = 24f) {
                 startActivity(
                     Intent(this, QuizActivity::class.java)
                         .withOp(op)
@@ -63,19 +91,10 @@ class TableActivity : Activity() {
                         .putExtra(QuizActivity.EXTRA_TABLE, table),
                 )
             },
-            fullWidth(12),
+            fullWidth(20),
         )
-
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
-    }
-
-    private fun updateRows() {
-        resultViews.forEachIndexed { idx, view -> view.text = rowText(idx + 1, show = !hidden) }
-    }
-
-    private fun rowText(i: Int, show: Boolean): String {
-        val fact = if (op == Op.DIVIDE) Fact(i * table, table, op) else Fact(i, table)
-        return "${fact.question} = " + if (show) "${fact.result}" else "?"
+        val scroll = screen(root)
+        setContentView(scroll)
     }
 
     private fun divideTrick(n: Int): String = when (n) {

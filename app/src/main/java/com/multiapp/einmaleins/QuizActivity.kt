@@ -5,17 +5,29 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bigButton
-import com.multiapp.einmaleins.Ui.cell
+import com.multiapp.einmaleins.Ui.card
 import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
-import com.multiapp.einmaleins.Ui.label
+import com.multiapp.einmaleins.Ui.goalCard
+import com.multiapp.einmaleins.Ui.grid
+import com.multiapp.einmaleins.Ui.icon
+import com.multiapp.einmaleins.Ui.iconButton
 import com.multiapp.einmaleins.Ui.op
+import com.multiapp.einmaleins.Ui.outlined
+import com.multiapp.einmaleins.Ui.pressable
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
+import com.multiapp.einmaleins.Ui.screen
+import com.multiapp.einmaleins.Ui.stars
+import com.multiapp.einmaleins.Ui.text
+import com.multiapp.einmaleins.Ui.wrap
 
 /** Übungsrunde mit großer Zahlen-Tastatur, Tipps und Sternen am Ende. */
 class QuizActivity : Activity() {
@@ -31,10 +43,15 @@ class QuizActivity : Activity() {
     private var locked = false
     private val handler = Handler(Looper.getMainLooper())
 
+    private lateinit var barFill: View
+    private lateinit var barRest: View
     private lateinit var counterView: TextView
     private lateinit var questionView: TextView
     private lateinit var answerView: TextView
-    private lateinit var feedbackView: TextView
+    private lateinit var tipButton: View
+    private lateinit var messageView: TextView
+    private lateinit var keypad: View
+    private lateinit var nextButton: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,13 +69,11 @@ class QuizActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun accent(): Int = when (mode) {
-        MODE_TABLE -> Ui.TABLE_COLORS[table - 1]
-        MODE_HARD -> Ui.ORANGE
-        else -> Ui.color(op)
-    }
+    private fun accent(): Int = Ui.color(op)
+    private fun accentEdge(): Int = Ui.edge(op)
 
     private fun startRound() {
+        handler.removeCallbacksAndMessages(null)
         val facts = when (mode) {
             MODE_TABLE -> Fact.forTable(table, op = op)
             MODE_HARD -> progress.hardFacts(op).shuffled().take(15)
@@ -76,61 +91,103 @@ class QuizActivity : Activity() {
 
     private fun buildQuizScreen() {
         val root = column()
+        root.setPadding(dp(20), dp(24), dp(20), dp(24))
+
+        barFill = View(this).apply { background = rounded(Ui.GREEN, 9) }
+        barRest = View(this)
+        counterView = text("", 17f, Font.BODY_BOLD)
+        root.addView(row().apply {
+            addView(iconButton(R.drawable.ic_close, "Runde beenden") { finish() })
+            addView(LinearLayout(context).apply {
+                background = rounded(Ui.TRACK, 9)
+                addView(barFill, LinearLayout.LayoutParams(0, dp(18), 0f))
+                addView(barRest, LinearLayout.LayoutParams(0, dp(18), 1f))
+            }, LinearLayout.LayoutParams(0, dp(18), 1f).apply { marginStart = dp(14); marginEnd = dp(12) })
+            addView(counterView)
+        }, fullWidth(0))
+
         val title = when (mode) {
             MODE_TABLE -> op.tableTitle(table)
             MODE_HARD -> "Schwierige Aufgaben"
             else -> "Alles gemischt"
         }
-        root.addView(label(title, 22f, accent(), bold = true))
-        counterView = label("", 18f)
-        root.addView(counterView, fullWidth(4))
+        root.addView(text(title, 22f, Font.TITLE, accent()), fullWidth(14))
 
-        questionView = label("", 52f, bold = true)
-        root.addView(questionView, fullWidth(24))
+        questionView = text("", 58f, Font.TITLE_BOLD)
+        answerView = text("", 44f, Font.TITLE_BOLD)
+        root.addView(card(30).apply {
+            setPadding(dp(16), dp(20), dp(16), dp(25))
+            addView(questionView, fullWidth(0))
+            addView(answerView, LinearLayout.LayoutParams(dp(150), dp(76)).apply { topMargin = dp(12) })
+        }, fullWidth(14))
 
-        answerView = label("", 46f, bold = true).apply {
-            background = rounded(0xFFFFFFFF.toInt(), 20)
-            minHeight = dp(84)
-            gravity = Gravity.CENTER
+        tipButton = pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 18) {
+            if (!locked) session.current?.let { showMessage(it.hint(), Ui.HINT_BG, Ui.INK) }
+        }.apply {
+            setPadding(dp(22), dp(8), dp(22), dp(14))
+            addView(icon(R.drawable.ic_bulb, 26, Ui.INK))
+            addView(text("Tipp", 19f, Font.TITLE), wrap().apply { marginStart = dp(10) })
         }
-        root.addView(answerView, fullWidth(12))
+        messageView = text("", 18f, Font.BODY_BOLD).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
+        root.addView(FrameLayout(this).apply {
+            minimumHeight = dp(92)
+            addView(tipButton, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(58), Gravity.CENTER))
+            addView(messageView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }, fullWidth(12))
 
-        feedbackView = label("", 20f, bold = true).apply { minLines = 2 }
-        root.addView(feedbackView, fullWidth(10))
-
-        root.addView(
-            bigButton("💡 Tipp", Ui.ORANGE, 18f) {
-                if (!locked) session.current?.let { feedbackView.setTextColor(Ui.TEXT); feedbackView.text = it.hint() }
-            },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(4) },
-        )
-
-        val keys = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⌫", "0", "✓"))
-        for (line in keys) {
-            val r = row()
-            for (key in line) {
-                val color = when (key) {
-                    "✓" -> Ui.GREEN
-                    "⌫" -> Ui.RED
-                    else -> accent()
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓").map { key ->
+            when (key) {
+                "⌫" -> pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey(key) }.apply {
+                    contentDescription = "Löschen"
+                    addView(icon(R.drawable.ic_back, 30, Ui.INK))
                 }
-                r.addView(bigButton(key, color, 30f) { onKey(key) }, cell(heightDp = 68, marginDp = 5))
+                "✓" -> pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey(key) }.apply {
+                    addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
+                }
+                else -> pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
+                    setPadding(0, 0, 0, dp(6))
+                    addView(text(key, 30f, Font.TITLE))
+                }
             }
-            root.addView(r, fullWidth(if (line == keys.first()) 14 else 0))
         }
-        setContentView(root)
+        keypad = grid(3, keys, 12, 12, cellHeightDp = 68)
+        root.addView(keypad, fullWidth(12))
+
+        nextButton = bigButton("Weiter", accent(), accentEdge(), heightDp = 72, sizeSp = 24f) { showQuestion() }
+        root.addView(nextButton, fullWidth(12))
+
+        setContentView(screen(root))
+    }
+
+    private fun showMessage(message: String, bg: Int, fg: Int) {
+        tipButton.visibility = View.GONE
+        messageView.visibility = View.VISIBLE
+        messageView.text = message
+        messageView.setTextColor(fg)
+        messageView.background = rounded(bg, 20)
+    }
+
+    private fun setAnswerBox(border: Int, fill: Int) {
+        answerView.background = outlined(fill, border, 4, 20)
     }
 
     private fun showQuestion() {
         val fact = session.current ?: return showResult()
         input = ""
         locked = false
-        counterView.text = "Geschafft: ${session.solved} von ${session.total}"
-        questionView.text = "${fact.question} = ?"
+        counterView.text = "${session.solved} von ${session.total}"
+        val f = session.solved.toFloat() / session.total
+        (barFill.layoutParams as LinearLayout.LayoutParams).weight = f
+        (barRest.layoutParams as LinearLayout.LayoutParams).weight = 1f - f
+        barFill.requestLayout()
+        questionView.text = fact.question
         answerView.text = ""
-        answerView.setTextColor(Ui.TEXT)
-        feedbackView.text = ""
+        answerView.setTextColor(Ui.INK)
+        setAnswerBox(Ui.DASH, 0xFFF6F9FF.toInt())
+        tipButton.visibility = View.VISIBLE
+        messageView.visibility = View.GONE
+        keypad.visibility = View.VISIBLE
+        nextButton.visibility = View.GONE
     }
 
     private fun onKey(key: String) {
@@ -151,16 +208,14 @@ class QuizActivity : Activity() {
         progress.record(fact, correct)
         if (correct) {
             sounds.playCorrect()
-            answerView.setTextColor(Ui.GREEN)
-            feedbackView.setTextColor(Ui.GREEN)
-            feedbackView.text = PRAISE.random()
-            questionView.text = "${fact.question} = ${fact.result}"
-            handler.postDelayed({ showQuestion() }, 900)
+            setAnswerBox(Ui.GREEN, Ui.GREEN_LIGHT)
+            showMessage("${PRAISE.random()} ${fact.question} = ${fact.result}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+            handler.postDelayed({ showQuestion() }, 1100)
         } else {
-            answerView.setTextColor(Ui.RED)
-            feedbackView.setTextColor(Ui.RED)
-            feedbackView.text = "Fast! Richtig ist ${fact.question} = ${fact.result}.\nDiese Aufgabe kommt gleich nochmal."
-            handler.postDelayed({ showQuestion() }, 2600)
+            setAnswerBox(Ui.ORANGE, Ui.ORANGE_LIGHT)
+            showMessage("Fast! Richtig ist ${fact.question} = ${fact.result}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            keypad.visibility = View.GONE
+            nextButton.visibility = View.VISIBLE
         }
     }
 
@@ -179,52 +234,46 @@ class QuizActivity : Activity() {
         val today = progress.today()
 
         val root = column()
-        root.addView(label(if (stars == 3) "🏆" else if (stars == 2) "🎉" else "💪", 80f), fullWidth(30))
-        root.addView(label(Ui.starText(stars), 56f, 0xFFFFB300.toInt()), fullWidth(8))
-        val message = when (stars) {
-            3 -> "Perfekt! Alles beim ersten Mal richtig!"
-            2 -> "Sehr gut gemacht!"
-            else -> "Gut geübt! Mit jeder Runde wirst du besser."
+        root.addView(icon(R.drawable.hero, 176), Ui.run { wrap(8) })
+        root.addView(stars(stars, 64, 8), fullWidth(14))
+        val (title, line) = when (stars) {
+            3 -> "Perfekt!" to "Alles beim ersten Mal richtig!"
+            2 -> "Sehr gut!" to "Fast alles beim ersten Mal richtig."
+            else -> "Gut geübt!" to "Mit jeder Runde wirst du besser."
         }
-        root.addView(label(message, 24f, Ui.PURPLE, bold = true), fullWidth(16))
-        root.addView(
-            label("Beim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f),
-            fullWidth(12),
-        )
+        root.addView(text(title, 40f, Font.TITLE_BOLD, accent()), fullWidth(14))
+        root.addView(text("$line\nBeim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f), fullWidth(8))
+
         if (missed.isNotEmpty()) {
-            val list = missed.joinToString("\n") { "${it.question} = ${it.result}" }
-            root.addView(label("Diese Aufgaben üben wir noch:\n$list", 18f, Ui.ORANGE), fullWidth(12))
+            root.addView(card().apply {
+                addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
+                addView(text(missed.joinToString("\n") { "${it.question} = ${it.result}" }, 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
+            }, fullWidth(18))
         }
-        val goalText = if (!goalBefore && goal.goalReached(today)) {
-            "🎯 Tagesziel geschafft!\n🔥 ${goal.currentStreak(today)} ${days(goal.currentStreak(today))} hintereinander"
-        } else if (!goal.goalReached(today)) {
-            "🎯 Tagesziel: ${goal.roundsOn(today)} von ${DailyGoal.GOAL} Runden – noch ${DailyGoal.GOAL - goal.roundsOn(today)}!"
-        } else {
-            "🎯 Tagesziel heute schon geschafft – super fleißig!"
+
+        val streak = goal.currentStreak(today)
+        val goalLine = when {
+            !goalBefore && goal.goalReached(today) -> "Tagesziel geschafft! $streak ${Ui.days(streak)} hintereinander"
+            !goal.goalReached(today) -> "Noch ${DailyGoal.GOAL - goal.roundsOn(today)} Runde bis zum Tagesziel!"
+            else -> "Tagesziel heute schon geschafft – super fleißig!"
         }
+        root.addView(goalCard(goal.roundsOn(today), goalLine), fullWidth(20))
+
         root.addView(
-            label(goalText, 20f, Ui.TEXT, bold = true).apply {
-                background = rounded(0xFFFFFFFF.toInt(), 16)
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-            },
-            fullWidth(18),
+            bigButton("Nochmal", accent(), accentEdge(), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { startRound() },
+            fullWidth(28),
         )
-        root.addView(bigButton("🔄  Nochmal", accent()) { startRound() }, fullWidth(28))
-        root.addView(bigButton("🏠  Zur Startseite", Ui.TEXT) { finish() }, fullWidth(12))
-        setContentView(android.widget.ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
+        root.addView(bigButton("Zum Menü", Ui.WHITE, Ui.LINE, Ui.INK) { finish() }, fullWidth(20))
+        setContentView(screen(root))
     }
 
     companion object {
-        fun days(n: Int): String = if (n == 1) "Tag" else "Tage"
-
         const val EXTRA_MODE = "mode"
         const val EXTRA_TABLE = "table"
         const val MODE_TABLE = "table"
         const val MODE_MIX = "mix"
         const val MODE_HARD = "hard"
 
-        private val PRAISE = listOf(
-            "Super! 🎉", "Richtig! ⭐", "Toll gemacht! 👏", "Klasse! 🌟", "Genau! 💯", "Prima! 🚀",
-        )
+        private val PRAISE = listOf("Super!", "Richtig!", "Toll gemacht!", "Klasse!", "Genau!", "Prima!")
     }
 }
