@@ -231,8 +231,8 @@ Screen, as in mockup `ErklaerA`:
 
 - [ ] **Step 1: Implement `PictureView`** (`ic_close`, `ic_bulb`, `hero` already exist in `res/drawable`).
 - [ ] **Step 2: Implement `ExplainActivity`, register it in the manifest, and add the PracticeActivity card.**
-- [ ] **Step 4: Build, test and lint.** Expected: tests pass, lint has 0 errors and no NewApi.
-- [ ] **Step 5: Commit** with the message "Erklär-Bildschirm „So geht's“ für Multiplizieren und Dividieren".
+- [ ] **Step 3: Build, test and lint.** Expected: tests pass, lint has 0 errors and no NewApi.
+- [ ] **Step 4: Commit** with the message "Erklär-Bildschirm „So geht's“ für Multiplizieren und Dividieren".
 
 ### Task 7: Check on the phone and open the PR
 
