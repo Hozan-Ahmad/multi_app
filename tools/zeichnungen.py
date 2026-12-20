@@ -25,18 +25,24 @@ def fill(d, color): return dict(d=d, fill=color)
 def line(d, color, w, join='round'): return dict(d=d, stroke=color, w=w, join=join)
 
 
-def write(name, size, parts, dp=None):
+def write(name, size, parts, dp=None, transform=None):
     out = [f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->\n'
            f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
            f'    android:width="{dp or size}dp" android:height="{dp or size}dp"\n'
            f'    android:viewportWidth="{size}" android:viewportHeight="{size}">']
+    pad = '    '
+    if transform:  # (Faktor, x, y): alles verkleinert an diese Stelle setzen
+        k, x, y = transform
+        out.append(f'    <group android:scaleX="{k}" android:scaleY="{k}" android:translateX="{x:.2f}" android:translateY="{y:.2f}">')
+        pad = '        '
     for p in parts:
         a = [f'android:pathData="{p["d"]}"']
         if 'fill' in p: a.append(f'android:fillColor="{p["fill"]}"')
         if 'stroke' in p:
             a += [f'android:strokeColor="{p["stroke"]}"', f'android:strokeWidth="{p["w"]}"',
                   'android:strokeLineCap="round"', f'android:strokeLineJoin="{p.get("join", "round")}"']
-        out.append('    <path\n        ' + '\n        '.join(a) + ' />')
+        out.append(pad + '<path\n' + pad + '    ' + ('\n' + pad + '    ').join(a) + ' />')
+    if transform: out.append('    </group>')
     out.append('</vector>\n')
     with open(os.path.join(OUT, name + '.xml'), 'w') as f: f.write('\n'.join(out))
 
@@ -44,7 +50,7 @@ def write(name, size, parts, dp=None):
 # --- Held: Stern mit Maske und Umhang ---
 star_pts = [(60 + (44 if i % 2 == 0 else 26) * math.cos(-math.pi / 2 + i * math.pi / 5),
              58 + (44 if i % 2 == 0 else 26) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
-write('hero', 120, [
+hero = [
     fill('M36,46 L14,108 Q37,98 60,108 Q83,98 106,108 L84,46 Z', PINK),
     line('M36,46 L14,108 Q37,98 60,108 Q83,98 106,108 L84,46 Z', PINK2, 3),
     dict(d=poly(star_pts), fill=YEL, stroke=YEL, w=14),
@@ -52,7 +58,11 @@ write('hero', 120, [
     fill(circle(46, 54, 7) + ' ' + circle(74, 54, 7), W),
     fill(circle(47, 55, 3.6) + ' ' + circle(73, 55, 3.6), INK),
     line('M50,73 Q60,83 70,73', INK, 4),
-], dp=120)
+]
+write('hero', 120, hero, dp=120)
+# App-Symbol: der Held passt in den inneren Kreis (66 von 108), den Android immer zeigt.
+K_ICON = 0.66
+write('ic_launcher_foreground', 108, hero, transform=(K_ICON, 54 - 60 * K_ICON, 54 - 61 * K_ICON))
 
 # --- Sterne und Flamme ---
 STAR = 'M12,2.8 L14.8,8.7 L21.2,9.6 L16.6,14.1 L17.7,20.5 L12,17.4 L6.3,20.5 L7.4,14.1 L2.8,9.6 L9.2,8.7 Z'
@@ -129,4 +139,4 @@ animals = {
     'animal_unknown': [fill(circle(32, 32, 24), YEL), eyes(28, 8, 3.4), line('M22,38 Q32,48 42,38', INK, 3)],
 }
 for name, parts in animals.items(): write(name, 64, parts)
-print('geschrieben:', 4 + len(icons) + 1 + len(animals), 'Bilder')
+print('geschrieben:', 5 + len(icons) + 1 + len(animals), 'Bilder')
