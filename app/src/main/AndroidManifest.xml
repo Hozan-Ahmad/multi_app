@@ -22,6 +22,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".HubActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".MultiplyActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".TableActivity"
             android:screenOrientation="portrait" />
         <activity

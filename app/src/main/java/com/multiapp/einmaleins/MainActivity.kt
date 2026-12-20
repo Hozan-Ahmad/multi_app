@@ -1,9 +1,15 @@
 package com.multiapp.einmaleins
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
+import android.text.InputType
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
+import com.multiapp.einmaleins.Profiles.currentProfileId
 import com.multiapp.einmaleins.Ui.bigButton
 import com.multiapp.einmaleins.Ui.cell
 import com.multiapp.einmaleins.Ui.column
@@ -13,7 +19,10 @@ import com.multiapp.einmaleins.Ui.label
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 
-/** Startseite: Reihe auswählen, gemischt üben oder Fehler wiederholen. */
+/**
+ * Startbildschirm „Wer übt heute?“: Kind auswählen, neues Kind anlegen, Profil löschen (lange drücken).
+ * Heißt weiter MainActivity, damit das App-Symbol auf dem Handy nach Updates erhalten bleibt.
+ */
 class MainActivity : Activity() {
 
     override fun onResume() {
@@ -23,89 +32,99 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
-        val progress = Progress(this)
+        val profiles = Profiles.all(this)
         val root = column()
 
         root.addView(label("Einmaleins-Held", 34f, Ui.PURPLE, bold = true))
-        root.addView(label("⭐ ${progress.totalStars()} von 30 Sternen", 20f), fullWidth(4))
-        root.addView(goalCard(progress), fullWidth(14))
-        root.addView(label("Welche Reihe möchtest du üben?", 18f), fullWidth(20))
-
-        for (r in 0 until 5) {
-            val line = row()
-            for (c in 0 until 2) {
-                val n = r * 2 + c + 1
-                val text = "${n}er-Reihe\n${Ui.starText(progress.stars(n))}"
-                line.addView(bigButton(text, Ui.TABLE_COLORS[n - 1], 20f) { openTable(n) }, cell())
-            }
-            root.addView(line, fullWidth(0))
-        }
-
         root.addView(
-            bigButton("🎲  Alles gemischt", Ui.PURPLE) { startQuiz(QuizActivity.MODE_MIX, 0) },
-            fullWidth(18),
-        )
-
-        root.addView(
-            bigButton("📊  Meine Fortschritts-Tafel", Ui.GREEN) {
-                startActivity(Intent(this, ProgressActivity::class.java))
-            },
+            label(if (profiles.isEmpty()) "Willkommen! Lege zuerst ein Profil an." else "Wer übt heute?", 22f),
             fullWidth(12),
         )
 
-        val hard = progress.hardFacts().size
-        if (hard > 0) {
-            root.addView(
-                bigButton("🔁  Schwierige Aufgaben üben ($hard)", Ui.ORANGE) {
-                    startQuiz(QuizActivity.MODE_HARD, 0)
-                },
-                fullWidth(12),
-            )
+        profiles.chunked(2).forEachIndexed { r, pair ->
+            val line = row()
+            pair.forEachIndexed { c, profile ->
+                val color = Ui.TABLE_COLORS[(r * 2 + c + 4) % Ui.TABLE_COLORS.size]
+                val button = bigButton("${profile.avatar}\n${profile.name}", color, 24f) { open(profile) }
+                button.setOnLongClickListener { confirmDelete(profile); true }
+                line.addView(button, cell(heightDp = 130))
+            }
+            if (pair.size == 1) line.addView(TextView(this), cell(heightDp = 130))
+            root.addView(line, fullWidth(0))
         }
 
-        root.addView(
-            bigButton(if (progress.soundOn) "🔊  Ton ist an" else "🔇  Ton ist aus", Ui.TEXT, 18f) {
-                progress.soundOn = !progress.soundOn
-                render()
-            },
-            fullWidth(24),
-        )
-
-        root.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, 0xFF9E9E9E.toInt()), fullWidth(16))
+        if (profiles.size < ProfileRules.MAX_PROFILES) {
+            root.addView(bigButton("➕  Neues Kind", Ui.GREEN) { createDialog() }, fullWidth(18))
+        }
+        if (profiles.isNotEmpty()) {
+            root.addView(label("Profil löschen: lange auf das Bild drücken.", 14f, 0xFF9E9E9E.toInt()), fullWidth(20))
+        }
+        root.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, 0xFF9E9E9E.toInt()), fullWidth(8))
 
         setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root) })
     }
 
-    /** Zeigt das Tagesziel (2 Runden) und die Serie an Tagen hintereinander. */
-    private fun goalCard(progress: Progress): TextView {
-        val goal = progress.dailyGoal()
-        val today = progress.today()
-        val rounds = goal.roundsOn(today)
-        val streak = goal.currentStreak(today)
-        val goalLine = if (goal.goalReached(today)) {
-            "🎯 Tagesziel geschafft! ✅"
-        } else {
-            "🎯 Tagesziel: $rounds von ${DailyGoal.GOAL} Runden " + "●".repeat(rounds) + "○".repeat(DailyGoal.GOAL - rounds)
-        }
-        val streakLine = when {
-            streak > 0 -> "🔥 $streak ${QuizActivity.days(streak)} hintereinander"
-            else -> "Schaffe dein Ziel heute und starte eine Serie! 🔥"
-        }
-        return label("$goalLine\n$streakLine", 18f, Ui.TEXT, bold = true).apply {
-            background = rounded(0xFFFFFFFF.toInt(), 16)
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-        }
+    private fun open(profile: Profile) {
+        currentProfileId = profile.id
+        startActivity(Intent(this, HubActivity::class.java))
     }
 
-    private fun openTable(n: Int) {
-        startActivity(Intent(this, TableActivity::class.java).putExtra(TableActivity.EXTRA_TABLE, n))
+    private fun createDialog() {
+        var avatar = ProfileRules.AVATARS[Profiles.all(this).size % ProfileRules.AVATARS.size]
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val nameInput = EditText(this).apply {
+            hint = "Name"
+            textSize = 22f
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+        }
+        box.addView(nameInput)
+        box.addView(label("Wähle ein Tier:", 16f), fullWidth(12))
+
+        val avatarViews = mutableListOf<TextView>()
+        fun refresh() = avatarViews.forEach {
+            it.background = if (it.text == avatar) rounded(0xFFFFE082.toInt(), 12) else null
+        }
+        ProfileRules.AVATARS.chunked(5).forEach { group ->
+            val line = row()
+            for (a in group) {
+                val v = label(a, 30f).apply {
+                    setPadding(0, dp(6), 0, dp(6))
+                    setOnClickListener { avatar = a; refresh() }
+                }
+                avatarViews += v
+                line.addView(v, cell(marginDp = 2))
+            }
+            box.addView(line)
+        }
+        refresh()
+
+        AlertDialog.Builder(this)
+            .setTitle("Neues Kind")
+            .setView(box)
+            .setPositiveButton("Anlegen") { _, _ ->
+                val name = ProfileRules.cleanName(nameInput.text.toString())
+                if (name == null) {
+                    Toast.makeText(this, "Bitte einen Namen eingeben.", Toast.LENGTH_SHORT).show()
+                } else {
+                    open(Profiles.create(this, name, avatar))
+                }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
     }
 
-    private fun startQuiz(mode: String, table: Int) {
-        startActivity(
-            Intent(this, QuizActivity::class.java)
-                .putExtra(QuizActivity.EXTRA_MODE, mode)
-                .putExtra(QuizActivity.EXTRA_TABLE, table),
-        )
+    private fun confirmDelete(profile: Profile) {
+        AlertDialog.Builder(this)
+            .setTitle("${profile.avatar} ${profile.name} löschen?")
+            .setMessage("Alle Sterne und der Fortschritt von ${profile.name} gehen dabei verloren.")
+            .setPositiveButton("Löschen") { _, _ ->
+                Profiles.delete(this, profile.id)
+                render()
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
     }
 }
