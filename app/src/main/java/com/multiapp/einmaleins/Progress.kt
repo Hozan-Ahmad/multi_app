@@ -3,9 +3,11 @@ package com.multiapp.einmaleins
 import android.content.Context
 import java.util.TimeZone
 
-/** Speichert Sterne pro Reihe und die Aufgaben, die noch schwerfallen. */
+/** Speichert den Fortschritt des Kindes, das gerade übt (jedes Kind hat seine eigene Datei). */
 class Progress(context: Context) {
-    private val prefs = context.getSharedPreferences("progress", Context.MODE_PRIVATE)
+    private val prefs = with(Profiles) {
+        context.getSharedPreferences(ProfileRules.progressFile(context.currentProfileId), Context.MODE_PRIVATE)
+    }
 
     fun stars(table: Int): Int = prefs.getInt("stars_$table", 0)
 

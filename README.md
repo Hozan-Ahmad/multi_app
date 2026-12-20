@@ -4,6 +4,10 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 
 ## Was die App kann
 
+- **👥 Profile für mehrere Kinder:** Beim Start „Wer übt heute?“ – jedes Kind hat Name, Tier-Bild und eigenen Fortschritt
+  (Sterne, Fortschritts-Tafel, Tagesziel, Ton). Löschen: lange auf das Profil drücken.
+- **Hauptmenü:** Übungsart wählen – ✖️ Multiplizieren; ➗ Dividieren und weitere Übungen folgen.
+
 - **Reihen anschauen (1er bis 10er):** jede Reihe mit einem Merk-Tipp (z. B. „Mal 9 ist mal 10 minus einmal“).
   Die Ergebnisse lassen sich verstecken – dann tippt man auf eine Zeile, um sich selbst abzufragen.
 - **Üben:** 10 Aufgaben pro Reihe in zufälliger Reihenfolge (auch vertauscht, z. B. 7 × 3 und 3 × 7),
