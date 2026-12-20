@@ -6,7 +6,8 @@ import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -25,6 +26,7 @@ import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.text
+import com.multiapp.einmaleins.Ui.typeface
 
 /**
  * „So geht's“: erklärt ein Thema in Schritten, dann „Merke!“, dann „Probier selbst“.
@@ -100,7 +102,8 @@ class ExplainActivity : Activity() {
         if (step.picture != Picture.None) addView(PictureView(context, step.picture, color), fullWidth(18))
         if (step.formula.isNotEmpty()) addView(text(formula(step.formula), 30f, Font.TITLE_BOLD), fullWidth(16))
         if (step.text.isNotEmpty()) addView(text(bold(step.text), 18f, center = false).apply { setLineSpacing(0f, 1.25f) }, fullWidth(14))
-        for (line in step.lines) addView(text(bold(line), 18f, center = false).apply {
+        for (line in step.lines) addView(text(bold(line.replace(" – ", "\n")), 18f, center = false).apply {
+            setLineSpacing(0f, 1.2f)
             background = rounded(Ui.BG, 16)
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }, fullWidth(12))
@@ -159,8 +162,14 @@ class ExplainActivity : Activity() {
         s.split("**").forEachIndexed { i, part ->
             val start = length
             append(part)
-            if (i % 2 == 1) setSpan(StyleSpan(Typeface.BOLD), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (i % 2 == 1) setSpan(FontSpan(typeface(Font.TITLE)), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+    }
+
+    /** Hebt Wörter mit der Überschriften-Schrift hervor (deutlicher als „fett“ in Nunito). */
+    private class FontSpan(private val face: Typeface) : MetricAffectingSpan() {
+        override fun updateDrawState(tp: TextPaint) { tp.typeface = face }
+        override fun updateMeasureState(tp: TextPaint) { tp.typeface = face }
     }
 
     companion object {
