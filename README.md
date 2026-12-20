@@ -1,4 +1,4 @@
-# Einmaleins-Held 🦸
+# Mathe-Held 🦸 (früher „Einmaleins-Held“)
 
 Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Einmaleins üben.
 
