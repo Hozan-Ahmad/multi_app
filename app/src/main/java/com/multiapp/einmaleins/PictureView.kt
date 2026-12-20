@@ -62,7 +62,9 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     private fun plates(canvas: Canvas, p: Picture.Plates) {
-        val r = px(44f); val gap = px(16f)
+        val gap = px(16f)
+        val r = PictureLayout.plateRadius(width.toFloat(), p.plates, px(44f), gap)
+        val k = r / px(44f) // Äpfel schrumpfen mit den Tellern
         val total = p.plates * 2 * r + (p.plates - 1) * gap
         val cy = px(52f)
         for (i in 0 until p.plates) {
@@ -72,7 +74,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             stroke.color = if (i == p.highlight) color else Ui.LINE
             stroke.strokeWidth = px(if (i == p.highlight) 4f else 2.5f)
             canvas.drawCircle(cx, cy, r - stroke.strokeWidth / 2f, stroke)
-            val cols = 2; val ar = px(11f); val s = px(27f)
+            val cols = 2; val ar = px(11f) * k; val s = px(27f) * k
             for (k in 0 until p.perPlate) {
                 val ax = cx + (k % cols - (cols - 1) / 2f) * s
                 val ay = cy + (k / cols - ((p.perPlate - 1) / cols) / 2f) * s
