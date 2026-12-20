@@ -1,0 +1,67 @@
+package com.multiapp.einmaleins
+
+/** Inhalte der Erklärungen (Texte aus dem Design-Dokument vom 21.12.2026). */
+object Explanations {
+    private fun c(text: String) = Piece(text, colored = true)
+    private fun p(text: String) = Piece(text)
+
+    val MULTIPLY = Explanation(
+        steps = listOf(
+            Step(
+                "Mal heißt: gleich viel, mehrmals",
+                Picture.Dots(3, 4),
+                listOf(p("3 × "), c("4"), p(" = "), c("4"), p(" + "), c("4"), p(" + "), c("4"), p(" = 12")),
+                "3 × 4 heißt: **3-mal die 4**. Zähl alle Punkte – es sind **12**.",
+            ),
+            Step(
+                "Tauschen erlaubt",
+                Picture.DotsSwap(3, 4),
+                listOf(p("3 × 4 = 4 × 3 = 12")),
+                "Du darfst die Zahlen **tauschen**. Das Ergebnis bleibt gleich. Nimm die Aufgabe, die du leichter findest.",
+            ),
+            Step(
+                "Tricks",
+                Picture.None,
+                emptyList(),
+                "",
+                listOf(
+                    "**Mal 10:** eine 0 anhängen – 7 × 10 = 70",
+                    "**Mal 5:** die Hälfte von mal 10 – 7 × 5 = 35",
+                    "**Mal 9:** mal 10, dann einmal weniger – 7 × 9 = 70 − 7 = 63",
+                ),
+            ),
+        ),
+        merke = listOf("Mal heißt: gleich viel, mehrmals.", "Tauschen ist erlaubt.", "Mal 10 → 0 anhängen."),
+        tryIt = TryIt("4 × 5 = ?", listOf(9, 20, 45), 20, "Richtig! 4 × 5 = 20", "Fast! 4 × 5 heißt 5 + 5 + 5 + 5 = 20."),
+    )
+
+    val DIVIDE = Explanation(
+        steps = listOf(
+            Step(
+                "Teilen heißt: gerecht verteilen",
+                Picture.Plates(3, 4, highlight = 0),
+                listOf(p("12 : 3 = "), c("4")),
+                "12 Äpfel für 3 Kinder. Jedes Kind bekommt **gleich viele: 4**.",
+            ),
+            Step(
+                "Die Mal-Aufgabe hilft",
+                Picture.Plates(3, 4, highlight = 0),
+                listOf(p("12 : 3 = "), c("4"), p(", weil 3 × "), c("4"), p(" = 12")),
+                "Frag dich: **Wie oft passt die 3 in die 12?** Die Einmaleins-Reihe verrät es dir.",
+            ),
+            Step(
+                "Tricks",
+                Picture.None,
+                emptyList(),
+                "",
+                listOf(
+                    "**Durch 10:** die 0 wegnehmen – 70 : 10 = 7",
+                    "**Durch 2:** die Hälfte – 16 : 2 = 8",
+                    "**Durch 1:** die Zahl bleibt – 9 : 1 = 9",
+                ),
+            ),
+        ),
+        merke = listOf("Teilen heißt gerecht verteilen.", "Rechne mit der Mal-Aufgabe zurück.", "Durch 10 → 0 wegnehmen."),
+        tryIt = TryIt("20 : 4 = ?", listOf(5, 16, 80), 5, "Richtig! 20 : 4 = 5", "Fast! Frag dich: 4 × ? = 20. Es ist 5."),
+    )
+}

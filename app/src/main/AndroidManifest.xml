@@ -39,6 +39,9 @@
         <activity
             android:name=".ProgressActivity"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".ExplainActivity"
+            android:screenOrientation="portrait" />
         <receiver
             android:name=".InstallReceiver"
             android:exported="false" />

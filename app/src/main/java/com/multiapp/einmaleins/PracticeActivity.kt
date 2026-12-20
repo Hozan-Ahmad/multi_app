@@ -2,6 +2,7 @@ package com.multiapp.einmaleins
 
 import android.app.Activity
 import android.content.Intent
+import android.view.Gravity
 import android.widget.LinearLayout
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bar
@@ -14,6 +15,7 @@ import com.multiapp.einmaleins.Ui.header
 import com.multiapp.einmaleins.Ui.icon
 import com.multiapp.einmaleins.Ui.op
 import com.multiapp.einmaleins.Ui.pressable
+import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.stars
@@ -36,6 +38,7 @@ class PracticeActivity : Activity() {
         val root = column()
 
         root.addView(header(op.title, Ui.color(op)) { finish() }, fullWidth(0))
+        root.addView(explainCard(op), fullWidth(20))
         root.addView(row().apply {
             addView(bar(total / 30f, Ui.YELLOW_EDGE), LinearLayout.LayoutParams(0, dp(18), 1f))
             addView(icon(R.drawable.star_on, 22).apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) })
@@ -82,6 +85,25 @@ class PracticeActivity : Activity() {
         )
 
         setContentView(screen(root))
+    }
+
+    /** Gelbe Karte „So geht's“: öffnet die Erklärung des Themas. */
+    private fun explainCard(op: Op) = pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 26) {
+        startActivity(Intent(this, ExplainActivity::class.java).withOp(op))
+    }.apply {
+        setPadding(dp(18), dp(14), dp(18), dp(20))
+        contentDescription = "So geht's: Erklärung in 4 kurzen Schritten"
+        addView(LinearLayout(context).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Ui.WHITE, 20)
+            addView(icon(R.drawable.ic_bulb, 40, Ui.YELLOW_EDGE))
+        }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("So geht's", 23f, Font.TITLE, center = false))
+            addView(text("Erklärung in 4 kurzen Schritten", 16f, center = false), wrap(2))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
+        addView(icon(R.drawable.ic_chevron, 26, Ui.INK))
     }
 
     private fun openTable(op: Op, n: Int) {

@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Toast
 import com.multiapp.einmaleins.Profiles.currentProfileId
 import com.multiapp.einmaleins.Ui.Font
@@ -120,16 +121,19 @@ class MainActivity : Activity() {
         }
         box.addView(grid(5, cells, 2, 4), fullWidth(8))
         refresh()
+        var grade = Grade.DEFAULT
+        box.addView(text("Klasse:", 17f, center = false), fullWidth(16))
+        box.addView(gradePicker(grade) { grade = it }, fullWidth(6))
 
         AlertDialog.Builder(this)
             .setTitle("Neues Kind")
-            .setView(box)
+            .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Anlegen") { _, _ ->
                 val name = ProfileRules.cleanName(nameInput.text.toString())
                 if (name == null) {
                     Toast.makeText(this, "Bitte einen Namen eingeben.", Toast.LENGTH_SHORT).show()
                 } else {
-                    open(Profiles.create(this, name, avatar))
+                    open(Profiles.create(this, name, avatar, grade))
                 }
             }
             .setNegativeButton("Abbrechen", null)

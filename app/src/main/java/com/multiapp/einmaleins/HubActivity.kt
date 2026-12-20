@@ -21,7 +21,7 @@ import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
 import com.multiapp.einmaleins.Ui.wrap
 
-/** Hauptmenü eines Kindes: Übungsart wählen. Neue Übungen kommen hier dazu. */
+/** Hauptmenü eines Kindes: Themen seiner Klasse und „Wiederholen“ (Themen früherer Klassen). */
 class HubActivity : Activity() {
 
     override fun onResume() {
@@ -56,15 +56,24 @@ class HubActivity : Activity() {
         root.addView(goalCard(goal.roundsOn(today), streakLine.trim()), fullWidth(22))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
-        for (op in Op.entries) root.addView(opCard(op, progress.totalStars(op)), fullWidth(16))
+        val (own, review) = Topics.forGrade(profile.grade)
+        if (own.isEmpty()) root.addView(soon("Themen für die ${profile.grade.label} kommen bald"), fullWidth(16))
+        for (t in own) root.addView(opCard(t.op, progress.totalStars(t.op)), fullWidth(16))
+        if (review.isNotEmpty()) {
+            root.addView(text("Wiederholen", 21f, Font.TITLE, center = false), fullWidth(24))
+            for (t in review) root.addView(opCard(t.op, progress.totalStars(t.op)), fullWidth(16))
+        }
 
-        root.addView(text("Weitere Übungen kommen bald", 17f, color = Ui.MUTED).apply {
-            background = dashed(26)
-            minHeight = dp(72)
-            setPadding(dp(12), 0, dp(12), 0)
-        }, fullWidth(16))
+        root.addView(soon("Weitere Übungen kommen bald"), fullWidth(16))
 
         setContentView(screen(root))
+    }
+
+    /** Gestrichelte Karte für Themen, die es noch nicht gibt. */
+    private fun soon(message: String) = text(message, 17f, color = Ui.MUTED).apply {
+        background = dashed(26)
+        minHeight = dp(72)
+        setPadding(dp(12), dp(10), dp(12), dp(10))
     }
 
     private fun opCard(op: Op, stars: Int) = pressable(Ui.color(op), Ui.edge(op), 26) {
