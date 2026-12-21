@@ -1,7 +1,10 @@
 package com.multiapp.einmaleins
 
-/** Ein Stück einer Rechnung. Farbige Stücke gehören zu den angemalten Teilen im Bild. */
-data class Piece(val text: String, val colored: Boolean = false)
+/**
+ * Ein Stück einer Rechnung. Farbige Stücke gehören zu den angemalten Teilen im Bild, [second] zu den pinken.
+ * Bei einem Bruch wie „3/8“ ist nur der Zähler farbig; Bruchstrich und Nenner bleiben dunkel.
+ */
+data class Piece(val text: String, val colored: Boolean = false, val second: Boolean = false)
 
 /** Das Bild eines Erklär-Schritts; gezeichnet wird es von [PictureView]. */
 sealed interface Picture {
@@ -28,6 +31,12 @@ sealed interface Picture {
 
     /** Wie [TensOnes], aber mit Hunderterplatten (10×10 Würfel). Nur ohne Übertrag. */
     data class HundredsTensOnes(val a: Int, val b: Int, val minus: Boolean = false) : Picture
+
+    /** Kreis ([round]) oder Balken aus [parts] gleichen Stücken: [first] angemalt, dann [second] in Pink. */
+    data class FractionShape(val parts: Int, val first: Int, val second: Int = 0, val round: Boolean = true) : Picture
+
+    /** Zwei gleich lange Balken untereinander: oben [n1] von [d1] Stücken, unten [n2] von [d2] in Pink. */
+    data class TwoBars(val n1: Int, val d1: Int, val n2: Int, val d2: Int) : Picture
 
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
@@ -83,6 +92,7 @@ object Topics {
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
+        Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),

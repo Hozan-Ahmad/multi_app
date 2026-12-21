@@ -101,8 +101,8 @@ class ExplainActivity : Activity() {
         addView(text(step.title, 24f, Font.TITLE, color, center = false), fullWidth(0))
         if (step.picture != Picture.None) addView(PictureView(context, step.picture, color), fullWidth(18))
         if (step.formula.isNotEmpty()) addView(text(formula(step.formula), 30f, Font.TITLE_BOLD), fullWidth(16))
-        if (step.text.isNotEmpty()) addView(text(bold(step.text), 18f, center = false).apply { setLineSpacing(0f, 1.25f) }, fullWidth(14))
-        for (line in step.lines) addView(text(bold(line.replace(" – ", "\n")), 18f, center = false).apply {
+        if (step.text.isNotEmpty()) addView(text(fractions(bold(step.text)), 18f, center = false).apply { setLineSpacing(0f, 1.25f) }, fullWidth(14))
+        for (line in step.lines) addView(text(fractions(bold(line.replace(" – ", "\n"))), 18f, center = false).apply {
             setLineSpacing(0f, 1.2f)
             background = rounded(Ui.BG, 16)
             setPadding(dp(14), dp(12), dp(14), dp(12))
@@ -125,7 +125,7 @@ class ExplainActivity : Activity() {
 
     private fun tryItCard(t: TryIt) = card().apply {
         addView(text("Probier selbst:", 21f, Font.TITLE), fullWidth(0))
-        addView(text(t.question, if (t.question.length > 15) 26f else 36f, Font.TITLE_BOLD), fullWidth(10))
+        addView(text(fractions(t.question), if (t.question.length > 15) 26f else 36f, Font.TITLE_BOLD), fullWidth(10))
         addView(row().apply {
             t.choices.forEachIndexed { i, value ->
                 val picked = chosen == value
@@ -135,13 +135,13 @@ class ExplainActivity : Activity() {
                 addView(pressable(face, border, 18) { chosen = value; render() }.apply {
                     minimumHeight = dp(80)
                     contentDescription = "Antwort ${t.label(value)}"
-                    addView(text(t.label(value), 30f, Font.TITLE_BOLD))
+                    addView(text(fractions(t.label(value)), 30f, Font.TITLE_BOLD))
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(10) })
             }
         }, fullWidth(18))
         chosen?.let { c ->
             val ok = t.check(c)
-            addView(text(if (ok) t.right else t.wrong, 17f, Font.BODY_BOLD, if (ok) Ui.GREEN_EDGE else Ui.ORANGE_TEXT).apply {
+            addView(text(fractions(if (ok) t.right else t.wrong), 17f, Font.BODY_BOLD, if (ok) Ui.GREEN_EDGE else Ui.ORANGE_TEXT).apply {
                 background = rounded(if (ok) Ui.GREEN_LIGHT else Ui.ORANGE_LIGHT, 18)
                 setPadding(dp(14), dp(12), dp(14), dp(12))
             }, fullWidth(16))
@@ -152,8 +152,9 @@ class ExplainActivity : Activity() {
     private fun formula(pieces: List<Piece>): CharSequence = SpannableStringBuilder().apply {
         for (p in pieces) {
             val start = length
-            append(p.text)
-            if (p.colored) setSpan(ForegroundColorSpan(color), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val tint = if (p.second) Ui.PINK else color
+            append(fractions(p.text, if (p.colored || p.second) tint else null))
+            if ((p.colored || p.second) && '/' !in p.text) setSpan(ForegroundColorSpan(tint), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 

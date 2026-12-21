@@ -3,11 +3,12 @@ package com.multiapp.einmaleins
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -31,6 +32,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Frame20 -> 2 * cellDp() + 12f
         is Picture.TensOnes -> 104f
         is Picture.HundredsTensOnes -> 68f
+        is Picture.FractionShape -> if (picture.round) 150f else 64f
+        is Picture.TwoBars -> 92f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
         is Picture.ThreeDistances -> 170f
@@ -58,6 +61,13 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Frame20 -> frame20(canvas, picture)
             is Picture.TensOnes -> tensOnes(canvas, picture)
             is Picture.HundredsTensOnes -> hundredsTensOnes(canvas, picture)
+            is Picture.FractionShape -> if (picture.round) pie(canvas, picture) else {
+                bar(canvas, px(6f), px(52f), picture.parts, picture.first, color, picture.second)
+            }
+            is Picture.TwoBars -> {
+                bar(canvas, px(4f), px(36f), picture.d1, picture.n1, color)
+                bar(canvas, px(52f), px(36f), picture.d2, picture.n2, Ui.PINK)
+            }
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
             is Picture.ThreeDistances -> threeDistances(canvas, picture)
@@ -197,6 +207,34 @@ class PictureView(context: Context, private val picture: Picture, private val co
             box(x, y, one, marked)
             if (t.minus && marked) cross(x, y, one, one)
         }
+    }
+
+    private fun pie(canvas: Canvas, f: Picture.FractionShape) {
+        val r = px(70f); val cx = width / 2f; val cy = px(75f)
+        val box = RectF(cx - r, cy - r, cx + r, cy + r)
+        val angle = 360f / f.parts
+        for (i in 0 until f.parts) {
+            fill.color = if (i < f.first) color else if (i < f.first + f.second) Ui.PINK else Ui.TRACK
+            canvas.drawArc(box, -90f + i * angle, angle, true, fill)
+        }
+        for (i in 0 until f.parts) {
+            val a = Math.toRadians(-90.0 + i * angle)
+            line(canvas, cx, cy, cx + r * Math.cos(a).toFloat(), cy + r * Math.sin(a).toFloat(), Ui.WHITE, 3f)
+        }
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+        canvas.drawCircle(cx, cy, r, stroke)
+    }
+
+    /** Balken aus [parts] Stücken: [first] in [c], danach [second] in Pink. */
+    private fun bar(canvas: Canvas, top: Float, height: Float, parts: Int, first: Int, c: Int, second: Int = 0) {
+        val w = minOf(width - px(8f), px(280f)); val left = (width - w) / 2f; val piece = w / parts
+        for (i in 0 until parts) {
+            fill.color = if (i < first) c else if (i < first + second) Ui.PINK else Ui.TRACK
+            canvas.drawRect(left + i * piece, top, left + (i + 1) * piece, top + height, fill)
+        }
+        for (i in 1 until parts) line(canvas, left + i * piece, top, left + i * piece, top + height, Ui.WHITE, 3f)
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+        canvas.drawRect(left, top, left + w, top + height, stroke)
     }
 
     /** Platten, Stäbe und Würfel aus gleich großen Kästchen; auf schmalen Handys wird das Bild kleiner. */
