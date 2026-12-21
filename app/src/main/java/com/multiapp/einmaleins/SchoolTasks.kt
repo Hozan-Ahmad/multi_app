@@ -1,0 +1,362 @@
+package com.multiapp.einmaleins
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.random.Random
+
+/** Was der Übungsbildschirm von einer Aufgabe braucht. [Fact] = reine Rechnung, [SchoolTask] = alles andere. */
+interface Task {
+    val op: Op
+    val key: String
+    val question: String
+
+    /** Die ganze Lösung zum Anzeigen, z. B. „3 × 4 = 12“. */
+    val solution: String
+
+    /** Zeile in der Liste „Diese Aufgaben üben wir noch“ am Ende einer Runde. */
+    val review: String get() = solution
+
+    /** Antworten zum Antippen; null = Antwort wird eingetippt. */
+    val choices: List<String>? get() = null
+    val picture: Picture get() = Picture.None
+    fun hint(): String
+    fun isRight(input: String): Boolean
+}
+
+/** Eine Aufgabe der Mittelschule: Kommazahl eintippen oder eine Antwort auswählen. */
+data class SchoolTask(
+    override val op: Op,
+    val level: Int,
+    val seed: Int,
+    override val question: String,
+    val answer: String,
+    val tip: String,
+    override val solution: String,
+    override val choices: List<String>? = null,
+    override val picture: Picture = Picture.None,
+) : Task {
+    /** Aus Thema, Stufe und [seed] lässt sich genau diese Aufgabe wieder erzeugen. */
+    override val key: String get() = "t|${op.name}|$level|$seed"
+    override fun hint(): String = tip
+
+    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen. */
+    override val review: String get() = when {
+        picture != Picture.None -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
+        op == Op.GEOMETRY -> "$question → $answer"
+        else -> solution
+    }
+
+    /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig. */
+    override fun isRight(input: String): Boolean =
+        if (choices != null) input == answer else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+
+    companion object {
+        fun number(s: String): BigDecimal? = s.replace(',', '.').trimEnd('.').toBigDecimalOrNull()
+    }
+}
+
+/** Stellt Übungsrunden für alle Themen zusammen. */
+object Tasks {
+    private const val SEEDS = 10_000
+
+    fun round(op: Op, level: Int, random: Random = Random.Default): List<Task> =
+        if (op.isSchool) school(op, level, 10, random) else Fact.forTable(level, random, op)
+
+    fun mixed(op: Op, count: Int, random: Random = Random.Default): List<Task> {
+        if (!op.isSchool) return Fact.mixed(count, random, op)
+        val perLevel = (count + op.units - 1) / op.units
+        val levels = (1..op.units).map { school(op, it, perLevel, random) }
+        return (0 until perLevel).flatMap { i -> levels.map { it[i] } }.take(count).shuffled(random)
+    }
+
+    fun fromKey(key: String): Task? {
+        if (!key.startsWith("t|")) return Fact.fromKey(key)
+        val parts = key.split("|")
+        val op = Op.entries.firstOrNull { it.name == parts.getOrNull(1) && it.isSchool } ?: return null
+        val level = parts.getOrNull(2)?.toIntOrNull()?.takeIf { it in 1..op.units } ?: return null
+        val seed = parts.getOrNull(3)?.toIntOrNull()?.takeIf { it in 0 until SEEDS } ?: return null
+        return SchoolTasks.create(op, level, seed)
+    }
+
+    /** Verschiedene Aufgaben einer Stufe (gleiche Frage mit gleicher Lösung und gleichem Bild kommt nur einmal vor). */
+    private fun school(op: Op, level: Int, count: Int, random: Random): List<Task> =
+        generateSequence { SchoolTasks.create(op, level, random.nextInt(SEEDS)) }
+            .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
+}
+
+/** Erzeugt die Aufgaben zum Stoff der 1. Klasse Mittelschule. */
+object SchoolTasks {
+    fun create(op: Op, level: Int, seed: Int): SchoolTask {
+        val r = Random(seed * 100 + op.ordinal * 10 + level)
+        val d = when (op) {
+            Op.GEOMETRY -> geometry(level, r)
+            Op.LENGTHS -> lengths(level, r)
+            Op.DECIMALS -> decimals(level, r)
+            Op.DECIMAL_CALC -> calc(level, r)
+            else -> error("$op hat keine Schulaufgaben")
+        }
+        return SchoolTask(op, level, seed, d.question, d.answer, d.tip, d.solution, d.choices, d.picture)
+    }
+
+    private class Draft(
+        val question: String,
+        val answer: String,
+        val tip: String,
+        val solution: String,
+        val choices: List<String>? = null,
+        val picture: Picture = Picture.None,
+    )
+
+    fun show(n: BigDecimal): String =
+        (if (n.signum() == 0) BigDecimal.ZERO else n.stripTrailingZeros()).toPlainString().replace('.', ',')
+
+    /** Kommazahl mit genau [places] Nachkommastellen (letzte Ziffer nicht 0) und Ganzen aus [whole]. */
+    private fun decimal(r: Random, whole: IntRange, places: Int): BigDecimal {
+        val scale = BigDecimal.TEN.pow(places).toInt()
+        var part = r.nextInt(1, scale)
+        if (part % 10 == 0) part += r.nextInt(1, 10)
+        return BigDecimal.valueOf(r.nextInt(whole.first, whole.last + 1).toLong() * scale + part, places)
+    }
+
+    // --- Dezimalzahlen ---
+
+    private val PLACES = listOf("Einer", "Zehntel", "Hundertstel", "Tausendstel")
+
+    private fun decimals(level: Int, r: Random): Draft = when (level) {
+        1 -> placeValue(r)
+        2 -> numberLine(r)
+        3 -> compare(r)
+        4 -> order(r)
+        else -> rounding(r)
+    }
+
+    private fun placeValue(r: Random): Draft {
+        val digits = (1..9).shuffled(r).take(4)
+        val number = "${digits[0]},${digits[1]}${digits[2]}${digits[3]}"
+        val i = r.nextInt(1, 4)
+        val order = "Nach dem Komma kommen Zehntel, Hundertstel, Tausendstel."
+        return when (r.nextInt(3)) {
+            0 -> Draft(
+                "Welche Ziffer steht in $number bei den ${PLACES[i]}n?", "${digits[i]}", order,
+                "${digits[i]}: In $number steht die ${digits[i]} bei den ${PLACES[i]}n",
+            )
+            1 -> Draft(
+                "Welchen Stellenwert hat die ${digits[i]} in $number?", PLACES[i], order,
+                "${PLACES[i]}: Die ${digits[i]} steht an der $i. Stelle nach dem Komma", PLACES.drop(1),
+            )
+            else -> {
+                // Eine Stelle fehlt oft – dort muss eine 0 hin.
+                val used = listOf(0) + (1..3).shuffled(r).take(2).sorted()
+                val value = used.fold(BigDecimal.ZERO) { sum, p -> sum + BigDecimal.valueOf(digits[p].toLong(), p) }
+                val words = used.joinToString(" + ") { "${digits[it]} ${PLACES[it]}" }
+                Draft("$words = ?", show(value), "Fehlt eine Stelle, schreibst du dort eine 0.", "$words = ${show(value)}")
+            }
+        }
+    }
+
+    private fun numberLine(r: Random): Draft {
+        val fine = r.nextBoolean()
+        val step = if (fine) BigDecimal("0.01") else BigDecimal("0.1")
+        val from = if (fine) BigDecimal.valueOf(r.nextInt(1, 99).toLong(), 1) else BigDecimal(r.nextInt(0, 20))
+        val mark = r.nextInt(1, 10)
+        val value = from + step * BigDecimal(mark)
+        return Draft(
+            "Welche Zahl zeigt der Pfeil?", show(value),
+            "Zwischen ${show(from)} und ${show(from + step * BigDecimal.TEN)} sind 10 Schritte. Ein Schritt ist ${show(step)}.",
+            "${show(value)}: $mark Schritte zu ${show(step)} nach ${show(from)}",
+            picture = Picture.NumberLine(show(from), show(from + step * BigDecimal.TEN), mark),
+        )
+    }
+
+    private fun compare(r: Random): Draft {
+        val whole = r.nextInt(0, 20)
+        val a = decimal(r, whole..whole, r.nextInt(1, 4))
+        val kind = r.nextInt(5)
+        val right = when (kind) {
+            0 -> show(a) + "0" // gleich groß, nur eine 0 angehängt
+            1 -> show(decimal(r, whole + 1..whole + 1, r.nextInt(1, 3)))
+            else -> show(decimal(r, whole..whole, r.nextInt(1, 4)))
+        }
+        val (x, y) = if (r.nextBoolean()) show(a) to right else right to show(a)
+        val c = SchoolTask.number(x)!!.compareTo(SchoolTask.number(y)!!)
+        val sign = if (c < 0) "<" else if (c > 0) ">" else "="
+        val places = maxOf(x.substringAfter(',').length, y.substringAfter(',').length)
+        fun fill(s: String) = s + "0".repeat(places - s.substringAfter(',').length)
+        return Draft(
+            "$x  ?  $y", sign, "Mach beide gleich lang: ${fill(x)} und ${fill(y)}. Vergleiche von links nach rechts.",
+            "$x $sign $y", listOf("<", "=", ">"),
+        )
+    }
+
+    private fun order(r: Random): Draft {
+        val whole = r.nextInt(0, 10)
+        val numbers = generateSequence { decimal(r, whole..whole, r.nextInt(1, 4)) }.distinct().take(3).toList()
+        val up = r.nextBoolean()
+        fun line(l: List<BigDecimal>) = l.joinToString(if (up) " < " else " > ") { show(it) }
+        val sorted = if (up) numbers.sorted() else numbers.sortedDescending()
+        val wrong = listOf(
+            listOf(sorted[1], sorted[0], sorted[2]), listOf(sorted[0], sorted[2], sorted[1]), listOf(sorted[2], sorted[1], sorted[0]),
+        ).shuffled(r).take(2)
+        return Draft(
+            if (up) "Ordne: die kleinste Zahl zuerst." else "Ordne: die größte Zahl zuerst.", line(sorted),
+            "Vergleiche zuerst die Zehntel, dann die Hundertstel. Mehr Ziffern heißt nicht größer!",
+            line(sorted), (wrong + listOf(sorted)).shuffled(r).map { line(it) },
+        )
+    }
+
+    private fun rounding(r: Random): Draft {
+        val to = r.nextInt(0, 3)
+        val n = decimal(r, 0..30, r.nextInt(to + 1, 4))
+        val result = n.setScale(to, RoundingMode.HALF_UP).toPlainString().replace('.', ',')
+        val next = show(n).substringAfter(',')[to]
+        return Draft(
+            "Runde ${show(n)} auf ${PLACES[to]}.", result,
+            "Schau auf die Ziffer rechts daneben: $next. Bei 0 bis 4 abrunden, bei 5 bis 9 aufrunden.",
+            "${show(n)} ≈ $result",
+        )
+    }
+
+    // --- Rechnen mit Dezimalzahlen ---
+
+    private fun calc(level: Int, r: Random): Draft {
+        when (level) {
+            1, 2 -> {
+                var a = decimal(r, 1..40, r.nextInt(1, 4))
+                var b = decimal(r, 0..40, r.nextInt(1, 4))
+                if (level == 2 && a < b) { val t = a; a = b; b = t }
+                if (a.compareTo(b) == 0) a += BigDecimal.ONE
+                val sign = if (level == 1) "+" else "−"
+                val result = if (level == 1) a + b else a - b
+                val places = maxOf(a.scale(), b.scale())
+                fun fill(n: BigDecimal) = n.setScale(places).toPlainString().replace('.', ',')
+                val q = "${show(a)} $sign ${show(b)}"
+                return Draft(q, show(result), "Schreib Komma unter Komma und fülle mit Nullen auf: ${fill(a)} $sign ${fill(b)}", "$q = ${show(result)}")
+            }
+            3 -> {
+                val a = decimal(r, 0..20, r.nextInt(1, 4))
+                val zeros = r.nextInt(1, 4)
+                val factor = BigDecimal.TEN.pow(zeros)
+                val q = "${show(a)} · ${factor.toPlainString()}"
+                return Draft(
+                    q, show(a * factor), "Das Komma rutscht $zeros ${if (zeros == 1) "Stelle" else "Stellen"} nach rechts. Fehlt eine Ziffer, kommt eine 0 dazu.",
+                    "$q = ${show(a * factor)}",
+                )
+            }
+            else -> {
+                val a = decimal(r, 0..9, if (level == 4) r.nextInt(1, 3) else 1)
+                val b = if (level == 4) BigDecimal(r.nextInt(2, 10)) else decimal(r, 0..2, r.nextInt(1, 3))
+                val places = a.scale() + b.scale()
+                val q = "${show(a)} · ${show(b)}"
+                return Draft(
+                    q, show(a * b),
+                    "Rechne zuerst ohne Komma: ${a.unscaledValue()} · ${b.unscaledValue()}. Das Ergebnis bekommt $places ${if (places == 1) "Nachkommastelle" else "Nachkommastellen"}.",
+                    "$q = ${show(a * b)}",
+                )
+            }
+        }
+    }
+
+    // --- Längenmaße ---
+
+    private class Units(val big: String, val small: String, val factor: Int)
+
+    private val UNITS = listOf(
+        Units("cm", "mm", 10), Units("dm", "cm", 10), Units("m", "dm", 10), Units("dm", "mm", 100),
+        Units("m", "cm", 100), Units("m", "mm", 1000), Units("km", "m", 1000),
+    )
+
+    private fun lengths(level: Int, r: Random): Draft {
+        val u = UNITS[r.nextInt(UNITS.size)]
+        val f = BigDecimal(u.factor)
+        val rule = "1 ${u.big} = ${u.factor} ${u.small}."
+        fun toSmall(n: BigDecimal) = Draft(
+            "${show(n)} ${u.big} = ? ${u.small}", show(n * f), "$rule In die kleinere Einheit rechnest du mal ${u.factor}.",
+            "${show(n)} ${u.big} = ${show(n * f)} ${u.small}",
+        )
+        fun toBig(n: BigDecimal) = Draft(
+            "${show(n * f)} ${u.small} = ? ${u.big}", show(n), "$rule In die größere Einheit rechnest du durch ${u.factor}.",
+            "${show(n * f)} ${u.small} = ${show(n)} ${u.big}",
+        )
+        return when (level) {
+            1 -> toSmall(BigDecimal(r.nextInt(2, 40)))
+            2 -> toBig(BigDecimal(r.nextInt(2, 40)))
+            3 -> {
+                val n = decimal(r, 0..12, r.nextInt(1, u.factor.toString().length))
+                if (r.nextBoolean()) toSmall(n) else toBig(n)
+            }
+            else -> {
+                val big = r.nextInt(1, 13)
+                val small = r.nextInt(1, u.factor)
+                val total = big * u.factor + small
+                val left = "$big ${u.big} $small ${u.small}"
+                if (r.nextBoolean()) Draft("$left = ? ${u.small}", "$total", "$rule Also $big ${u.big} = ${big * u.factor} ${u.small}, dann noch $small ${u.small} dazu.", "$left = $total ${u.small}")
+                else {
+                    val n = show(BigDecimal(total).divide(f))
+                    Draft("$left = ? ${u.big}", n, "$rule Rechne zuerst alles in ${u.small}: $total ${u.small}. Dann durch ${u.factor}.", "$left = $n ${u.big}")
+                }
+            }
+        }
+    }
+
+    // --- Normale, Parallele, Normalabstand ---
+
+    private fun geometry(level: Int, r: Random): Draft = when (level) {
+        1 -> {
+            val angle = r.nextInt(0, 12) * 15
+            val kind = r.nextInt(3)
+            val turn = when (kind) { 0 -> 0; 1 -> 90; else -> listOf(35, 50, 65, 115, 130, 145)[r.nextInt(6)] }
+            val answers = listOf("parallel", "normal", "weder noch")
+            val why = listOf(
+                "Sie haben überall den gleichen Abstand", "Sie schneiden einander im rechten Winkel", "Sie schneiden einander, aber nicht im rechten Winkel",
+            )
+            Draft(
+                "Wie liegen g und h zueinander?", answers[kind],
+                "Parallel: überall gleicher Abstand. Normal: rechter Winkel (90°). Sonst: weder noch.",
+                "„${answers[kind]}“. ${why[kind]}", answers, Picture.TwoLines(angle, angle + turn),
+            )
+        }
+        2 -> if (r.nextInt(3) == 0) {
+            val right = r.nextInt(3)
+            val names = listOf("a", "b", "c")
+            Draft(
+                "Welche Strecke ist der Normalabstand von P zu g?", names[right],
+                "Der Normalabstand steht im rechten Winkel auf g und ist die kürzeste Strecke.",
+                "${names[right]}: Diese Strecke steht im rechten Winkel auf g", names,
+                Picture.ThreeDistances(right, listOf(-20, -10, 0, 10, 20)[r.nextInt(5)]),
+            )
+        } else {
+            val upright = r.nextBoolean()
+            val distance = r.nextInt(2, if (upright) 8 else 6)
+            val lines = r.nextBoolean()
+            Draft(
+                (if (lines) "Wie groß ist der Normalabstand von g und h?" else "Wie groß ist der Normalabstand von P zu g?") + "\n1 Kästchen = 1 cm",
+                "$distance cm", "Zähl die Kästchen im rechten Winkel zu g, nicht schräg.", "$distance cm",
+                (maxOf(1, distance - r.nextInt(0, 3)).let { it..it + 2 }).map { "$it cm" },
+                picture = Picture.DistanceGrid(upright, distance, lines),
+            )
+        }
+        else -> {
+            val s = STATEMENTS[r.nextInt(STATEMENTS.size)]
+            val answer = if (s.second) "richtig" else "falsch"
+            Draft(s.first, answer, "Mach dir eine kleine Skizze oder schau bei „So geht's“ nach.", "„$answer“. ${s.third}", listOf("richtig", "falsch"))
+        }
+    }
+
+    val STATEMENTS = listOf(
+        Triple("Eine Normale steht im rechten Winkel auf die Gerade.", true, "Normal heißt: im Winkel von 90°"),
+        Triple("Parallele Geraden schneiden einander.", false, "Parallele Geraden schneiden einander nie"),
+        Triple("Ein rechter Winkel hat 90°.", true, "Zwei normale Geraden bilden 90°-Winkel"),
+        Triple("Der Normalabstand ist die kürzeste Entfernung von einem Punkt zu einer Geraden.", true, "Jede schräge Strecke ist länger"),
+        Triple("Parallele Geraden haben überall den gleichen Normalabstand.", true, "Darum treffen sie einander nie"),
+        Triple("Der Normalabstand wird schräg zur Geraden gemessen.", false, "Er wird im rechten Winkel gemessen"),
+        Triple("Das Zeichen ∥ bedeutet „ist parallel zu“.", true, "g ∥ h heißt: g ist parallel zu h"),
+        Triple("Das Zeichen ⊥ bedeutet „ist parallel zu“.", false, "⊥ heißt „ist normal auf“"),
+        Triple("Zwei Geraden, die beide normal auf g stehen, sind zueinander parallel.", true, "Beide stehen im gleichen Winkel auf g"),
+        Triple("Ist g parallel zu h und h parallel zu k, dann ist g auch parallel zu k.", true, "Alle drei haben die gleiche Richtung"),
+        Triple("Normale Geraden schneiden einander im Winkel von 45°.", false, "Es sind 90°"),
+        Triple("Liegt ein Punkt auf der Geraden, dann ist sein Normalabstand 0 cm.", true, "Er ist ja schon auf der Geraden"),
+        Triple("Zu einer Geraden gibt es nur eine einzige Normale.", false, "Durch jeden Punkt der Geraden geht eine Normale"),
+        Triple("Parallele Geraden müssen waagrecht sein.", false, "Sie können in jede Richtung gehen, nur beide gleich"),
+        Triple("Ist g parallel zu h und k normal auf g, dann ist k auch normal auf h.", true, "g und h haben die gleiche Richtung"),
+    )
+}

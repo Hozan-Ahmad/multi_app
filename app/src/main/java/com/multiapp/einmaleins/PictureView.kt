@@ -7,7 +7,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld oder Zehner und Einer. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -30,14 +30,19 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Plates -> 104f
         is Picture.Frame20 -> 2 * cellDp() + 12f
         is Picture.TensOnes -> 104f
+        is Picture.NumberLine -> 92f
+        is Picture.TwoLines -> 160f
+        is Picture.ThreeDistances -> 170f
+        is Picture.DistanceGrid -> GRID_ROWS * GRID_DP + 4f
         Picture.None -> 0f
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), px(heightDp()).toInt())
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), px(heightDp()).toInt() + paddingTop)
     }
 
     override fun onDraw(canvas: Canvas) {
+        canvas.translate(0f, paddingTop.toFloat())
         when (picture) {
             is Picture.Dots -> dots(canvas, width / 2f, 0f, picture.rows, picture.perRow, 28f, 10f)
             is Picture.DotsSwap -> {
@@ -51,8 +56,113 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Plates -> plates(canvas, picture)
             is Picture.Frame20 -> frame20(canvas, picture)
             is Picture.TensOnes -> tensOnes(canvas, picture)
+            is Picture.NumberLine -> numberLine(canvas, picture)
+            is Picture.TwoLines -> twoLines(canvas, picture)
+            is Picture.ThreeDistances -> threeDistances(canvas, picture)
+            is Picture.DistanceGrid -> distanceGrid(canvas, picture)
             Picture.None -> Unit
         }
+    }
+
+    private fun line(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float, c: Int, widthDp: Float) {
+        stroke.color = c; stroke.strokeWidth = px(widthDp)
+        canvas.drawLine(x1, y1, x2, y2, stroke)
+    }
+
+    private fun name(canvas: Canvas, s: String, x: Float, y: Float, c: Int = Ui.INK, sizeDp: Float = 22f) {
+        label.color = c; label.textSize = px(sizeDp)
+        canvas.drawText(s, x, y - (label.ascent() + label.descent()) / 2f, label)
+    }
+
+    private fun numberLine(canvas: Canvas, n: Picture.NumberLine) {
+        val left = px(24f); val step = (width - 2 * left) / 10f; val y = px(52f)
+        line(canvas, left - px(10f), y, width - left + px(10f), y, Ui.INK, 3f)
+        for (i in 0..10) {
+            val half = px(if (i % 10 == 0) 13f else if (i == 5) 10f else 7f)
+            line(canvas, left + i * step, y - half, left + i * step, y + half, Ui.INK, if (i % 10 == 0) 3f else 2f)
+        }
+        name(canvas, n.from, left, y + px(28f), sizeDp = 20f)
+        name(canvas, n.to, width - left, y + px(28f), sizeDp = 20f)
+        val x = left + n.mark * step; val tip = y - px(14f)
+        line(canvas, x, px(4f), x, tip, color, 4f)
+        line(canvas, x - px(8f), tip - px(9f), x, tip, color, 4f)
+        line(canvas, x + px(8f), tip - px(9f), x, tip, color, 4f)
+    }
+
+    /** Gerade durch ([cx], [cy]) in Richtung [deg], mit Namen am Ende. */
+    private fun straight(canvas: Canvas, cx: Float, cy: Float, deg: Int, half: Float, s: String, c: Int) {
+        val a = Math.toRadians(deg.toDouble())
+        val dx = Math.cos(a).toFloat(); val dy = -Math.sin(a).toFloat()
+        line(canvas, cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, c, 3.5f)
+        name(canvas, s, cx + dx * (half + px(12f)), cy + dy * (half + px(12f)), c)
+    }
+
+    private fun twoLines(canvas: Canvas, t: Picture.TwoLines) {
+        val cx = width / 2f; val cy = px(80f); val half = px(56f)
+        if (t.g == t.h) {
+            val a = Math.toRadians(t.g.toDouble()); val off = px(22f)
+            val nx = Math.sin(a).toFloat() * off; val ny = Math.cos(a).toFloat() * off
+            straight(canvas, cx - nx, cy - ny, t.g, half, "g", Ui.INK)
+            straight(canvas, cx + nx, cy + ny, t.h, half, "h", color)
+            return
+        }
+        straight(canvas, cx, cy, t.g, half, "g", Ui.INK)
+        straight(canvas, cx, cy, t.h, half, "h", color)
+        if (t.square) {
+            line(canvas, cx + px(16f), cy, cx + px(16f), cy - px(16f), color, 2.5f)
+            line(canvas, cx, cy - px(16f), cx + px(16f), cy - px(16f), color, 2.5f)
+        }
+    }
+
+    private fun threeDistances(canvas: Canvas, t: Picture.ThreeDistances) {
+        val gap = px(48f); val foot = px(126f); val top = px(34f)
+        val middle = width / 2f
+        val p = middle + (t.right - 1) * gap // P liegt genau über dem Fußpunkt der richtigen Strecke
+        canvas.save()
+        canvas.rotate(t.tilt.toFloat(), middle, px(85f))
+        line(canvas, middle - px(90f), foot, middle + px(90f), foot, Ui.INK, 3.5f)
+        name(canvas, "g", middle + px(102f), foot)
+        listOf("a", "b", "c").forEachIndexed { i, s ->
+            val x = middle + (i - 1) * gap
+            line(canvas, p, top, x, foot, color, 3f)
+            name(canvas, s, x, foot + px(17f), color)
+        }
+        fill.color = Ui.INK
+        canvas.drawCircle(p, top, px(5f), fill)
+        name(canvas, "P", p, top - px(17f))
+        canvas.restore()
+    }
+
+    private fun distanceGrid(canvas: Canvas, d: Picture.DistanceGrid) {
+        val cell = minOf(px(GRID_DP), width / 11f); val cols = 10
+        val left = (width - cols * cell) / 2f; val top = px(2f)
+        val right = left + cols * cell; val bottom = top + GRID_ROWS * cell
+        for (c in 0..cols) line(canvas, left + c * cell, top, left + c * cell, bottom, Ui.LINE, 1.5f)
+        for (r in 0..GRID_ROWS) line(canvas, left, top + r * cell, right, top + r * cell, Ui.LINE, 1.5f)
+        fun mark(s: String, x: Float, y: Float, c: Int = Ui.INK) = name(canvas, s, x, y, c, 18f)
+        if (d.upright) {
+            val x = left + cell; val x2 = x + d.distance * cell
+            line(canvas, x, top, x, bottom, Ui.INK, 3.5f)
+            mark("g", x - cell / 2f, top + cell / 2f)
+            if (d.parallel) {
+                line(canvas, x2, top, x2, bottom, color, 3.5f)
+                mark("h", x2 + cell / 2f, top + cell / 2f, color)
+            } else point(canvas, x2, top + 3 * cell, cell)
+        } else {
+            val y = bottom - cell; val y2 = y - d.distance * cell
+            line(canvas, left, y, right, y, Ui.INK, 3.5f)
+            mark("g", right - cell / 2f, y + cell / 2f)
+            if (d.parallel) {
+                line(canvas, left, y2, right, y2, color, 3.5f)
+                mark("h", right - cell / 2f, y2 - cell / 2f, color)
+            } else point(canvas, left + 4 * cell, y2, cell)
+        }
+    }
+
+    private fun point(canvas: Canvas, x: Float, y: Float, cell: Float) {
+        fill.color = color
+        canvas.drawCircle(x, y, px(5.5f), fill)
+        name(canvas, "P", x + cell * 0.55f, y - cell * 0.5f, color, 18f)
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
@@ -120,6 +230,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
 
     private companion object {
         const val FRAME_GAP_DP = 8f
+        const val GRID_DP = 23f
+        const val GRID_ROWS = 7
     }
 
     /** Punkte-Block, waagrecht um [cx] zentriert. */

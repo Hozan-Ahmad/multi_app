@@ -84,7 +84,7 @@ class ProgressActivity : Activity() {
         }
         root.addView(grid(2, legend, 12, 10), fullWidth(8))
 
-        if (progress.hardFacts(op).isNotEmpty()) {
+        if (progress.hardTasks(op).isNotEmpty()) {
             root.addView(
                 bigButton("Schwierige Aufgaben üben", Ui.color(op), Ui.edge(op), iconRes = R.drawable.ic_again) {
                     startActivity(

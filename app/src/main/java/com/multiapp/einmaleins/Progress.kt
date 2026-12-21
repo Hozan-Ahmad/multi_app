@@ -65,17 +65,17 @@ class Progress(context: Context) {
         return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
     }
 
-    fun hardFacts(op: Op): List<Fact> =
-        prefs.getStringSet("hard", emptySet())!!.mapNotNull { Fact.fromKey(it) }.filter { it.op == op }
+    fun hardTasks(op: Op): List<Task> =
+        prefs.getStringSet("hard", emptySet())!!.mapNotNull { Tasks.fromKey(it) }.filter { it.op == op }
 
-    fun addHard(facts: Collection<Fact>) {
+    fun addHard(facts: Collection<Task>) {
         if (facts.isEmpty()) return
         val set = prefs.getStringSet("hard", emptySet())!!.toMutableSet()
         set += facts.map { it.key }
         prefs.edit().putStringSet("hard", set).apply()
     }
 
-    fun removeHard(facts: Collection<Fact>) {
+    fun removeHard(facts: Collection<Task>) {
         if (facts.isEmpty()) return
         val set = prefs.getStringSet("hard", emptySet())!!.toMutableSet()
         set -= facts.map { it.key }.toSet()

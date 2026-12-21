@@ -33,7 +33,7 @@ import com.multiapp.einmaleins.Ui.wrap
 class QuizActivity : Activity() {
 
     private lateinit var session: QuizSession
-    private var played: List<Fact> = emptyList()
+    private var played: List<Task> = emptyList()
     private lateinit var progress: Progress
     private lateinit var sounds: Sounds
     private var mode = MODE_TABLE
@@ -47,10 +47,12 @@ class QuizActivity : Activity() {
     private lateinit var barRest: View
     private lateinit var counterView: TextView
     private lateinit var questionView: TextView
+    private lateinit var pictureBox: FrameLayout
     private lateinit var answerView: TextView
     private lateinit var tipButton: View
     private lateinit var messageView: TextView
     private lateinit var keypad: View
+    private lateinit var choiceBox: LinearLayout
     private lateinit var nextButton: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,9 +77,9 @@ class QuizActivity : Activity() {
     private fun startRound() {
         handler.removeCallbacksAndMessages(null)
         val facts = when (mode) {
-            MODE_TABLE -> Fact.forTable(table, op = op)
-            MODE_HARD -> progress.hardFacts(op).shuffled().take(15)
-            else -> Fact.mixed(15, op = op)
+            MODE_TABLE -> Tasks.round(op, table)
+            MODE_HARD -> progress.hardTasks(op).shuffled().take(15)
+            else -> Tasks.mixed(op, 15)
         }
         if (facts.isEmpty()) {
             finish()
@@ -118,7 +120,9 @@ class QuizActivity : Activity() {
         root.addView(card(30).apply {
             setPadding(dp(16), dp(20), dp(16), dp(25))
             addView(questionView, fullWidth(0))
-            addView(answerView, LinearLayout.LayoutParams(dp(150), dp(76)).apply { topMargin = dp(12) })
+            pictureBox = FrameLayout(context)
+            addView(pictureBox, fullWidth(0))
+            addView(answerView, LinearLayout.LayoutParams(dp(if (op.isSchool) 230 else 150), dp(if (op.isSchool) 64 else 76)).apply { topMargin = dp(12) })
         }, fullWidth(14))
 
         tipButton = pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 18) {
@@ -130,33 +134,59 @@ class QuizActivity : Activity() {
         }
         messageView = text("", 18f, Font.BODY_BOLD).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
         root.addView(FrameLayout(this).apply {
-            minimumHeight = dp(92)
+            minimumHeight = dp(if (op.isSchool) 70 else 92)
             addView(tipButton, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(58), Gravity.CENTER))
             addView(messageView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }, fullWidth(12))
 
-        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓").map { key ->
+        // Mit Komma: 4 Spalten und „Fertig“ breit darunter – so bleibt über der Tastatur Platz für Zeichnungen.
+        val names = if (op.isSchool) listOf("1", "2", "3", "⌫", "4", "5", "6", ",", "7", "8", "9", "0")
+        else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
+        val keys = names.map { key ->
             when (key) {
                 "⌫" -> pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey(key) }.apply {
                     contentDescription = "Löschen"
                     addView(icon(R.drawable.ic_back, 30, Ui.INK))
                 }
-                "✓" -> pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey(key) }.apply {
-                    addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
-                }
+                "✓" -> doneButton()
                 else -> pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
                     setPadding(0, 0, 0, dp(6))
+                    if (key == ",") contentDescription = "Komma"
                     addView(text(key, 30f, Font.TITLE))
                 }
             }
         }
-        keypad = grid(3, keys, 12, 12, cellHeightDp = 68)
+        keypad = if (op.isSchool) LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(grid(4, keys, 10, 8, cellHeightDp = 60), fullWidth(0))
+            addView(doneButton(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(62)).apply { topMargin = dp(10) })
+        } else grid(3, keys, 12, 12, cellHeightDp = 68)
         root.addView(keypad, fullWidth(12))
+        choiceBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(choiceBox, fullWidth(12))
 
         nextButton = bigButton("Weiter", accent(), accentEdge(), heightDp = 72, sizeSp = 24f) { showQuestion() }
         root.addView(nextButton, fullWidth(12))
 
         setContentView(screen(root))
+    }
+
+    private fun doneButton() = pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey("✓") }.apply {
+        setPadding(0, 0, 0, dp(6))
+        addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
+    }
+
+    /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
+    private fun showChoices(choices: List<String>) {
+        choiceBox.removeAllViews()
+        val short = choices.all { it.length <= 4 }
+        val buttons = choices.map { choice ->
+            pressable(Ui.WHITE, Ui.LINE, 20) { if (!locked) check(choice) }.apply {
+                contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }
+                addView(text(choice, if (choices.all { it.length <= 2 }) 36f else if (short) 26f else 22f, Font.TITLE))
+            }
+        }
+        choiceBox.addView(grid(if (short) choices.size else 1, buttons, 12, 10, cellHeightDp = if (short) 88 else 70), fullWidth(0))
     }
 
     private fun showMessage(message: String, bg: Int, fg: Int) {
@@ -172,7 +202,7 @@ class QuizActivity : Activity() {
     }
 
     private fun showQuestion() {
-        val fact = session.current ?: return showResult()
+        val task = session.current ?: return showResult()
         input = ""
         locked = false
         counterView.text = "${session.solved} von ${session.total}"
@@ -180,13 +210,27 @@ class QuizActivity : Activity() {
         (barFill.layoutParams as LinearLayout.LayoutParams).weight = f
         (barRest.layoutParams as LinearLayout.LayoutParams).weight = 1f - f
         barFill.requestLayout()
-        questionView.text = fact.question
+        questionView.text = task.question
+        questionView.textSize = when {
+            !op.isSchool -> 58f
+            task.question.length <= 9 -> 52f
+            task.question.length <= 17 -> 36f
+            else -> 24f
+        }
+        pictureBox.removeAllViews()
+        if (task.picture != Picture.None) {
+            pictureBox.addView(PictureView(this, task.picture, accent()).apply { setPadding(0, dp(12), 0, 0) })
+        }
+        val choices = task.choices
+        choiceBox.visibility = if (choices != null) View.VISIBLE else View.GONE
+        if (choices != null) showChoices(choices)
+        answerView.visibility = if (choices != null) View.GONE else View.VISIBLE
         answerView.text = ""
         answerView.setTextColor(Ui.INK)
         setAnswerBox(Ui.DASH, 0xFFF6F9FF.toInt())
         tipButton.visibility = View.VISIBLE
         messageView.visibility = View.GONE
-        keypad.visibility = View.VISIBLE
+        keypad.visibility = if (choices != null) View.GONE else View.VISIBLE
         nextButton.visibility = View.GONE
     }
 
@@ -194,27 +238,32 @@ class QuizActivity : Activity() {
         if (locked) return
         when (key) {
             "⌫" -> input = input.dropLast(1)
-            "✓" -> return check()
-            else -> if (input.length < 3) input += key
+            "✓" -> {
+                if (input.any { it.isDigit() }) check(input)
+                return
+            }
+            "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
+            else -> if (input.length < if (op.isSchool) MAX_DECIMAL else 3) input += key
         }
         answerView.text = input
     }
 
-    private fun check() {
-        val value = input.toIntOrNull() ?: return
-        val fact = session.current ?: return
+    private fun check(answer: String) {
+        val task = session.current ?: return
         locked = true
-        val correct = session.answer(value)
-        progress.record(fact, correct)
+        val correct = session.answer(answer)
+        if (task is Fact) progress.record(task, correct)
         if (correct) {
             sounds.playCorrect()
             setAnswerBox(Ui.GREEN, Ui.GREEN_LIGHT)
-            showMessage("${PRAISE.random()} ${fact.question} = ${fact.result}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
-            handler.postDelayed({ showQuestion() }, 1100)
+            showMessage("${PRAISE.random()} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+            // Längere Lösungen mit Begründung brauchen mehr Zeit zum Lesen.
+            handler.postDelayed({ showQuestion() }, if (task.solution.length > 30) 2600 else 1100)
         } else {
             setAnswerBox(Ui.ORANGE, Ui.ORANGE_LIGHT)
-            showMessage("Fast! Richtig ist ${fact.question} = ${fact.result}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            showMessage("Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
             keypad.visibility = View.GONE
+            choiceBox.visibility = View.GONE
             nextButton.visibility = View.VISIBLE
         }
     }
@@ -247,7 +296,7 @@ class QuizActivity : Activity() {
         if (missed.isNotEmpty()) {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
-                addView(text(missed.joinToString("\n") { "${it.question} = ${it.result}" }, 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
+                addView(text(missed.map { it.review }.distinct().joinToString("\n"), 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
             }, fullWidth(18))
         }
 
@@ -273,6 +322,9 @@ class QuizActivity : Activity() {
         const val MODE_TABLE = "table"
         const val MODE_MIX = "mix"
         const val MODE_HARD = "hard"
+
+        /** Längste Eingabe bei Kommazahlen. */
+        private const val MAX_DECIMAL = 8
 
         private val PRAISE = listOf("Super!", "Richtig!", "Toll gemacht!", "Klasse!", "Genau!", "Prima!")
     }
