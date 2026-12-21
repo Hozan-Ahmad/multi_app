@@ -7,10 +7,17 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     MULTIPLY("Multiplizieren", "✖️", "×", "stars_", 10),
     DIVIDE("Dividieren", "➗", ":", "stars_div_", 10),
     PLUS_MINUS("Plus und Minus bis\u00A020", "➕", "+", "stars_pm_", 4),
-    PLUS_MINUS_100("Plus und Minus bis\u00A0100", "➕", "+", "stars_pm100_", 6);
+    PLUS_MINUS_100("Plus und Minus bis\u00A0100", "➕", "+", "stars_pm100_", 6),
+    GEOMETRY("Normale und Parallele", "📐", "⊥", "stars_geo_", 3),
+    LENGTHS("Längenmaße", "📏", "m", "stars_len_", 4),
+    DECIMALS("Dezimalzahlen", "🔢", ",", "stars_dec_", 5),
+    DECIMAL_CALC("Rechnen mit Dezimalzahlen", "🧮", "·", "stars_deccalc_", 5);
 
-    /** Plus und Minus hat Stufen mit Namen statt der Reihen 1 bis 10. */
-    val hasLevels: Boolean get() = this == PLUS_MINUS || this == PLUS_MINUS_100
+    /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
+    val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
+
+    /** Themen mit [SchoolTask]-Aufgaben (Kommazahlen, Auswahl, Zeichnungen) statt [Fact]. */
+    val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC
 
     /** Name, unter dem die Sterne einer Reihe (bzw. Stufe) gespeichert sind. Nicht ändern, sonst gehen Sterne verloren. */
     fun starsKey(table: Int): String = "$starsPrefix$table"
@@ -22,10 +29,18 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DIVIDE -> "Geteilt durch $n"
         PLUS_MINUS -> PM_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         PLUS_MINUS_100 -> PM100_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        GEOMETRY -> GEO_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        LENGTHS -> LENGTH_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        DECIMALS -> DECIMAL_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        DECIMAL_CALC -> CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MULTIPLY -> "${n}er-Reihe"
     }
 
     private companion object {
+        val GEO_LEVELS = listOf("Parallel oder normal?", "Normalabstand", "Richtig oder falsch?")
+        val LENGTH_LEVELS = listOf("In kleinere Einheit", "In größere Einheit", "Mit Komma", "Zwei Einheiten")
+        val DECIMAL_LEVELS = listOf("Stellenwerte", "Zahlenstrahl", "Vergleichen", "Ordnen", "Runden")
+        val CALC_LEVELS = listOf("Addition", "Subtraktion", "Mal 10, 100, 1000", "Mal ganze Zahl", "Mal Dezimalzahl")
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",
@@ -37,31 +52,34 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
  * Eine Aufgabe, z. B. 3 × 7, 28 : 4, 8 + 5 oder 13 − 5 ([minus] nur bei Plus und Minus).
  * Geteilt-Aufgaben gehen immer ohne Rest auf, Minus-Aufgaben werden nie negativ.
  */
-data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boolean = false) {
+data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val minus: Boolean = false) : Task {
     val result: Int get() = when (op) {
         Op.DIVIDE -> a / b
         Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) a - b else a + b
-        Op.MULTIPLY -> a * b
+        else -> a * b
     }
 
-    val question: String get() = "$a ${if (minus) "−" else op.symbol} $b"
+    override val solution: String get() = "$question = $result"
+    override fun isRight(input: String): Boolean = input.toIntOrNull() == result
+
+    override val question: String get() = "$a ${if (minus) "−" else op.symbol} $b"
 
     /**
      * Schlüssel zum Speichern. Beim Malnehmen unabhängig von der Reihenfolge, damit 3×7 und 7×3
      * als ein Fehler zählen; 28:4 und 28:7 sind dagegen verschiedene Aufgaben.
      */
-    val key: String get() = when (op) {
+    override val key: String get() = when (op) {
         Op.DIVIDE -> "$a:$b"
         Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) "$a-$b" else "$a+$b"
-        Op.MULTIPLY -> "${minOf(a, b)}x${maxOf(a, b)}"
+        else -> "${minOf(a, b)}x${maxOf(a, b)}"
     }
 
     /** Ein kindgerechter Tipp, wie man auf das Ergebnis kommt. */
-    fun hint(): String = when (op) {
+    override fun hint(): String = when (op) {
         Op.DIVIDE -> divideHint()
         Op.PLUS_MINUS -> plusMinusHint()
         Op.PLUS_MINUS_100 -> plusMinus100Hint()
-        Op.MULTIPLY -> multiplyHint()
+        else -> multiplyHint()
     }
 
     /** Über die 10: erst bis zur 10, dann den Rest. Sonst: weiter- oder zurückzählen. */
@@ -194,9 +212,9 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
  * Eine Übungsrunde. Falsch beantwortete Aufgaben kommen ein paar Fragen später
  * noch einmal dran, bis sie richtig gelöst sind.
  */
-class QuizSession(facts: List<Fact>) {
+class QuizSession(facts: List<Task>) {
     private val queue = ArrayDeque(facts)
-    private val missed = mutableSetOf<Fact>()
+    private val missed = mutableSetOf<Task>()
 
     val total: Int = facts.size
     var solved: Int = 0
@@ -206,14 +224,16 @@ class QuizSession(facts: List<Fact>) {
     var mistakes: Int = 0
         private set
 
-    val current: Fact? get() = queue.firstOrNull()
+    val current: Task? get() = queue.firstOrNull()
     val isFinished: Boolean get() = queue.isEmpty()
-    val missedFacts: Set<Fact> get() = missed
+    val missedFacts: Set<Task> get() = missed
 
     /** Prüft die Antwort auf die aktuelle Aufgabe. */
-    fun answer(value: Int): Boolean {
+    fun answer(value: Int): Boolean = answer("$value")
+
+    fun answer(input: String): Boolean {
         val fact = queue.removeFirst()
-        return if (value == fact.result) {
+        return if (fact.isRight(input)) {
             solved++
             if (fact !in missed) firstTry++
             true

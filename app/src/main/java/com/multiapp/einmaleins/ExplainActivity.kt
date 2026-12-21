@@ -125,7 +125,7 @@ class ExplainActivity : Activity() {
 
     private fun tryItCard(t: TryIt) = card().apply {
         addView(text("Probier selbst:", 21f, Font.TITLE), fullWidth(0))
-        addView(text(t.question, 36f, Font.TITLE_BOLD), fullWidth(10))
+        addView(text(t.question, if (t.question.length > 15) 26f else 36f, Font.TITLE_BOLD), fullWidth(10))
         addView(row().apply {
             t.choices.forEachIndexed { i, value ->
                 val picked = chosen == value
@@ -134,8 +134,8 @@ class ExplainActivity : Activity() {
                 val border = when { !picked -> Ui.LINE; right -> Ui.GREEN; else -> Ui.ORANGE }
                 addView(pressable(face, border, 18) { chosen = value; render() }.apply {
                     minimumHeight = dp(80)
-                    contentDescription = "Antwort $value"
-                    addView(text("$value", 30f, Font.TITLE_BOLD))
+                    contentDescription = "Antwort ${t.label(value)}"
+                    addView(text(t.label(value), 30f, Font.TITLE_BOLD))
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(10) })
             }
         }, fullWidth(18))

@@ -48,8 +48,8 @@ class PracticeActivity : Activity() {
             text(
                 when (op) {
                     Op.DIVIDE -> "Durch welche Zahl möchtest du teilen?"
-                    Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> "Was möchtest du üben?"
                     Op.MULTIPLY -> "Welche Reihe möchtest du üben?"
+                    else -> "Was möchtest du üben?"
                 },
                 21f, Font.TITLE, center = false),
             fullWidth(22),
@@ -64,7 +64,7 @@ class PracticeActivity : Activity() {
             },
             fullWidth(28),
         )
-        val hard = progress.hardFacts(op).size
+        val hard = progress.hardTasks(op).size
         if (hard > 0) {
             root.addView(
                 bigButton("Schwierige Aufgaben ($hard)", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_again) {

@@ -26,6 +26,18 @@ sealed interface Picture {
      */
     data class TensOnes(val a: Int, val b: Int, val minus: Boolean = false) : Picture
 
+    /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
+    data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
+
+    /** Geraden g und h mit ihren Richtungen in Grad; [square] zeichnet den rechten Winkel ein. */
+    data class TwoLines(val g: Int, val h: Int, val square: Boolean = false) : Picture
+
+    /** Punkt P und drei Strecken a, b, c zur Geraden g; nur Strecke [right] steht normal. Das Bild ist um [tilt] Grad gedreht. */
+    data class ThreeDistances(val right: Int, val tilt: Int = 0) : Picture
+
+    /** Kästchen mit Gerade g und Punkt P (oder [parallel]: Gerade h) im Abstand [distance]. */
+    data class DistanceGrid(val upright: Boolean, val distance: Int, val parallel: Boolean) : Picture
+
     data object None : Picture
 }
 
@@ -41,8 +53,12 @@ data class Step(
     val lines: List<String> = emptyList(),
 )
 
-/** Die „Probier selbst“-Aufgabe am Ende einer Erklärung. */
-data class TryIt(val question: String, val choices: List<Int>, val answer: Int, val right: String, val wrong: String) {
+/** Die „Probier selbst“-Aufgabe am Ende einer Erklärung. Mit [labels] sind die [choices] nur Nummern dieser Texte. */
+data class TryIt(
+    val question: String, val choices: List<Int>, val answer: Int, val right: String, val wrong: String,
+    val labels: List<String>? = null,
+) {
+    fun label(choice: Int): String = labels?.get(choice) ?: "$choice"
     fun check(choice: Int): Boolean = choice == answer
 }
 
@@ -63,6 +79,10 @@ object Topics {
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
+        Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
+        Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
+        Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),
+        Topic("dezimalzahlen-rechnen", Op.DECIMAL_CALC, Grade.MS1, SchoolExplanations.DECIMAL_CALC),
     )
 
     fun byOp(op: Op): Topic = ALL.first { it.op == op }
