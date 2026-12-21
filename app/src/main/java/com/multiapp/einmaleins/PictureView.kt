@@ -7,7 +7,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -30,6 +30,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Plates -> 104f
         is Picture.Frame20 -> 2 * cellDp() + 12f
         is Picture.TensOnes -> 104f
+        is Picture.HundredsTensOnes -> 68f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
         is Picture.ThreeDistances -> 170f
@@ -56,6 +57,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Plates -> plates(canvas, picture)
             is Picture.Frame20 -> frame20(canvas, picture)
             is Picture.TensOnes -> tensOnes(canvas, picture)
+            is Picture.HundredsTensOnes -> hundredsTensOnes(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
             is Picture.ThreeDistances -> threeDistances(canvas, picture)
@@ -195,6 +197,30 @@ class PictureView(context: Context, private val picture: Picture, private val co
             box(x, y, one, marked)
             if (t.minus && marked) cross(x, y, one, one)
         }
+    }
+
+    /** Platten, Stäbe und Würfel aus gleich großen Kästchen; auf schmalen Handys wird das Bild kleiner. */
+    private fun hundredsTensOnes(canvas: Canvas, t: Picture.HundredsTensOnes) {
+        val cube = px(6f); val gap = px(14f); val top = px(4f); val space = px(4f)
+        fun shown(size: Int) = t.a / size % 10 + if (t.minus) 0 else t.b / size % 10
+        fun marked(i: Int, size: Int) = i >= if (t.minus) shown(size) - t.b / size % 10 else t.a / size % 10
+        val plate = 10 * cube + space; val rod = cube + space
+        val total = shown(100) * plate + gap + shown(10) * rod + gap + (shown(1) + 4) / 5 * rod
+        val scale = minOf(1f, width / total)
+        canvas.scale(scale, scale, width / 2f, 0f)
+        fun block(x: Float, y: Float, columns: Int, rows: Int, isMarked: Boolean) {
+            fill.color = if (isMarked) color else Ui.DASH
+            canvas.drawRect(x, y, x + columns * cube, y + rows * cube, fill)
+            for (i in 1 until columns) line(canvas, x + i * cube, y, x + i * cube, y + rows * cube, Ui.WHITE, 0.8f)
+            for (i in 1 until rows) line(canvas, x, y + i * cube, x + columns * cube, y + i * cube, Ui.WHITE, 0.8f)
+            if (t.minus && isMarked) line(canvas, x - px(2f), y + rows * cube + px(2f), x + columns * cube + px(2f), y - px(2f), Ui.INK, 2.5f)
+        }
+        var x = (width - total) / 2f
+        for (i in 0 until shown(100)) { block(x, top, 10, 10, marked(i, 100)); x += plate }
+        x += gap
+        for (i in 0 until shown(10)) { block(x, top, 1, 10, marked(i, 10)); x += rod }
+        x += gap
+        for (i in 0 until shown(1)) block(x + i / 5 * rod, top + i % 5 * 2 * cube, 1, 1, marked(i, 1))
     }
 
     /** Kästchengröße des Zwanzigerfelds: höchstens 30dp, auf schmalen Handys kleiner. */

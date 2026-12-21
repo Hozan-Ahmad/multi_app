@@ -8,6 +8,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     DIVIDE("Dividieren", "➗", ":", "stars_div_", 10),
     PLUS_MINUS("Plus und Minus bis\u00A020", "➕", "+", "stars_pm_", 4),
     PLUS_MINUS_100("Plus und Minus bis\u00A0100", "➕", "+", "stars_pm100_", 6),
+    PLUS_MINUS_1000("Plus und Minus bis\u00A01000", "➕", "+", "stars_pm1000_", 8),
     GEOMETRY("Normale und Parallele", "📐", "⊥", "stars_geo_", 3),
     LENGTHS("Längenmaße", "📏", "m", "stars_len_", 4),
     DECIMALS("Dezimalzahlen", "🔢", ",", "stars_dec_", 5),
@@ -29,6 +30,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DIVIDE -> "Geteilt durch $n"
         PLUS_MINUS -> PM_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         PLUS_MINUS_100 -> PM100_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        PLUS_MINUS_1000 -> PM1000_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         GEOMETRY -> GEO_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         LENGTHS -> LENGTH_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DECIMALS -> DECIMAL_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -45,6 +47,10 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",
         )
+        val PM1000_LEVELS = listOf(
+            "Hunderter dazu", "Hunderter weg", "Zehner dazu", "Zehner weg",
+            "Plus ohne Übertrag", "Minus ohne Übertrag", "Plus mit Übertrag", "Minus mit Übertrag",
+        )
     }
 }
 
@@ -55,7 +61,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
 data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val minus: Boolean = false) : Task {
     val result: Int get() = when (op) {
         Op.DIVIDE -> a / b
-        Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) a - b else a + b
+        Op.PLUS_MINUS, Op.PLUS_MINUS_100, Op.PLUS_MINUS_1000 -> if (minus) a - b else a + b
         else -> a * b
     }
 
@@ -70,7 +76,7 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
      */
     override val key: String get() = when (op) {
         Op.DIVIDE -> "$a:$b"
-        Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) "$a-$b" else "$a+$b"
+        Op.PLUS_MINUS, Op.PLUS_MINUS_100, Op.PLUS_MINUS_1000 -> if (minus) "$a-$b" else "$a+$b"
         else -> "${minOf(a, b)}x${maxOf(a, b)}"
     }
 
@@ -79,6 +85,7 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
         Op.DIVIDE -> divideHint()
         Op.PLUS_MINUS -> plusMinusHint()
         Op.PLUS_MINUS_100 -> plusMinus100Hint()
+        Op.PLUS_MINUS_1000 -> plusMinus1000Hint()
         else -> multiplyHint()
     }
 
@@ -105,6 +112,23 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
             minus -> "Zähl von $a aus $b zurück."
             else -> "Mach den Zehner voll: Nach $a kommt der volle Zehner $result."
         }
+    }
+
+    /** Erst die Hunderter, dann die Zehner, dann die Einer – jeder Schritt in einer eigenen Zeile. */
+    private fun plusMinus1000Hint(): String {
+        val sign = if (minus) "−" else "+"
+        fun places(unit: String, size: Int, x: Int, y: Int, z: Int) = "${x / size} $unit $sign ${y / size} $unit = ${z / size} $unit."
+        if (b % 100 == 0) return "Nur die Hunderter ändern sich: " + places("Hunderter", 100, a, b, result)
+        if (b % 10 == 0 && b < 100) {
+            return if (a / 100 == result / 100) "Nur die Zehner ändern sich: " + places("Zehner", 10, a % 100, b, result % 100)
+            else "Rechne in Zehnern: " + places("Zehner", 10, a, b, result)
+        }
+        var now = a
+        val steps = listOf(b / 100 * 100, b % 100 / 10 * 10, b % 10).filter { it > 0 }.map { part ->
+            val next = if (minus) now - part else now + part
+            "$now $sign $part = $next".also { now = next }
+        }
+        return "Schritt für Schritt:\n" + steps.joinToString("\n")
     }
 
     private fun divideHint(): String = when (b) {
@@ -136,9 +160,14 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
                 val a = parts[0].toIntOrNull() ?: return null
                 val b = parts[1].toIntOrNull() ?: return null
                 if (a < 0 || b < 0 || (minus && b > a)) return null
-                // Aufgaben bis 20 und bis 100 überschneiden sich nie: über 20 kommt nur das zweite Thema.
+                // Die Themen überschneiden sich nie: Die größte Zahl der Aufgabe bestimmt das Thema.
                 val largest = if (minus) a else a + b
-                return Fact(a, b, if (largest > 20) Op.PLUS_MINUS_100 else Op.PLUS_MINUS, minus)
+                val op = when {
+                    largest > 100 -> Op.PLUS_MINUS_1000
+                    largest > 20 -> Op.PLUS_MINUS_100
+                    else -> Op.PLUS_MINUS
+                }
+                return Fact(a, b, op, minus)
             }
             val op = if (":" in key) Op.DIVIDE else Op.MULTIPLY
             val parts = key.split(if (op == Op.DIVIDE) ":" else "x")
@@ -153,6 +182,7 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
         fun forTable(n: Int, random: Random = Random.Default, op: Op = Op.MULTIPLY): List<Fact> =
             if (op == Op.PLUS_MINUS) plusMinusLevel(n).shuffled(random).take(10)
             else if (op == Op.PLUS_MINUS_100) plusMinus100Level(n).shuffled(random).take(10)
+            else if (op == Op.PLUS_MINUS_1000) plusMinus1000(n, 10, random)
             else (1..10).map { i ->
                 when {
                     op == Op.DIVIDE -> Fact(i * n, n, op)
@@ -168,6 +198,10 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
                 val perLevel = (count + op.units - 1) / op.units
                 val levels = (1..op.units).map { plusMinus100Level(it).shuffled(random).take(perLevel) }
                 return (0 until perLevel).flatMap { i -> levels.map { it[i] } }.take(count).shuffled(random)
+            }
+            if (op == Op.PLUS_MINUS_1000) {
+                val levels = (1..op.units).map { plusMinus1000(it, (count + op.units - 1) / op.units, random) }
+                return levels.flatten().shuffled(random).distinctBy { it.key }.take(count)
             }
             val all = (2..10).flatMap { a ->
                 (2..10).map { b -> if (op == Op.DIVIDE) Fact(a * b, b, op) else Fact(a, b) }
@@ -193,6 +227,29 @@ data class Fact(val a: Int, val b: Int, override val op: Op = Op.MULTIPLY, val m
                     else -> x < y
                 }
             }
+        }
+
+        /**
+         * [count] verschiedene Aufgaben einer Stufe bis 1000: 1/2 = ganze Hunderter, 3/4 = ganze Zehner,
+         * 5/6 = ohne Übertrag, 7/8 = mit Übertrag (ungerade = plus, gerade = minus). Es gibt zu viele, um alle
+         * aufzuzählen, darum wird gewürfelt. Die größte Zahl ist immer über 100 (siehe [fromKey]).
+         */
+        fun plusMinus1000(n: Int, count: Int, random: Random = Random.Default): List<Fact> {
+            val minus = n % 2 == 0
+            val found = LinkedHashSet<Fact>()
+            while (found.size < count) {
+                val a = random.nextInt(100, 1001)
+                val b = when (n) {
+                    1, 2 -> random.nextInt(1, 10) * 100
+                    3, 4 -> random.nextInt(1, 10) * 10
+                    else -> if (random.nextBoolean()) random.nextInt(11, 100) else random.nextInt(101, 900)
+                }
+                val f = Fact(a, b, Op.PLUS_MINUS_1000, minus)
+                if (f.result !in 1..1000 || (minus && a == 100)) continue
+                val carry = if (minus) a % 10 < b % 10 || a % 100 < b % 100 else a % 10 + b % 10 >= 10 || a % 100 + b % 100 >= 100
+                if (n < 5 || (b % 10 > 0 && carry == (n > 6))) found += f
+            }
+            return found.toList()
         }
 
         /**
