@@ -8,7 +8,7 @@ import org.junit.Test
 class TopicsTest {
     @Test
     fun topicGrades() {
-        assertEquals(listOf(Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1), Topics.ALL.map { it.grade })
+        assertEquals(listOf(Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1), Topics.ALL.map { it.grade })
         assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
@@ -25,10 +25,13 @@ class TopicsTest {
         val (own3, rev3) = Topics.forGrade(Grade.VS3)
         assertEquals(listOf(Op.PLUS_MINUS_1000), own3.map { it.op })
         assertEquals(primary, rev3.map { it.op })
-        for (g in listOf(Grade.VS4, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4)) {
+        val (own4, rev4) = Topics.forGrade(Grade.VS4)
+        assertEquals(listOf(Op.FRACTIONS), own4.map { it.op })
+        assertEquals(primary + Op.PLUS_MINUS_1000, rev4.map { it.op })
+        for (g in listOf(Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4)) {
             val (own, rev) = Topics.forGrade(g)
             assertEquals(if (g == Grade.MS1) school else emptyList<Op>(), own.map { it.op })
-            assertEquals(primary + Op.PLUS_MINUS_1000 + if (g > Grade.MS1) school else emptyList(), rev.map { it.op })
+            assertEquals(primary + Op.PLUS_MINUS_1000 + Op.FRACTIONS + if (g > Grade.MS1) school else emptyList(), rev.map { it.op })
         }
     }
 

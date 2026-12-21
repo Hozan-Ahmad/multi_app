@@ -179,11 +179,11 @@ class QuizActivity : Activity() {
     /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
     private fun showChoices(choices: List<String>) {
         choiceBox.removeAllViews()
-        val short = choices.all { it.length <= 4 }
+        val short = choices.all { it.length <= 4 || '/' in it }
         val buttons = choices.map { choice ->
             pressable(Ui.WHITE, Ui.LINE, 20) { if (!locked) check(choice) }.apply {
                 contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }
-                addView(text(choice, if (choices.all { it.length <= 2 }) 36f else if (short) 26f else 22f, Font.TITLE))
+                addView(text(fractions(choice), if (choices.all { it.length <= 2 || '/' in it }) 36f else if (short) 26f else 22f, Font.TITLE))
             }
         }
         choiceBox.addView(grid(if (short) choices.size else 1, buttons, 12, 10, cellHeightDp = if (short) 88 else 70), fullWidth(0))
@@ -192,7 +192,7 @@ class QuizActivity : Activity() {
     private fun showMessage(message: String, bg: Int, fg: Int) {
         tipButton.visibility = View.GONE
         messageView.visibility = View.VISIBLE
-        messageView.text = message
+        messageView.text = fractions(message)
         messageView.setTextColor(fg)
         messageView.background = rounded(bg, 20)
     }
@@ -210,10 +210,11 @@ class QuizActivity : Activity() {
         (barFill.layoutParams as LinearLayout.LayoutParams).weight = f
         (barRest.layoutParams as LinearLayout.LayoutParams).weight = 1f - f
         barFill.requestLayout()
-        questionView.text = task.question
+        questionView.text = fractions(task.question)
         questionView.textSize = when {
             op == Op.PLUS_MINUS_1000 -> 48f
             !op.isSchool -> 58f
+            op == Op.FRACTIONS && task.question.length <= 17 -> 46f
             task.question.length <= 9 -> 52f
             task.question.length <= 17 -> 36f
             else -> 24f
@@ -297,7 +298,9 @@ class QuizActivity : Activity() {
         if (missed.isNotEmpty()) {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
-                addView(text(missed.map { it.review }.distinct().joinToString("\n"), 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
+                addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT).apply {
+                    if (op == Op.FRACTIONS) setLineSpacing(dp(8).toFloat(), 1f)
+                }, fullWidth(6))
             }, fullWidth(18))
         }
 

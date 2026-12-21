@@ -23,7 +23,7 @@ interface Task {
     fun isRight(input: String): Boolean
 }
 
-/** Eine Aufgabe der Mittelschule: Kommazahl eintippen oder eine Antwort auswählen. */
+/** Eine Aufgabe mit Zeichnung, Kommazahl oder Bruch: Zahl eintippen oder eine Antwort auswählen. */
 data class SchoolTask(
     override val op: Op,
     val level: Int,
@@ -84,18 +84,28 @@ object Tasks {
             .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
 }
 
-/** Erzeugt die Aufgaben zum Stoff der 1. Klasse Mittelschule. */
+/** Erzeugt die Aufgaben für Brüche (4. Klasse Volksschule) und den Stoff der 1. Klasse Mittelschule. */
 object SchoolTasks {
     fun create(op: Op, level: Int, seed: Int): SchoolTask {
-        val r = Random(seed * 100 + op.ordinal * 10 + level)
+        val r = Random(seed * 100 + salt(op) * 10 + level)
         val d = when (op) {
             Op.GEOMETRY -> geometry(level, r)
             Op.LENGTHS -> lengths(level, r)
             Op.DECIMALS -> decimals(level, r)
             Op.DECIMAL_CALC -> calc(level, r)
+            Op.FRACTIONS -> fractions(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         return SchoolTask(op, level, seed, d.question, d.answer, d.tip, d.solution, d.choices, d.picture)
+    }
+
+    /** Feste Zahl pro Thema. Nicht ändern, sonst werden aus gemerkten schwierigen Aufgaben andere. */
+    private fun salt(op: Op): Int = when (op) {
+        Op.GEOMETRY -> 5
+        Op.LENGTHS -> 6
+        Op.DECIMALS -> 7
+        Op.DECIMAL_CALC -> 8
+        else -> 9
     }
 
     private class Draft(
@@ -116,6 +126,86 @@ object SchoolTasks {
         var part = r.nextInt(1, scale)
         if (part % 10 == 0) part += r.nextInt(1, 10)
         return BigDecimal.valueOf(r.nextInt(whole.first, whole.last + 1).toLong() * scale + part, places)
+    }
+
+    // --- Brüche (geschrieben als „3/8“, gezeichnet mit Bruchstrich, siehe Fractions.kt) ---
+
+    private val PARTS = listOf(2, 3, 4, 5, 6, 8, 10)
+
+    private fun fractions(level: Int, r: Random): Draft = when (level) {
+        1 -> {
+            val d = PARTS[r.nextInt(PARTS.size)]
+            val n = r.nextInt(1, d)
+            Draft(
+                "Welcher Teil ist angemalt?", "$n/$d", "Unten: Wie viele Stücke gibt es insgesamt? Oben: Wie viele davon sind angemalt?",
+                "$n/$d: $n von $d Stücken ${if (n == 1) "ist" else "sind"} angemalt",
+                fractionChoices(n to d, listOf(d - n to d, n to d - n, n to d + 1, n + 1 to d, n to d + 2), r),
+                Picture.FractionShape(d, n, round = r.nextBoolean()),
+            )
+        }
+        2 -> compareFractions(r)
+        3, 4 -> {
+            val d = PARTS[r.nextInt(1, PARTS.size)]
+            val plus = level == 3
+            val a = if (plus) r.nextInt(1, d) else r.nextInt(2, d + 1)
+            val b = if (plus) r.nextInt(1, d - a + 1) else r.nextInt(1, a)
+            val n = if (plus) a + b else a - b
+            val sign = if (plus) "+" else "−"
+            Draft(
+                "$a/$d $sign $b/$d = ?", "$n/$d", "Der Nenner bleibt $d. Rechne nur mit den Zählern: $a $sign $b.",
+                "$a/$d $sign $b/$d = $n/$d" + if (n == d) " = 1 Ganzes" else "",
+                fractionChoices(n to d, listOf(n to 2 * d, n + 1 to d, (if (n > 1) n - 1 else n + 2) to d), r),
+            )
+        }
+        else -> {
+            val d = PARTS[r.nextInt(PARTS.size)]
+            val n = if (r.nextBoolean()) 1 else r.nextInt(1, d)
+            val one = r.nextInt(2, 11)
+            Draft(
+                "$n/$d von ${d * one} = ?", "${n * one}",
+                "Teile zuerst durch den Nenner: ${d * one} : $d = $one." + if (n > 1) " Dann mal den Zähler: $one × $n." else "",
+                "$n/$d von ${d * one} = ${n * one}",
+            )
+        }
+    }
+
+    /** Die richtige Antwort und zwei falsche aus [wrong], die auch nicht gleich viel wert sind (1/2 = 2/4). */
+    private fun fractionChoices(right: Pair<Int, Int>, wrong: List<Pair<Int, Int>>, r: Random): List<String> =
+        (wrong.filter { (n, d) -> n * right.second != right.first * d }.distinct().shuffled(r).take(2) + right)
+            .shuffled(r).map { (n, d) -> "$n/$d" }
+
+    private fun compareFractions(r: Random): Draft {
+        val x: Pair<Int, Int>
+        val y: Pair<Int, Int>
+        val tip: String
+        when (r.nextInt(3)) {
+            0 -> { // gleicher Nenner
+                val d = PARTS[r.nextInt(1, PARTS.size)]
+                val (a, b) = (1 until d).shuffled(r)
+                x = a to d; y = b to d
+                tip = "Die Stücke sind gleich groß. Schau, wo es mehr Stücke sind."
+            }
+            1 -> { // gleicher Zähler
+                val (d, e) = PARTS.shuffled(r)
+                val n = r.nextInt(1, minOf(d, e))
+                x = n to d; y = n to e
+                tip = "Gleich viele Stücke. Aber je größer der Nenner, desto kleiner sind die Stücke!"
+            }
+            else -> { // ein Nenner passt in den anderen, z. B. Halbe und Achtel
+                val (d, k) = listOf(2 to 2, 2 to 3, 2 to 4, 2 to 5, 4 to 2, 3 to 2, 5 to 2)[r.nextInt(7)]
+                val n = r.nextInt(1, d)
+                val other = if (r.nextBoolean()) n * k else r.nextInt(1, d * k)
+                x = n to d; y = other to d * k
+                tip = "Mach die Stücke gleich groß: $n/$d = ${n * k}/${d * k}. Jetzt kannst du vergleichen."
+            }
+        }
+        val (a, b) = if (r.nextBoolean()) x to y else y to x
+        val c = (a.first * b.second).compareTo(b.first * a.second)
+        val sign = if (c < 0) "<" else if (c > 0) ">" else "="
+        return Draft(
+            "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
+            "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
+        )
     }
 
     // --- Dezimalzahlen ---

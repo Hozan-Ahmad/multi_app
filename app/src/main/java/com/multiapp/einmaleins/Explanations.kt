@@ -84,6 +84,33 @@ object Explanations {
         tryIt = TryIt("380 + 45 = ?", listOf(325, 425, 830), 425, "Richtig! 380 + 45 = 425", "Fast! 380 + 40 = 420, dann noch 5 dazu: 425."),
     )
 
+    val FRACTIONS = Explanation(
+        steps = listOf(
+            Step(
+                "Was ist ein Bruch?",
+                Picture.FractionShape(8, 3),
+                listOf(c("3/8")),
+                "Der **Nenner** steht unten: Das Ganze hat **8** gleich große Stücke. Der **Zähler** steht oben: **3** Stücke davon sind angemalt.",
+            ),
+            Step(
+                "Brüche vergleichen",
+                Picture.TwoBars(1, 3, 1, 4),
+                listOf(c("1/3"), p(" > "), Piece("1/4", second = true)),
+                "Je **größer der Nenner**, desto **kleiner** sind die Stücke. Bei gleichem Nenner zählt, wo es mehr Stücke sind.",
+                listOf("**Gleich groß:** 1/2 = 2/4 = 4/8"),
+            ),
+            Step(
+                "Mit Brüchen rechnen",
+                Picture.FractionShape(8, 3, 2),
+                listOf(c("3/8"), p(" + "), Piece("2/8", second = true), p(" = 5/8")),
+                "Zähl nur die **Zähler** zusammen. Der **Nenner bleibt gleich**. Beim Wegnehmen ist es genauso.",
+                listOf("**Bruchteil:** 3/4 von 20 – 20 : 4 = 5, dann 5 × 3 = 15"),
+            ),
+        ),
+        merke = listOf("Nenner unten: so viele Stücke hat das Ganze.", "Zähler oben: so viele Stücke sind gemeint.", "Beim Rechnen bleibt der Nenner gleich."),
+        tryIt = TryIt("1/8 + 2/8 = ?", listOf(0, 1, 2), 1, "Richtig! 1/8 + 2/8 = 3/8", "Fast! Der Nenner bleibt 8: 1/8 + 2/8 = 3/8.", listOf("3/16", "3/8", "2/8")),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(
