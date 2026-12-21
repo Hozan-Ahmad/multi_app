@@ -6,7 +6,11 @@ import kotlin.random.Random
 enum class Op(val title: String, val icon: String, val symbol: String, private val starsPrefix: String, val units: Int) {
     MULTIPLY("Multiplizieren", "✖️", "×", "stars_", 10),
     DIVIDE("Dividieren", "➗", ":", "stars_div_", 10),
-    PLUS_MINUS("Plus und Minus", "➕", "+", "stars_pm_", 4);
+    PLUS_MINUS("Plus und Minus bis\u00A020", "➕", "+", "stars_pm_", 4),
+    PLUS_MINUS_100("Plus und Minus bis\u00A0100", "➕", "+", "stars_pm100_", 6);
+
+    /** Plus und Minus hat Stufen mit Namen statt der Reihen 1 bis 10. */
+    val hasLevels: Boolean get() = this == PLUS_MINUS || this == PLUS_MINUS_100
 
     /** Name, unter dem die Sterne einer Reihe (bzw. Stufe) gespeichert sind. Nicht ändern, sonst gehen Sterne verloren. */
     fun starsKey(table: Int): String = "$starsPrefix$table"
@@ -17,11 +21,15 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     fun tableTitle(n: Int): String = when (this) {
         DIVIDE -> "Geteilt durch $n"
         PLUS_MINUS -> PM_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        PLUS_MINUS_100 -> PM100_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MULTIPLY -> "${n}er-Reihe"
     }
 
     private companion object {
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
+        val PM100_LEVELS = listOf(
+            "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",
+        )
     }
 }
 
@@ -32,7 +40,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
 data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boolean = false) {
     val result: Int get() = when (op) {
         Op.DIVIDE -> a / b
-        Op.PLUS_MINUS -> if (minus) a - b else a + b
+        Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) a - b else a + b
         Op.MULTIPLY -> a * b
     }
 
@@ -44,7 +52,7 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
      */
     val key: String get() = when (op) {
         Op.DIVIDE -> "$a:$b"
-        Op.PLUS_MINUS -> if (minus) "$a-$b" else "$a+$b"
+        Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> if (minus) "$a-$b" else "$a+$b"
         Op.MULTIPLY -> "${minOf(a, b)}x${maxOf(a, b)}"
     }
 
@@ -52,6 +60,7 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
     fun hint(): String = when (op) {
         Op.DIVIDE -> divideHint()
         Op.PLUS_MINUS -> plusMinusHint()
+        Op.PLUS_MINUS_100 -> plusMinus100Hint()
         Op.MULTIPLY -> multiplyHint()
     }
 
@@ -61,6 +70,23 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
         minus && a > 10 && result < 10 -> "$a − ${a - 10} = 10, dann noch ${b - (a - 10)} weg: $result"
         minus -> "Zähl von $a aus $b zurück."
         else -> "Zähl von $a aus $b weiter."
+    }
+
+    /** Zweistellig: erst die Zehner, dann die Einer. Einstellig: erst bis zum vollen Zehner. */
+    private fun plusMinus100Hint(): String {
+        val sign = if (minus) "−" else "+"
+        val end = if (minus) "weg" else "dazu"
+        val tens = b / 10 * 10
+        val ones = b % 10
+        val toTen = if (minus) a % 10 else 10 - a % 10
+        fun step(first: Int) = "$a $sign $first = ${if (minus) a - first else a + first}, dann noch ${b - first} $end: $result"
+        return when {
+            ones == 0 -> "Nur die Zehner ändern sich: ${a / 10} Zehner $sign ${b / 10} Zehner = ${result / 10} Zehner."
+            tens > 0 -> step(tens)
+            toTen in 1 until b -> step(toTen)
+            minus -> "Zähl von $a aus $b zurück."
+            else -> "Mach den Zehner voll: Nach $a kommt der volle Zehner $result."
+        }
     }
 
     private fun divideHint(): String = when (b) {
@@ -92,7 +118,9 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
                 val a = parts[0].toIntOrNull() ?: return null
                 val b = parts[1].toIntOrNull() ?: return null
                 if (a < 0 || b < 0 || (minus && b > a)) return null
-                return Fact(a, b, Op.PLUS_MINUS, minus)
+                // Aufgaben bis 20 und bis 100 überschneiden sich nie: über 20 kommt nur das zweite Thema.
+                val largest = if (minus) a else a + b
+                return Fact(a, b, if (largest > 20) Op.PLUS_MINUS_100 else Op.PLUS_MINUS, minus)
             }
             val op = if (":" in key) Op.DIVIDE else Op.MULTIPLY
             val parts = key.split(if (op == Op.DIVIDE) ":" else "x")
@@ -106,6 +134,7 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
         /** Alle 10 Aufgaben einer Reihe, gemischt; Malaufgaben manchmal auch „vertauscht“ (7 × 3 statt 3 × 7). */
         fun forTable(n: Int, random: Random = Random.Default, op: Op = Op.MULTIPLY): List<Fact> =
             if (op == Op.PLUS_MINUS) plusMinusLevel(n).shuffled(random).take(10)
+            else if (op == Op.PLUS_MINUS_100) plusMinus100Level(n).shuffled(random).take(10)
             else (1..10).map { i ->
                 when {
                     op == Op.DIVIDE -> Fact(i * n, n, op)
@@ -117,10 +146,35 @@ data class Fact(val a: Int, val b: Int, val op: Op = Op.MULTIPLY, val minus: Boo
         /** Zufällige Aufgaben aus dem ganzen kleinen Einmaleins (ohne die einfache 1er-Reihe). */
         fun mixed(count: Int, random: Random = Random.Default, op: Op = Op.MULTIPLY): List<Fact> {
             if (op == Op.PLUS_MINUS) return (1..4).flatMap { plusMinusLevel(it) }.shuffled(random).take(count)
+            if (op == Op.PLUS_MINUS_100) { // aus jeder Stufe gleich viele, sonst kämen die kleinen Stufen kaum vor
+                val perLevel = (count + op.units - 1) / op.units
+                val levels = (1..op.units).map { plusMinus100Level(it).shuffled(random).take(perLevel) }
+                return (0 until perLevel).flatMap { i -> levels.map { it[i] } }.take(count).shuffled(random)
+            }
             val all = (2..10).flatMap { a ->
                 (2..10).map { b -> if (op == Op.DIVIDE) Fact(a * b, b, op) else Fact(a, b) }
             }
             return all.shuffled(random).distinctBy { it.key }.take(count)
+        }
+
+        /**
+         * Alle Aufgaben einer Stufe bis 100: 1/2 = ganze Zehner dazu/weg, 3/4 = zweistellig ohne
+         * Übergang, 5/6 = über den Zehner. Die größte Zahl ist immer über 20 (siehe [fromKey]).
+         */
+        fun plusMinus100Level(n: Int): List<Fact> {
+            val minus = n % 2 == 0
+            return (10..100).flatMap { a -> (2..90).map { b -> Fact(a, b, Op.PLUS_MINUS_100, minus) } }.filter { f ->
+                val x = f.a % 10
+                val y = f.b % 10
+                val inRange = f.result in 1..100 && (if (minus) f.a else f.result) > 20
+                inRange && when (n) {
+                    1, 2 -> y == 0
+                    3 -> f.b > 10 && x > 0 && y > 0 && x + y < 10
+                    4 -> f.b > 10 && y > 0 && x >= y
+                    5 -> x + y >= 10
+                    else -> x < y
+                }
+            }
         }
 
         /**

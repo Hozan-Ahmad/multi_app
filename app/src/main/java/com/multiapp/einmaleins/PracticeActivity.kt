@@ -48,14 +48,14 @@ class PracticeActivity : Activity() {
             text(
                 when (op) {
                     Op.DIVIDE -> "Durch welche Zahl möchtest du teilen?"
-                    Op.PLUS_MINUS -> "Was möchtest du üben?"
+                    Op.PLUS_MINUS, Op.PLUS_MINUS_100 -> "Was möchtest du üben?"
                     Op.MULTIPLY -> "Welche Reihe möchtest du üben?"
                 },
                 21f, Font.TITLE, center = false),
             fullWidth(22),
         )
 
-        if (op == Op.PLUS_MINUS) root.addView(levelGrid(op, progress), fullWidth(18))
+        if (op.hasLevels) root.addView(levelGrid(op, progress), fullWidth(18))
         else root.addView(tableGrid(op, progress), fullWidth(18))
 
         root.addView(
@@ -74,7 +74,7 @@ class PracticeActivity : Activity() {
             )
         }
         // Die Fortschritts-Tafel ist eine 10×10-Tafel und passt nur zum Einmaleins.
-        if (op != Op.PLUS_MINUS) {
+        if (!op.hasLevels) {
             root.addView(
                 bigButton("Meine Fortschritts-Tafel", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_grid) {
                     startActivity(Intent(this, ProgressActivity::class.java).withOp(op))
@@ -102,7 +102,7 @@ class PracticeActivity : Activity() {
         return grid(5, tiles, 8, 16, cellHeightDp = 92)
     }
 
-    /** 4 Stufen mit Namen; ein Tipp startet gleich eine Runde mit 10 Aufgaben. */
+    /** Stufen mit Namen; ein Tipp startet gleich eine Runde mit 10 Aufgaben. */
     private fun levelGrid(op: Op, progress: Progress): LinearLayout {
         val tiles = (1..op.units).map { n ->
             val stars = progress.stars(op, n)
