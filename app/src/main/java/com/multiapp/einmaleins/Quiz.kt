@@ -13,13 +13,15 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     LENGTHS("Längenmaße", "📏", "m", "stars_len_", 4),
     DECIMALS("Dezimalzahlen", "🔢", ",", "stars_dec_", 5),
     DECIMAL_CALC("Rechnen mit Dezimalzahlen", "🧮", "·", "stars_deccalc_", 5),
-    FRACTIONS("Brüche", "🍕", "/", "stars_frac_", 5);
+    FRACTIONS("Brüche", "🍕", "/", "stars_frac_", 5),
+    PERCENT("Prozentrechnen", "💯", "%", "stars_pct_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
 
     /** Themen mit [SchoolTask]-Aufgaben (Kommazahlen, Auswahl, Zeichnungen) statt [Fact]. */
-    val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == FRACTIONS
+    val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC ||
+        this == FRACTIONS || this == PERCENT
 
     /** Name, unter dem die Sterne einer Reihe (bzw. Stufe) gespeichert sind. Nicht ändern, sonst gehen Sterne verloren. */
     fun starsKey(table: Int): String = "$starsPrefix$table"
@@ -37,6 +39,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DECIMALS -> DECIMAL_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DECIMAL_CALC -> CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         FRACTIONS -> FRACTION_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        PERCENT -> PERCENT_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MULTIPLY -> "${n}er-Reihe"
     }
 
@@ -46,6 +49,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val DECIMAL_LEVELS = listOf("Stellenwerte", "Zahlenstrahl", "Vergleichen", "Ordnen", "Runden")
         val CALC_LEVELS = listOf("Addition", "Subtraktion", "Mal 10, 100, 1000", "Mal ganze Zahl", "Mal Dezimalzahl")
         val FRACTION_LEVELS = listOf("Brüche erkennen", "Vergleichen", "Brüche plus", "Brüche minus", "Bruchteil berechnen")
+        val PERCENT_LEVELS = listOf("Prozente erkennen", "Umwandeln", "Anteil berechnen", "Prozentsatz berechnen", "Grundwert berechnen", "Rabatt")
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",

@@ -84,7 +84,7 @@ object Tasks {
             .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
 }
 
-/** Erzeugt die Aufgaben für Brüche (4. Klasse Volksschule) und den Stoff der 1. Klasse Mittelschule. */
+/** Erzeugt die Aufgaben für Brüche (4. Klasse Volksschule) und den Stoff der 1. und 2. Klasse Mittelschule. */
 object SchoolTasks {
     fun create(op: Op, level: Int, seed: Int): SchoolTask {
         val r = Random(seed * 100 + salt(op) * 10 + level)
@@ -94,9 +94,12 @@ object SchoolTasks {
             Op.DECIMALS -> decimals(level, r)
             Op.DECIMAL_CALC -> calc(level, r)
             Op.FRACTIONS -> fractions(level, r)
+            Op.PERCENT -> percent(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
-        return SchoolTask(op, level, seed, d.question, d.answer, d.tip, d.solution, d.choices, d.picture)
+        // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
+        fun keep(s: String) = s.replace(" €", "\u00A0€").replace(" %", "\u00A0%")
+        return SchoolTask(op, level, seed, d.question, d.answer, keep(d.tip), keep(d.solution), d.choices, d.picture)
     }
 
     /** Feste Zahl pro Thema. Nicht ändern, sonst werden aus gemerkten schwierigen Aufgaben andere. */
@@ -105,7 +108,8 @@ object SchoolTasks {
         Op.LENGTHS -> 6
         Op.DECIMALS -> 7
         Op.DECIMAL_CALC -> 8
-        else -> 9
+        Op.FRACTIONS -> 9
+        else -> 10
     }
 
     private class Draft(
@@ -206,6 +210,86 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Prozente ---
+
+    private fun pct(p: Any) = "$p\u00A0%"
+
+    /** Prozente, die ein einfacher Bruch sind. */
+    private val PERCENT_FRACTIONS = listOf(
+        10 to "1/10", 20 to "1/5", 25 to "1/4", 30 to "3/10", 40 to "2/5", 50 to "1/2", 60 to "3/5", 70 to "7/10", 75 to "3/4", 80 to "4/5", 90 to "9/10",
+    )
+
+    /** Ein Grundwert (10 bis höchstens etwa [max]), bei dem [p] Prozent eine ganze Zahl sind. */
+    private fun whole(p: Int, r: Random, max: Int = 400): Int {
+        val step = (1..100).first { it * p % 100 == 0 }
+        return step * r.nextInt((10 + step - 1) / step, minOf(max / step, 40) + 1)
+    }
+
+    private fun percent(level: Int, r: Random): Draft = when (level) {
+        1 -> {
+            val p = if (r.nextBoolean()) r.nextInt(1, 20) * 5 else r.nextInt(1, 100)
+            val wrong = listOf(100 - p, p + 10, p - 10, p + 5, p - 5).filter { it in 1..99 && it != p }.distinct().shuffled(r).take(2)
+            Draft(
+                "Wie viel Prozent sind angemalt?", pct(p), "Es sind 100 Kästchen. Eine volle Reihe sind 10 %, ein Kästchen ist 1 %.",
+                "${pct(p)}: $p von 100 Kästchen", (wrong + p).shuffled(r).map { pct(it) }, Picture.HundredGrid(p),
+            )
+        }
+        2 -> {
+            val (fp, fraction) = PERCENT_FRACTIONS[r.nextInt(PERCENT_FRACTIONS.size)]
+            val p = r.nextInt(1, 100)
+            val decimal = show(BigDecimal.valueOf(p.toLong(), 2))
+            when (r.nextInt(4)) {
+                0 -> Draft(
+                    "${pct(fp)} als Bruch?", fraction, "${pct(fp)} = $fp/100. Diesen Bruch kannst du kürzen.", "${pct(fp)} = $fraction",
+                    (PERCENT_FRACTIONS.filter { it.first != fp }.shuffled(r).take(2).map { it.second } + fraction).shuffled(r),
+                )
+                1 -> Draft("$fraction = ? %", "$fp", "Erweitere den Bruch auf Hundertstel: $fraction = ?/100", "$fraction = ${pct(fp)}")
+                2 -> Draft("${pct(p)} als Kommazahl?", decimal, "Prozent heißt Hundertstel: Teile $p durch 100. Das Komma rutscht 2 Stellen nach links.", "${pct(p)} = $decimal")
+                else -> Draft("$decimal = ? %", "$p", "Rechne mal 100: Das Komma rutscht 2 Stellen nach rechts.", "$decimal = ${pct(p)}")
+            }
+        }
+        6 -> {
+            val (thing, it) = listOf("Eine Hose" to "sie", "Ein Pullover" to "er", "Ein Spiel" to "es", "Eine Jacke" to "sie", "Ein Rucksack" to "er", "Eine Tasche" to "sie")[r.nextInt(6)]
+            val p = listOf(10, 20, 25, 30, 40, 50)[r.nextInt(6)]
+            val price = whole(p, r, max = 120)
+            val off = price * p / 100
+            Draft(
+                "$thing kostet $price\u00A0€. Es gibt ${pct(p)} Rabatt. Wie viel Euro kostet $it jetzt?", "${price - off}",
+                "Rechne zuerst den Rabatt aus: ${pct(p)} von $price €. Zieh ihn dann vom Preis ab.",
+                "${pct(p)} Rabatt auf $price €: $price − $off = ${price - off} €",
+            )
+        }
+        else -> {
+            val p = listOf(1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90)[r.nextInt(13)]
+            val all = whole(p, r)
+            val part = all * p / 100
+            val unit = "\u00A0" + listOf("€", "kg", "m")[r.nextInt(3)]
+            val one = show(BigDecimal.valueOf(all.toLong(), 2))
+            when (level) {
+                3 -> Draft(
+                    "${pct(p)} von $all$unit = ?$unit", "$part",
+                    when (p) {
+                        1 -> "1 % ist ein Hundertstel: Teile $all durch 100."
+                        10 -> "10 % ist ein Zehntel: Teile $all durch 10."
+                        25 -> "25 % ist ein Viertel: Teile $all durch 4."
+                        50 -> "50 % ist die Hälfte von $all."
+                        else -> "Zuerst 1 %: $all : 100 = $one. Dann mal $p."
+                    },
+                    "${pct(p)} von $all$unit = $part$unit",
+                )
+                4 -> Draft(
+                    "$part$unit von $all$unit = ? %", "$p", "Teile den Anteil durch das Ganze: $part : $all. Rechne dann mal 100.",
+                    "$part$unit von $all$unit = ${pct(p)}",
+                )
+                else -> Draft(
+                    "${pct(p)} sind $part$unit.\nWie viel$unit sind ${pct(100)}?", "$all",
+                    if (p == 1) "100 % sind 100-mal so viel wie 1 %." else "Zuerst 1 %: $part : $p = $one. Dann mal 100.",
+                    "${pct(100)} = $all$unit, wenn ${pct(p)} = $part$unit",
+                )
+            }
+        }
     }
 
     // --- Dezimalzahlen ---

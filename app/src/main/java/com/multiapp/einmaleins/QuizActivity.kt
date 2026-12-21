@@ -217,6 +217,7 @@ class QuizActivity : Activity() {
             op == Op.FRACTIONS && task.question.length <= 17 -> 46f
             task.question.length <= 9 -> 52f
             task.question.length <= 17 -> 36f
+            op == Op.PERCENT && task.question.length <= 24 -> 29f
             else -> 24f
         }
         pictureBox.removeAllViews()
@@ -299,7 +300,7 @@ class QuizActivity : Activity() {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT).apply {
-                    if (op == Op.FRACTIONS) setLineSpacing(dp(8).toFloat(), 1f)
+                    if (op == Op.FRACTIONS || op == Op.PERCENT) setLineSpacing(dp(8).toFloat(), 1f)
                 }, fullWidth(6))
             }, fullWidth(18))
         }

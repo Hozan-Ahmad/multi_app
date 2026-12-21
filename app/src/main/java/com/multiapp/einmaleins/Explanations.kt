@@ -111,6 +111,37 @@ object Explanations {
         tryIt = TryIt("1/8 + 2/8 = ?", listOf(0, 1, 2), 1, "Richtig! 1/8 + 2/8 = 3/8", "Fast! Der Nenner bleibt 8: 1/8 + 2/8 = 3/8.", listOf("3/16", "3/8", "2/8")),
     )
 
+    val PERCENT = Explanation(
+        steps = listOf(
+            Step(
+                "Prozent heißt: von hundert",
+                Picture.HundredGrid(25),
+                listOf(c("25"), p(" % = "), c("25/100"), p(" = 0,25")),
+                "Von **100** Kästchen sind **25** angemalt. Das sind **25 Prozent**, also ein Viertel.",
+                listOf("**Gut zu wissen:** 1/2 = 50 %, 1/4 = 25 %, 1/5 = 20 %, 1/10 = 10 %"),
+            ),
+            Step(
+                "Den Anteil berechnen",
+                Picture.FractionShape(10, 2, round = false),
+                listOf(c("20 %"), p(" von 50 € = 10 €")),
+                "Rechne zuerst **1 %** aus: 50 : 100 = 0,50. Dann **mal 20**: 0,50 · 20 = 10.",
+                listOf("**Rabatt:** den Anteil vom Preis abziehen – 50 € − 10 € = 40 €"),
+            ),
+            Step(
+                "Prozentsatz und Grundwert",
+                Picture.None,
+                emptyList(),
+                "Der **Grundwert** ist das Ganze, also **100 %**. Der **Prozentsatz** sagt, wie viel Prozent der Anteil ist.",
+                listOf(
+                    "**Prozentsatz:** 10 € von 50 € – 10 : 50 = 0,2 und 0,2 · 100 = 20 %",
+                    "**Grundwert:** 20 % sind 10 € – 1 % = 10 : 20 = 0,50 € und 100 % = 50 €",
+                ),
+            ),
+        ),
+        merke = listOf("Prozent heißt Hundertstel.", "Rechne zuerst 1 % aus, dann mal.", "Das Ganze ist immer 100 %."),
+        tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(

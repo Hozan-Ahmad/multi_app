@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -34,6 +34,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.HundredsTensOnes -> 68f
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
+        is Picture.HundredGrid -> 158f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
         is Picture.ThreeDistances -> 170f
@@ -67,6 +68,14 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.TwoBars -> {
                 bar(canvas, px(4f), px(36f), picture.d1, picture.n1, color)
                 bar(canvas, px(52f), px(36f), picture.d2, picture.n2, Ui.PINK)
+            }
+            is Picture.HundredGrid -> {
+                val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
+                for (i in 0 until 100) {
+                    fill.color = if (i < picture.filled) color else Ui.TRACK
+                    val x = left + i % 10 * cell; val y = px(4f) + i / 10 * cell
+                    canvas.drawRect(x, y, x + size, y + size, fill)
+                }
             }
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
