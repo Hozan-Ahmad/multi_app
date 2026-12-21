@@ -7,7 +7,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern oder ein Zwanzigerfeld. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld oder Zehner und Einer. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -29,6 +29,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.DotsSwap -> maxOf(picture.a, picture.b) * 27f
         is Picture.Plates -> 104f
         is Picture.Frame20 -> 2 * cellDp() + 12f
+        is Picture.TensOnes -> 104f
         Picture.None -> 0f
     }
 
@@ -49,7 +50,40 @@ class PictureView(context: Context, private val picture: Picture, private val co
             }
             is Picture.Plates -> plates(canvas, picture)
             is Picture.Frame20 -> frame20(canvas, picture)
+            is Picture.TensOnes -> tensOnes(canvas, picture)
             Picture.None -> Unit
+        }
+    }
+
+    /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun tensOnes(canvas: Canvas, t: Picture.TensOnes) {
+        val cube = px(10f); val step = px(17f); val one = px(16f); val oneStep = px(20f); val gap = px(20f); val top = px(2f)
+        val shownTens = t.a / 10 + if (t.minus) 0 else t.b / 10
+        val shownOnes = t.a % 10 + if (t.minus) 0 else t.b % 10
+        val tensWidth = shownTens * step
+        val left = (width - (tensWidth + gap + (shownOnes + 4) / 5 * oneStep)) / 2f
+        fun box(x: Float, y: Float, size: Float, marked: Boolean) {
+            fill.color = if (marked) color else Ui.DASH
+            canvas.drawRect(x, y, x + size, y + size, fill)
+            stroke.color = Ui.WHITE; stroke.strokeWidth = px(1.5f)
+            canvas.drawRect(x, y, x + size, y + size, stroke)
+        }
+        fun cross(x: Float, y: Float, w: Float, h: Float) {
+            stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+            canvas.drawLine(x, y + h, x + w, y, stroke)
+        }
+        for (i in 0 until shownTens) {
+            val marked = i >= if (t.minus) shownTens - t.b / 10 else t.a / 10
+            val x = left + i * step
+            for (k in 0 until 10) box(x, top + k * cube, cube, marked)
+            if (t.minus && marked) cross(x - px(2f), top, cube + px(4f), 10 * cube)
+        }
+        for (i in 0 until shownOnes) {
+            val marked = i >= if (t.minus) shownOnes - t.b % 10 else t.a % 10
+            val x = left + tensWidth + gap + i / 5 * oneStep
+            val y = top + i % 5 * oneStep
+            box(x, y, one, marked)
+            if (t.minus && marked) cross(x, y, one, one)
         }
     }
 

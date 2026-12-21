@@ -30,6 +30,33 @@ object Explanations {
         tryIt = TryIt("7 + 6 = ?", listOf(11, 13, 1), 13, "Richtig! 7 + 6 = 13", "Fast! 7 + 3 = 10, dann noch 3 dazu: 13."),
     )
 
+    val PLUS_MINUS_100 = Explanation(
+        steps = listOf(
+            Step(
+                "Zehner und Einer",
+                Picture.TensOnes(34, 0),
+                listOf(p("34 = 30 + 4")),
+                "Ein Stab ist ein **Zehner**, ein Würfel ist ein **Einer**. 34 hat **3 Zehner** und **4 Einer**.",
+            ),
+            Step(
+                "Plus: erst Zehner, dann Einer",
+                Picture.TensOnes(34, 25),
+                listOf(p("34 + "), c("25"), p(" = 59")),
+                "Zuerst die **Zehner**: 34 + 20 = 54. Dann die **Einer**: 54 + 5 = 59.",
+                listOf("**Über den Zehner:** erst den Zehner voll machen – 47 + 5 = 47 + 3 + 2 = 52"),
+            ),
+            Step(
+                "Minus: erst Zehner, dann Einer",
+                Picture.TensOnes(58, 23, minus = true),
+                listOf(p("58 − "), c("23"), p(" = 35")),
+                "Zuerst die **Zehner**: 58 − 20 = 38. Dann die **Einer**: 38 − 3 = 35.",
+                listOf("**Über den Zehner:** erst zurück zum vollen Zehner – 52 − 5 = 52 − 2 − 3 = 47"),
+            ),
+        ),
+        merke = listOf("Erst die Zehner, dann die Einer.", "Plus über den Zehner: erst den Zehner voll machen.", "Minus über den Zehner: erst zurück zum vollen Zehner."),
+        tryIt = TryIt("38 + 5 = ?", listOf(33, 43, 88), 43, "Richtig! 38 + 5 = 43", "Fast! 38 + 2 = 40, dann noch 3 dazu: 43."),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(
