@@ -212,6 +212,7 @@ class QuizActivity : Activity() {
         barFill.requestLayout()
         questionView.text = task.question
         questionView.textSize = when {
+            op == Op.PLUS_MINUS_1000 -> 48f
             !op.isSchool -> 58f
             task.question.length <= 9 -> 52f
             task.question.length <= 17 -> 36f
@@ -243,7 +244,7 @@ class QuizActivity : Activity() {
                 return
             }
             "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
-            else -> if (input.length < if (op.isSchool) MAX_DECIMAL else 3) input += key
+            else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
         }
         answerView.text = input
     }

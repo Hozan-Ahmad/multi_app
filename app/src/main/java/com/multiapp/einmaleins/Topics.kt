@@ -26,6 +26,9 @@ sealed interface Picture {
      */
     data class TensOnes(val a: Int, val b: Int, val minus: Boolean = false) : Picture
 
+    /** Wie [TensOnes], aber mit Hunderterplatten (10×10 Würfel). Nur ohne Übertrag. */
+    data class HundredsTensOnes(val a: Int, val b: Int, val minus: Boolean = false) : Picture
+
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
 
@@ -79,6 +82,7 @@ object Topics {
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
+        Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),

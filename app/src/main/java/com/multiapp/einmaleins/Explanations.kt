@@ -57,6 +57,33 @@ object Explanations {
         tryIt = TryIt("38 + 5 = ?", listOf(33, 43, 88), 43, "Richtig! 38 + 5 = 43", "Fast! 38 + 2 = 40, dann noch 3 dazu: 43."),
     )
 
+    val PLUS_MINUS_1000 = Explanation(
+        steps = listOf(
+            Step(
+                "Hunderter, Zehner, Einer",
+                Picture.HundredsTensOnes(243, 0),
+                listOf(p("243 = 200 + 40 + 3")),
+                "Eine Platte ist ein **Hunderter**, ein Stab ein **Zehner**, ein Würfel ein **Einer**. 243 hat **2 Hunderter**, **4 Zehner** und **3 Einer**.",
+            ),
+            Step(
+                "Plus: Schritt für Schritt",
+                Picture.HundredsTensOnes(243, 125),
+                listOf(p("243 + "), c("125"), p(" = 368")),
+                "Zuerst die **Hunderter**: 243 + 100 = 343. Dann die **Zehner**: 343 + 20 = 363. Dann die **Einer**: 363 + 5 = 368.",
+                listOf("**Übertrag:** 10 Einer sind 1 Zehner, 10 Zehner sind 1 Hunderter."),
+            ),
+            Step(
+                "Minus: Schritt für Schritt",
+                Picture.HundredsTensOnes(356, 124, minus = true),
+                listOf(p("356 − "), c("124"), p(" = 232")),
+                "Zuerst die **Hunderter**: 356 − 100 = 256. Dann die **Zehner**: 256 − 20 = 236. Dann die **Einer**: 236 − 4 = 232.",
+                listOf("**Mit Übertrag:** erst zum vollen Zehner zurück – 432 − 5 = 432 − 2 − 3 = 427"),
+            ),
+        ),
+        merke = listOf("Erst die Hunderter, dann die Zehner, dann die Einer.", "10 Einer sind 1 Zehner.", "10 Zehner sind 1 Hunderter."),
+        tryIt = TryIt("380 + 45 = ?", listOf(325, 425, 830), 425, "Richtig! 380 + 45 = 425", "Fast! 380 + 40 = 420, dann noch 5 dazu: 425."),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(
