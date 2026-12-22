@@ -84,7 +84,7 @@ object Tasks {
             .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
 }
 
-/** Erzeugt die Aufgaben für Brüche (4. Klasse Volksschule) und den Stoff der 1. und 2. Klasse Mittelschule. */
+/** Erzeugt die Aufgaben für Uhrzeit, Geld und Brüche (Volksschule) und den Stoff der 1. und 2. Klasse Mittelschule. */
 object SchoolTasks {
     fun create(op: Op, level: Int, seed: Int): SchoolTask {
         val r = Random(seed * 100 + salt(op) * 10 + level)
@@ -95,10 +95,12 @@ object SchoolTasks {
             Op.DECIMAL_CALC -> calc(level, r)
             Op.FRACTIONS -> fractions(level, r)
             Op.PERCENT -> percent(level, r)
+            Op.CLOCK -> clock(level, r)
+            Op.MONEY -> money(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
-        fun keep(s: String) = s.replace(" €", "\u00A0€").replace(" %", "\u00A0%")
+        fun keep(s: String) = s.replace(" €", "\u00A0€").replace(" %", "\u00A0%").replace(Regex("(\\d) c\\b"), "$1\u00A0c")
         return SchoolTask(op, level, seed, d.question, d.answer, keep(d.tip), keep(d.solution), d.choices, d.picture)
     }
 
@@ -109,7 +111,9 @@ object SchoolTasks {
         Op.DECIMALS -> 7
         Op.DECIMAL_CALC -> 8
         Op.FRACTIONS -> 9
-        else -> 10
+        Op.PERCENT -> 10
+        Op.CLOCK -> 11
+        else -> 12
     }
 
     private class Draft(
@@ -210,6 +214,132 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Uhrzeit ---
+
+    private fun time(h: Int, m: Int) = "$h:${"$m".padStart(2, '0')}"
+
+    private fun clock(level: Int, r: Random): Draft {
+        val h = r.nextInt(1, 13)
+        val next = h % 12 + 1
+        fun read(minute: Int, answer: String, wrong: List<String>, tip: String, solution: String, question: String = "Wie spät ist es?") = Draft(
+            question, answer, tip, solution, (wrong.filter { it != answer }.distinct().shuffled(r).take(2) + answer).shuffled(r), Picture.Clock(h, minute),
+        )
+        return when (level) {
+            1 -> read(
+                0, "$h Uhr", listOf("$next Uhr", "${(h + 10) % 12 + 1} Uhr", "${(h + 5) % 12 + 1} Uhr"),
+                "Der große Zeiger steht auf 12: volle Stunde. Der kleine Zeiger zeigt die Stunde.", "$h Uhr",
+            )
+            2 -> read(
+                30, "halb $next", listOf("halb $h", "halb ${next % 12 + 1}", "$h Uhr"),
+                "Der große Zeiger steht auf 6: halbe Stunde. Der kleine Zeiger ist auf dem Weg zur nächsten Zahl.",
+                "halb $next: Die Stunde bis $next Uhr ist halb vorbei",
+            )
+            3 -> if (r.nextBoolean()) read(
+                15, "Viertel nach $h", listOf("Viertel vor $h", "Viertel nach $next", "Viertel vor $next"),
+                "Der große Zeiger steht auf 3: Es ist eine Viertelstunde nach der vollen Stunde.", "Viertel nach $h, also ${time(h, 15)}",
+            ) else read(
+                45, "Viertel vor $next", listOf("Viertel vor $h", "Viertel nach $next", "Viertel nach $h"),
+                "Der große Zeiger steht auf 9: Es fehlt noch eine Viertelstunde bis zur vollen Stunde.", "Viertel vor $next, also ${time(h, 45)}",
+            )
+            4 -> {
+                val m = r.nextInt(1, 12) * 5
+                read(
+                    m, time(h, m), listOf(time(m / 5, h * 5 % 60), time(next, m), time(h, (m + 5) % 60), time(h, m - 5)),
+                    "Der kleine Zeiger zeigt die Stunde. Beim großen Zeiger zählst du in Fünferschritten ab der 12.",
+                    "${time(h, m)}: Der große Zeiger steht auf ${m / 5}, das sind $m Minuten",
+                )
+            }
+            5 -> {
+                val hour = r.nextInt(1, 12)
+                val m = r.nextInt(4) * 15
+                val part = if (hour < 6) "Nachmittag" else "Abend"
+                val answer = time(hour + 12, m)
+                val wrong = listOf(time(hour, m), time(hour + 10, m), time(if (hour < 11) hour + 13 else hour + 11, m)).shuffled(r).take(2)
+                Draft(
+                    "Es ist $part. Wie spät ist es?", answer, "Nach 12 Uhr mittags zählst du weiter: 1 Uhr ist 13 Uhr. Rechne also 12 dazu.",
+                    "$answer Uhr: $hour + 12 = ${hour + 12}", (wrong + answer).shuffled(r), Picture.Clock(hour, m),
+                )
+            }
+            else -> {
+                val start = r.nextInt(7 * 12, 19 * 12) * 5
+                val length = r.nextInt(1, 13) * 5
+                val end = start + length
+                val from = time(start / 60, start % 60)
+                val to = time(end / 60, end % 60)
+                val toHour = 60 - start % 60
+                Draft(
+                    "Wie viele Minuten sind es von $from bis $to?", "$length",
+                    when {
+                        length == 60 -> "Das ist genau 1 Stunde. Wie viele Minuten hat eine Stunde?"
+                        start / 60 == end / 60 -> "Es ist die gleiche Stunde. Rechne ${end % 60} − ${start % 60}."
+                        end % 60 == 0 -> "Wie viele Minuten fehlen von $from bis zur vollen Stunde?"
+                        else -> "Bis ${time(end / 60, 0)} sind es $toHour Minuten, dann noch ${end % 60} Minuten."
+                    },
+                    "Von $from bis $to sind es $length Minuten",
+                )
+            }
+        }
+    }
+
+    // --- Geld ---
+
+    /** Dinge zum Einkaufen mit passenden Preisen in Euro. */
+    private val SHOP = listOf(
+        "Ein Heft" to 1..4, "Ein Eis" to 2..4, "Ein Ball" to 8..20, "Ein Buch" to 9..25,
+        "Eine Kappe" to 8..20, "Ein Spiel" to 12..35, "Eine Puppe" to 15..40, "Eine Tasche" to 20..45,
+    )
+
+    private fun money(level: Int, r: Random): Draft = when (level) {
+        1, 2 -> {
+            val unit = if (level == 1) "c" else "€"
+            val values = generateSequence { List(r.nextInt(3, 7)) { listOf(1, 2, 5, 10, 20, 50)[r.nextInt(6)] } }.first { it.sum() <= 100 }.sortedDescending()
+            val sum = values.joinToString(" + ")
+            Draft(
+                if (level == 1) "Wie viel Cent sind das?" else "Wie viel Euro sind das?", "${values.sum()}",
+                "Fang mit dem größten Wert an: $sum", "$sum = ${values.sum()}\u00A0$unit",
+                picture = Picture.Money(values.map { if (level == 1) it else it * 100 }),
+            )
+        }
+        3 -> {
+            fun show(cents: Int) = listOfNotNull((cents / 100).takeIf { it > 0 }?.let { "$it\u00A0€" }, (cents % 100).takeIf { it > 0 }?.let { "$it\u00A0c" }).joinToString(" ")
+            val e = r.nextInt(1, 10)
+            val (a, b, tip) = when (r.nextInt(4)) {
+                0 -> r.nextInt(1, 4).let { Triple("${it * 100}\u00A0c" to it * 100, "$it\u00A0€" to it * 100, "1 € hat 100 c.") }
+                1 -> (r.nextInt(2, 20) * 5).let { Triple("$it\u00A0c" to it, "1\u00A0€" to 100, "1 € hat 100 c.") }
+                2 -> {
+                    val (x, y) = (1..19).shuffled(r).map { e * 100 + it * 5 }
+                    Triple(show(x) to x, show(y) to y, "Die Euro sind gleich. Schau auf die Cent.")
+                }
+                else -> (e * 100 + r.nextInt(1, 20) * 5).let { Triple(show(it) to it, show(e * 100 + 100) to e * 100 + 100, "Schau zuerst auf die Euro.") }
+            }
+            val (left, right) = if (r.nextBoolean()) a to b else b to a
+            val sign = if (left.second < right.second) "<" else if (left.second > right.second) ">" else "="
+            Draft("${left.first}  ?  ${right.first}", sign, tip, "${left.first} $sign ${right.first}", listOf("<", "=", ">"))
+        }
+        4 -> {
+            val c = if (r.nextBoolean()) r.nextInt(1, 20) * 5 else r.nextInt(1, 100)
+            Draft("$c c + ? c = 1 €", "${100 - c}", "1 € hat 100 c. Wie viel fehlt von $c bis 100?", "$c c + ${100 - c} c = 1 €")
+        }
+        5 -> {
+            val (x, y) = SHOP.shuffled(r)
+            val a = r.nextInt(x.second.first, x.second.last + 1)
+            val b = r.nextInt(y.second.first, y.second.last + 1)
+            Draft(
+                "${x.first} kostet $a\u00A0€, ${y.first.replaceFirstChar { it.lowercase() }} kostet $b\u00A0€. Wie viel Euro kostet beides zusammen?", "${a + b}",
+                "Rechne plus: $a + $b. ${Fact.fromKey("$a+$b")!!.hint()}", "$a € + $b € = ${a + b} €",
+            )
+        }
+        else -> {
+            val (thing, prices) = SHOP[r.nextInt(SHOP.size)]
+            val price = r.nextInt(prices.first, prices.last + 1)
+            val paid = listOf(5, 10, 20, 50, 100).filter { it > price }.take(2).let { it[r.nextInt(it.size)] }
+            Draft(
+                "$thing kostet $price\u00A0€. Du zahlst mit $paid\u00A0€. Wie viel Euro bekommst du zurück?", "${paid - price}",
+                "Rechne minus: $paid − $price. Oder zähl von $price bis $paid weiter.", "$paid € − $price € = ${paid - price} €",
+            )
+        }
     }
 
     // --- Prozente ---

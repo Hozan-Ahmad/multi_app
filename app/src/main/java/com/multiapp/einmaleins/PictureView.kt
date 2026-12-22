@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -35,6 +35,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
         is Picture.HundredGrid -> 158f
+        is Picture.Clock -> 172f
+        is Picture.Money -> moneyRows(picture).size * 54f + 2f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
         is Picture.ThreeDistances -> 170f
@@ -77,6 +79,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
                     canvas.drawRect(x, y, x + size, y + size, fill)
                 }
             }
+            is Picture.Clock -> clock(canvas, picture)
+            is Picture.Money -> money(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
             is Picture.ThreeDistances -> threeDistances(canvas, picture)
@@ -215,6 +219,71 @@ class PictureView(context: Context, private val picture: Picture, private val co
             val y = top + i % 5 * oneStep
             box(x, y, one, marked)
             if (t.minus && marked) cross(x, y, one, one)
+        }
+    }
+
+    private fun clock(canvas: Canvas, c: Picture.Clock) {
+        val cx = width / 2f; val cy = px(86f); val r = px(82f)
+        fill.color = Ui.WHITE
+        canvas.drawCircle(cx, cy, r, fill)
+        stroke.color = Ui.INK; stroke.strokeWidth = px(4f)
+        canvas.drawCircle(cx, cy, r, stroke)
+        fun hand(minutes: Float, from: Float, to: Float, c: Int, w: Float) {
+            val a = Math.toRadians(minutes * 6.0)
+            val dx = Math.sin(a).toFloat(); val dy = -Math.cos(a).toFloat()
+            line(canvas, cx + dx * px(from), cy + dy * px(from), cx + dx * px(to), cy + dy * px(to), c, w)
+        }
+        for (i in 0 until 60) hand(i.toFloat(), if (i % 5 == 0) 73f else 76f, 79f, Ui.INK, if (i % 5 == 0) 2.5f else 1f)
+        for (n in 1..12) {
+            val a = Math.toRadians(n * 30.0)
+            name(canvas, "$n", cx + px(62f) * Math.sin(a).toFloat(), cy - px(62f) * Math.cos(a).toFloat(), sizeDp = 17f)
+        }
+        stroke.strokeCap = Paint.Cap.ROUND
+        hand((c.hour % 12 + c.minute / 60f) * 5, 0f, 32f, color, 7f)
+        hand(c.minute.toFloat(), 0f, 50f, Ui.INK, 4f)
+        stroke.strokeCap = Paint.Cap.BUTT
+        fill.color = Ui.INK
+        canvas.drawCircle(cx, cy, px(5f), fill)
+    }
+
+    /** Bis zu 4 Stück in einer Reihe, sonst zwei etwa gleich lange Reihen. */
+    private fun moneyRows(m: Picture.Money) = if (m.cents.size <= 4) listOf(m.cents) else m.cents.chunked((m.cents.size + 1) / 2)
+
+    private fun money(canvas: Canvas, m: Picture.Money) {
+        val gap = px(8f)
+        fun size(v: Int) = px(if (v >= 500) 70f else 48f)
+        moneyRows(m).forEachIndexed { row, values ->
+            var x = (width - values.sumOf { size(it).toDouble() }.toFloat() - gap * (values.size - 1)) / 2f
+            val cy = px(row * 54f + 28f)
+            for (v in values) {
+                val w = size(v); val cx = x + w / 2f
+                fill.color = when (v) {
+                    1, 2, 5 -> 0xFFE3A27A.toInt() // Kupfer
+                    10, 20, 50 -> 0xFFF2CF63.toInt() // Gold
+                    100, 200 -> 0xFFD5DAE3.toInt() // Silber, dazu ein goldener Teil
+                    500 -> 0xFFC9CFC6.toInt()
+                    1000 -> 0xFFF2B3A6.toInt()
+                    2000 -> 0xFFA9C8F0.toInt()
+                    else -> 0xFFF5C58A.toInt()
+                }
+                stroke.color = Ui.INK; stroke.strokeWidth = px(2f)
+                if (v >= 500) {
+                    val box = RectF(x, cy - px(20f), x + w, cy + px(20f))
+                    canvas.drawRoundRect(box, px(5f), px(5f), fill)
+                    canvas.drawRoundRect(box, px(5f), px(5f), stroke)
+                } else {
+                    val gold = 0xFFF2CF63.toInt(); val silver = fill.color
+                    if (v == 100) fill.color = gold
+                    canvas.drawCircle(cx, cy, w / 2f - px(1f), fill)
+                    canvas.drawCircle(cx, cy, w / 2f - px(1f), stroke)
+                    if (v >= 100) {
+                        fill.color = if (v == 100) silver else gold
+                        canvas.drawCircle(cx, cy, w / 2f - px(6f), fill)
+                    }
+                }
+                name(canvas, if (v >= 100) "${v / 100} €" else "$v c", cx, cy, sizeDp = if (v >= 500) 19f else 15f)
+                x += w + gap
+            }
         }
     }
 
