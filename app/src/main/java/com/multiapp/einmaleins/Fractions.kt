@@ -7,7 +7,7 @@ import android.text.Spanned
 import android.text.style.ReplacementSpan
 import kotlin.math.roundToInt
 
-private val FRACTION = Regex("(\\d+)/(\\d+)")
+private val FRACTION = Regex("(\\d+|\\?)/(\\d+)")
 
 /** Zeigt jedes „3/8“ im Text als richtigen Bruch mit Bruchstrich; auf Wunsch mit farbigem Zähler. */
 fun fractions(text: CharSequence, numerator: Int? = null): CharSequence {

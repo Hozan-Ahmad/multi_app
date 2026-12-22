@@ -38,6 +38,9 @@ sealed interface Picture {
     /** Zwei gleich lange Balken untereinander: oben [n1] von [d1] Stücken, unten [n2] von [d2] in Pink. */
     data class TwoBars(val n1: Int, val d1: Int, val n2: Int, val d2: Int) : Picture
 
+    /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
+    data class HundredGrid(val filled: Int) : Picture
+
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
 
@@ -97,6 +100,7 @@ object Topics {
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),
         Topic("dezimalzahlen-rechnen", Op.DECIMAL_CALC, Grade.MS1, SchoolExplanations.DECIMAL_CALC),
+        Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
     )
 
     fun byOp(op: Op): Topic = ALL.first { it.op == op }
