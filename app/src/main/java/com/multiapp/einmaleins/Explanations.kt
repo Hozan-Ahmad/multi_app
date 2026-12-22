@@ -142,6 +142,59 @@ object Explanations {
         tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
     )
 
+    val CLOCK = Explanation(
+        steps = listOf(
+            Step(
+                "Volle Stunden",
+                Picture.Clock(3, 0),
+                listOf(c("3"), p(" Uhr")),
+                "Der **kleine Zeiger** zeigt die **Stunde**. Der **große Zeiger** zeigt die **Minuten**. Steht er auf 12, ist es eine volle Stunde.",
+            ),
+            Step(
+                "Halb und Viertel",
+                Picture.Clock(3, 30),
+                listOf(p("halb 4")),
+                "Der große Zeiger steht auf **6**: Die Stunde bis **4 Uhr** ist **halb** vorbei.",
+                listOf("**Großer Zeiger auf 3:** Viertel nach 3 – Manche sagen: viertel 4", "**Großer Zeiger auf 9:** Viertel vor 4 – Manche sagen: drei viertel 4"),
+            ),
+            Step(
+                "Minuten und Nachmittag",
+                Picture.Clock(3, 25),
+                listOf(c("3"), p(":25")),
+                "Von Zahl zu Zahl sind es **5 Minuten**. Der große Zeiger steht auf 5: 5, 10, 15, 20, **25**.",
+                listOf("**Nachmittag:** 12 dazurechnen – 3 Uhr am Nachmittag ist 15 Uhr"),
+            ),
+        ),
+        merke = listOf("Kleiner Zeiger: Stunde. Großer Zeiger: Minuten.", "Halb 4 ist eine halbe Stunde vor 4 Uhr.", "1 Stunde hat 60 Minuten."),
+        tryIt = TryIt("Wie sagt man zu 7:30?", listOf(0, 1, 2), 1, "Richtig! 7:30 ist halb 8.", "Fast! Die Stunde bis 8 Uhr ist halb vorbei: halb 8.", listOf("halb 7", "halb 8", "8 Uhr")),
+    )
+
+    val MONEY = Explanation(
+        steps = listOf(
+            Step(
+                "Münzen zählen",
+                Picture.Money(listOf(50, 20, 10, 5)),
+                listOf(p("50 + 20 + 10 + 5 = 85 c")),
+                "Fang mit der **größten** Münze an und zähl Schritt für Schritt dazu: 50, 70, 80, **85**.",
+            ),
+            Step(
+                "Euro und Cent",
+                Picture.Money(listOf(1000, 500, 200)),
+                listOf(p("10 + 5 + 2 = 17 €")),
+                "Ab 5 € gibt es **Scheine**. **1 €** hat **100 c**. Darum ist 1 € mehr als 85 c.",
+            ),
+            Step(
+                "Einkaufen und Rückgeld",
+                Picture.None,
+                emptyList(),
+                "Beim Einkaufen rechnest du die Preise **zusammen**. Zahlst du zu viel, bekommst du **Rückgeld**.",
+                listOf("**Zusammen:** 12 € und 5 € – 12 + 5 = 17 €", "**Rückgeld:** Es kostet 17 €, du zahlst mit 20 € – 20 − 17 = 3 €"),
+            ),
+        ),
+        merke = listOf("1 € = 100 c.", "Fang beim Zählen mit dem größten Wert an.", "Rückgeld: bezahlt minus Preis."),
+        tryIt = TryIt("70 c + ? c = 1 €", listOf(20, 30, 40), 30, "Richtig! 70 c + 30 c = 100 c = 1 €", "Fast! 1 € hat 100 c. Von 70 bis 100 fehlen 30."),
+    )
+
     val MULTIPLY = Explanation(
         steps = listOf(
             Step(

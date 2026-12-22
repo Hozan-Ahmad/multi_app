@@ -151,7 +151,10 @@ class QuizActivity : Activity() {
                 "✓" -> doneButton()
                 else -> pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
                     setPadding(0, 0, 0, dp(6))
-                    if (key == ",") contentDescription = "Komma"
+                    if (key == ",") {
+                        contentDescription = "Komma"
+                        if (!op.hasComma) visibility = View.INVISIBLE
+                    }
                     addView(text(key, 30f, Font.TITLE))
                 }
             }
@@ -179,7 +182,7 @@ class QuizActivity : Activity() {
     /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
     private fun showChoices(choices: List<String>) {
         choiceBox.removeAllViews()
-        val short = choices.all { it.length <= 4 || '/' in it }
+        val short = choices.all { it.length <= 4 || '/' in it || ':' in it }
         val buttons = choices.map { choice ->
             pressable(Ui.WHITE, Ui.LINE, 20) { if (!locked) check(choice) }.apply {
                 contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }

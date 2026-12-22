@@ -41,6 +41,12 @@ sealed interface Picture {
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
+    /** Uhr mit Zeigern: der Stundenzeiger ist kurz und farbig, der Minutenzeiger lang und dunkel. */
+    data class Clock(val hour: Int, val minute: Int) : Picture
+
+    /** Münzen (bis 2 €) und Scheine (ab 5 €), jeder Wert in Cent. */
+    data class Money(val cents: List<Int>) : Picture
+
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
 
@@ -94,6 +100,8 @@ object Topics {
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
+        Topic("uhrzeit", Op.CLOCK, Grade.VS2, Explanations.CLOCK),
+        Topic("geld", Op.MONEY, Grade.VS2, Explanations.MONEY),
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
