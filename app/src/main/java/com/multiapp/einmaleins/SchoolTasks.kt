@@ -44,6 +44,8 @@ data class SchoolTask(
     override val review: String get() = when {
         picture != Picture.None -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
         op == Op.GEOMETRY -> "$question → $answer"
+        op == Op.PYTHAGORAS && choices != null ->
+            question.substringAfter("Seiten ").substringBefore(". Ist") + if (answer == "Ja") ": rechtwinklig" else ": nicht rechtwinklig"
         else -> solution
     }
 
@@ -88,7 +90,7 @@ object Tasks {
             .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
 }
 
-/** Erzeugt die Aufgaben für Uhrzeit, Geld und Brüche (Volksschule) und den Stoff der 1. bis 3. Klasse Mittelschule. */
+/** Erzeugt die Aufgaben für Uhrzeit, Geld und Brüche (Volksschule) und den Stoff der Mittelschule. */
 object SchoolTasks {
     fun create(op: Op, level: Int, seed: Int): SchoolTask {
         val r = Random(seed * 100 + salt(op) * 10 + level)
@@ -104,6 +106,7 @@ object SchoolTasks {
             Op.AREA -> area(level, r)
             Op.METERS -> meters(level, r)
             Op.NEGATIVES -> negatives(level, r)
+            Op.PYTHAGORAS -> pythagoras(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -123,7 +126,8 @@ object SchoolTasks {
         Op.MONEY -> 12
         Op.AREA -> 13
         Op.METERS -> 14
-        else -> 15
+        Op.NEGATIVES -> 15
+        else -> 16
     }
 
     private class Draft(
@@ -224,6 +228,99 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Satz des Pythagoras ---
+
+    /** Ganzzahlige rechtwinklige Dreiecke: Kathete, Kathete, Hypotenuse. */
+    private val TRIPLES = listOf(
+        Triple(3, 4, 5), Triple(6, 8, 10), Triple(5, 12, 13), Triple(9, 12, 15), Triple(8, 15, 17), Triple(12, 16, 20),
+        Triple(7, 24, 25), Triple(15, 20, 25), Triple(10, 24, 26), Triple(20, 21, 29), Triple(18, 24, 30), Triple(30, 40, 50),
+    )
+
+    private fun pythagoras(level: Int, r: Random): Draft {
+        fun len(n: Int, unit: String) = "$n\u00A0$unit"
+        fun nb(s: String) = s.replace(' ', '\u00A0') // eine Rechnung soll nicht mittendrin umbrechen
+        fun longSide(a: Int, b: Int, c: Int, unit: String) =
+            "${len(c, unit)}, denn ${nb("$a² + $b² = ${c * c}")} und ${nb("√${c * c} = $c")}"
+        fun shortSide(c: Int, known: Int, x: Int, unit: String) =
+            "${len(x, unit)}, denn ${nb("$c² − $known² = ${x * x}")} und ${nb("√${x * x} = $x")}"
+        fun longTip(a: Int, b: Int) = "Gesucht ist die längste Seite. Rechne ${nb("$a² + $b²")} und zieh dann die Wurzel."
+        fun shortTip(c: Int, known: Int) = "Die längste Seite kennst du schon. Rechne ${nb("$c² − $known²")} und zieh dann die Wurzel."
+        return when (level) {
+            1, 2 -> {
+                val n = if (r.nextInt(5) == 0) r.nextInt(3, 11) * 10 else r.nextInt(2, 21)
+                if (level == 1) Draft("$n²", "${n * n}", "$n² heißt ${nb("$n · $n")}.", "$n² = ${n * n}")
+                else Draft("√${n * n}", "$n", "Welche Zahl mal sich selbst ist ${n * n}?", "√${n * n} = $n")
+            }
+            3, 4 -> {
+                val (p, q, c) = TRIPLES[r.nextInt(TRIPLES.size)]
+                val (a, b) = if (r.nextBoolean()) p to q else q to p
+                val unit = listOf("cm", "m")[r.nextInt(2)]
+                val marked = if (level == 3) 2 else r.nextInt(2)
+                val names = listOf("a", "b", "c")
+                val sides = listOf(a, b, c)
+                fun name(i: Int) = if (i == marked) nb("${names[i]} = ?") else len(sides[i], unit)
+                val known = sides[1 - minOf(marked, 1)]
+                Draft(
+                    "Wie viele $unit hat ${names[marked]}?", "${sides[marked]}",
+                    if (level == 3) longTip(a, b) else shortTip(c, known),
+                    if (level == 3) longSide(a, b, c, unit) else shortSide(c, known, sides[marked], unit),
+                    picture = Picture.RightTriangle(b.toFloat(), a.toFloat(), name(0), name(1), name(2), marked),
+                )
+            }
+            5 -> {
+                val (a, b, c) = TRIPLES[r.nextInt(TRIPLES.size)]
+                // Falsche Dreiecke liegen knapp daneben, damit man wirklich nachrechnen muss.
+                val long = if (r.nextBoolean()) c else if (c - 1 > b && r.nextBoolean()) c - 1 else c + 1
+                val yes = long == c
+                Draft(
+                    "Ein Dreieck hat die Seiten ${len(a, "cm")}, ${len(b, "cm")} und ${len(long, "cm")}. Ist es rechtwinklig?", if (yes) "Ja" else "Nein",
+                    "Rechne ${nb("$a² + $b²")} und vergleiche mit ${nb("$long²")}. Ist es gleich, dann ist das Dreieck rechtwinklig.",
+                    "${if (yes) "Ja" else "Nein"}, denn ${nb("$a² + $b² = ${c * c}")} und ${nb("$long² = ${long * long}")}", listOf("Ja", "Nein"),
+                )
+            }
+            else -> {
+                fun triple(count: Int) = TRIPLES[r.nextInt(count)]
+                when (r.nextInt(5)) {
+                    0 -> {
+                        val (a, b, c) = triple(3) // höchstens 13 m, längere Leitern gibt es kaum
+                        Draft(
+                            "Eine Leiter ist ${len(c, "m")} lang. Unten steht sie ${len(a, "m")} von der Wand weg. Wie viele Meter hoch reicht sie?",
+                            "$b", shortTip(c, a), shortSide(c, a, b, "m"),
+                        )
+                    }
+                    1 -> {
+                        val (a, b, c) = triple(TRIPLES.size)
+                        Draft(
+                            "Ein Rechteck ist ${len(b, "cm")} lang und ${len(a, "cm")} breit. Wie viele cm lang ist die Diagonale?",
+                            "$c", longTip(b, a), longSide(b, a, c, "cm"),
+                        )
+                    }
+                    2 -> {
+                        val (a, b, c) = triple(6).let { Triple(it.first * 10, it.second * 10, it.third * 10) }
+                        Draft(
+                            "Ein Feld ist ${len(b, "m")} lang und ${len(a, "m")} breit. Du gehst quer von Ecke zu Ecke. Wie viele Meter sind das?",
+                            "$c", longTip(b, a), longSide(b, a, c, "m"),
+                        )
+                    }
+                    3 -> {
+                        val (a, b, c) = TRIPLES[r.nextInt(7, TRIPLES.size)]
+                        Draft(
+                            "Eine gespannte Drachenschnur ist ${len(c, "m")} lang. Der Drachen fliegt über einem Baum, ${len(a, "m")} von dir weg. Wie viele Meter hoch ist er?",
+                            "$b", shortTip(c, a), shortSide(c, a, b, "m"),
+                        )
+                    }
+                    else -> {
+                        val (a, b, c) = triple(6)
+                        Draft(
+                            "Du gehst ${len(a, "km")} nach Norden und dann ${len(b, "km")} nach Osten. Wie viele km bist du in gerader Linie vom Start entfernt?",
+                            "$c", longTip(a, b), longSide(a, b, c, "km"),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     // --- Negative Zahlen ---

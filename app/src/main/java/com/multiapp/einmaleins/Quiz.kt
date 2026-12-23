@@ -19,7 +19,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     MONEY("Euro und Cent", "🪙", "€", "stars_money_", 6),
     AREA("Umfang und Fläche", "📐", "m²", "stars_area_", 6),
     METERS("Meter und Zentimeter", "📏", "cm", "stars_meter_", 6),
-    NEGATIVES("Negative Zahlen", "🌡️", "−", "stars_neg_", 6);
+    NEGATIVES("Negative Zahlen", "🌡️", "−", "stars_neg_", 6),
+    PYTHAGORAS("Satz des Pythagoras", "📐", "²", "stars_pyth_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -27,7 +28,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     /** Themen mit [SchoolTask]-Aufgaben (Kommazahlen, Auswahl, Zeichnungen) statt [Fact]. */
     val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC ||
         this == FRACTIONS || this == PERCENT || this == CLOCK || this == MONEY ||
-        this == AREA || this == METERS || this == NEGATIVES
+        this == AREA || this == METERS || this == NEGATIVES || this == PYTHAGORAS
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -53,6 +54,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DECIMAL_CALC -> CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         FRACTIONS -> FRACTION_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         PERCENT -> PERCENT_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        PYTHAGORAS -> PYTHAGORAS_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         NEGATIVES -> NEGATIVE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         METERS -> METER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         AREA -> AREA_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -73,6 +75,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val AREA_LEVELS = listOf("Kästchen zählen", "Umfang", "Fläche", "Flächenmaße", "Seite gesucht", "Textaufgaben")
         val METER_LEVELS = listOf("Lineal ablesen", "Schätzen", "Umwandeln", "Auf 1 Meter ergänzen", "Vergleichen", "Textaufgaben")
         val NEGATIVE_LEVELS = listOf("Ablesen", "Vergleichen", "Über die Null", "Mit Klammern", "Mal und geteilt", "Textaufgaben")
+        val PYTHAGORAS_LEVELS = listOf("Quadratzahlen", "Wurzeln", "Hypotenuse", "Kathete", "Rechtwinklig?", "Textaufgaben")
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",

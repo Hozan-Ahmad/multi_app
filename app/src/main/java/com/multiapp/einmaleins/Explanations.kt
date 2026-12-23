@@ -173,6 +173,33 @@ object Explanations {
         tryIt = TryIt("2 − 6 = ?", listOf(0, 1, 2), 1, "Richtig! Von 2 aus 6 nach links: Du landest bei −4.", "Fast! Geh von 2 aus 6 Schritte nach links, über die 0: −4.", labels = listOf("4", "−4", "−8")),
     )
 
+    val PYTHAGORAS = Explanation(
+        steps = listOf(
+            Step(
+                "Das rechtwinklige Dreieck",
+                Picture.RightTriangle(4f, 3f, "a", "b", "c", 2),
+                listOf(p("a² + b² = "), c("c²")),
+                "Die Seite gegenüber vom **rechten Winkel** ist die längste. Sie heißt **Hypotenuse**. Die zwei anderen heißen **Katheten**.",
+                listOf("**a² heißt a mal a:** 3²\u00A0=\u00A03\u00A0·\u00A03\u00A0=\u00A09"),
+            ),
+            Step(
+                "Die Hypotenuse berechnen",
+                Picture.RightTriangle(4f, 3f, "3\u00A0cm", "4\u00A0cm", "c\u00A0=\u00A0?", 2),
+                listOf(p("3² + 4² = 25")),
+                "9 + 16 = 25. Welche Zahl mal sich selbst ist 25? Das ist die **Wurzel**: √25\u00A0=\u00A0**5**. Also ist c = 5 cm.",
+            ),
+            Step(
+                "Eine Kathete berechnen",
+                Picture.RightTriangle(8f, 6f, "6\u00A0cm", "b\u00A0=\u00A0?", "10\u00A0cm", 1),
+                listOf(p("10² − 6² = 64")),
+                "Kennst du die Hypotenuse schon, dann rechnest du **minus**: 100\u00A0−\u00A036\u00A0=\u00A064 und √64\u00A0=\u00A0**8**. Also ist b = 8 cm.",
+                listOf("**Rechtwinklig?** Prüfe, ob a² + b² gleich c² ist."),
+            ),
+        ),
+        merke = listOf("a² + b² = c² gilt nur im rechtwinkligen Dreieck.", "Hypotenuse gesucht: plus. Kathete gesucht: minus.", "Am Ende die Wurzel ziehen."),
+        tryIt = TryIt("Katheten: 6 cm und 8 cm. Hypotenuse = ? cm", listOf(10, 14, 100), 10, "Richtig! 36 + 64 = 100 und √100 = 10.", "Fast! Rechne 6² + 8² = 100 und zieh die Wurzel: 10."),
+    )
+
     val CLOCK = Explanation(
         steps = listOf(
             Step(
