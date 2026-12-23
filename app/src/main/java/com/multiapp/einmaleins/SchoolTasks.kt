@@ -2,6 +2,7 @@ package com.multiapp.einmaleins
 
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.abs
 import kotlin.random.Random
 
 /** Was der Übungsbildschirm von einer Aufgabe braucht. [Fact] = reine Rechnung, [SchoolTask] = alles andere. */
@@ -51,7 +52,10 @@ data class SchoolTask(
         if (choices != null) input == answer else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
 
     companion object {
-        fun number(s: String): BigDecimal? = s.replace(',', '.').trimEnd('.').toBigDecimalOrNull()
+        fun number(s: String): BigDecimal? = s.replace(',', '.').replace('−', '-').trimEnd('.').toBigDecimalOrNull()
+
+        /** Die Minus-Taste: setzt das Minus vor die Zahl oder nimmt es wieder weg, egal wann man sie drückt. */
+        fun toggleMinus(input: String): String = if (input.startsWith("−")) input.drop(1) else "−$input"
     }
 }
 
@@ -84,7 +88,7 @@ object Tasks {
             .take(SEEDS).distinctBy { Triple(it.question, it.solution, it.picture) }.take(count).toList()
 }
 
-/** Erzeugt die Aufgaben für Uhrzeit, Geld und Brüche (Volksschule) und den Stoff der 1. und 2. Klasse Mittelschule. */
+/** Erzeugt die Aufgaben für Uhrzeit, Geld und Brüche (Volksschule) und den Stoff der 1. bis 3. Klasse Mittelschule. */
 object SchoolTasks {
     fun create(op: Op, level: Int, seed: Int): SchoolTask {
         val r = Random(seed * 100 + salt(op) * 10 + level)
@@ -99,6 +103,7 @@ object SchoolTasks {
             Op.MONEY -> money(level, r)
             Op.AREA -> area(level, r)
             Op.METERS -> meters(level, r)
+            Op.NEGATIVES -> negatives(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -117,7 +122,8 @@ object SchoolTasks {
         Op.CLOCK -> 11
         Op.MONEY -> 12
         Op.AREA -> 13
-        else -> 14
+        Op.METERS -> 14
+        else -> 15
     }
 
     private class Draft(
@@ -218,6 +224,141 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Negative Zahlen ---
+
+    private fun negatives(level: Int, r: Random): Draft {
+        fun n(x: Int) = if (x < 0) "−${-x}" else "$x"
+        fun p(x: Int) = if (x < 0) "(${n(x)})" else "$x" // hinter einem Rechenzeichen in Klammern
+        fun deg(x: Int) = "${n(x)}\u00A0°C"
+        return when (level) {
+            1 -> if (r.nextBoolean()) {
+                val d = if (r.nextInt(4) == 0) r.nextInt(1, 11) else -r.nextInt(1, 11)
+                Draft(
+                    "Wie viel °C zeigt es an?", n(d),
+                    if (d < 0) "Es steht unter 0. Zähl von 0 aus nach unten." else "Es steht über 0. Zähl von 0 aus nach oben.",
+                    if (d < 0) "${deg(d)}, also ${-d} Grad unter null" else "${deg(d)}, also $d Grad über null", picture = Picture.Thermometer(d),
+                )
+            } else {
+                val (from, to) = listOf(-10 to 0, -5 to 5, -8 to 2, -20 to 0, -30 to 20, -50 to 50)[r.nextInt(6)]
+                val step = (to - from) / 10
+                val mark = r.nextInt(1, 10).let { if (from + it * step == 0) it - 1 else it }
+                Draft(
+                    "Auf welche Zahl zeigt der Pfeil?", n(from + mark * step),
+                    "Von ${n(from)} bis ${n(to)} sind es 10 Schritte. Ein Schritt ist $step.",
+                    "${n(from + mark * step)}. Ein Schritt ist $step", picture = Picture.NumberLine(n(from), n(to), mark),
+                )
+            }
+            2 -> {
+                val equal = r.nextInt(8) == 0
+                val a = -r.nextInt(1, 21)
+                val b = generateSequence { if (r.nextInt(3) == 0) r.nextInt(0, 21) else -r.nextInt(1, 21) }.first { it != a }
+                val (x, y) = when {
+                    equal -> "${n(a)},5" to "${n(a)},50"
+                    r.nextBoolean() -> n(a) to n(b)
+                    else -> n(b) to n(a)
+                }
+                val sign = SchoolTask.number(x)!!.compareTo(SchoolTask.number(y)!!).let { if (it < 0) "<" else if (it > 0) ">" else "=" }
+                Draft(
+                    "$x  ?  $y", sign, "Denk an den Zahlenstrahl: Was weiter links steht, ist kleiner.",
+                    "$x $sign $y", listOf("<", "=", ">"),
+                )
+            }
+            3 -> {
+                val x = r.nextInt(1, 16)
+                val y = r.nextInt(1, 16)
+                val kind = r.nextInt(3)
+                val a = if (kind == 0) minOf(x, y) else -x
+                val b = if (kind == 0) maxOf(x, y) + 1 else y
+                val plus = kind == 1
+                val result = if (plus) a + b else a - b
+                Draft(
+                    "${n(a)} ${if (plus) "+" else "−"} $b", n(result),
+                    "Starte am Zahlenstrahl bei ${n(a)} und geh $b nach ${if (plus) "rechts" else "links"}.",
+                    "${n(a)} ${if (plus) "+" else "−"} $b = ${n(result)}",
+                )
+            }
+            4 -> {
+                val a = r.nextInt(1, 16) * if (r.nextBoolean()) 1 else -1
+                val b = r.nextInt(1, 16)
+                val plus = r.nextBoolean()
+                val sign = if (plus) "+" else "−"
+                val short = "${n(a)} ${if (plus) "−" else "+"} $b"
+                val result = n(if (plus) a - b else a + b)
+                Draft(
+                    "${n(a)} $sign ${p(-b)}", result,
+                    if (plus) "Eine negative Zahl dazuzählen heißt wegnehmen. Rechne $short" else "Minus und minus wird plus. Rechne $short",
+                    "${n(a)} $sign ${p(-b)} = $short = $result",
+                )
+            }
+            5 -> {
+                val x = r.nextInt(2, 11)
+                val y = r.nextInt(2, 11)
+                val signs = r.nextInt(3) // 0: − und +, 1: + und −, 2: − und −
+                val b = if (signs == 0) y else -y
+                val times = r.nextBoolean()
+                val a = (if (times) x else x * y) * if (signs == 1) 1 else -1
+                val op = if (times) "·" else ":"
+                val result = if (times) a * b else a / b
+                Draft(
+                    "${n(a)} $op ${p(b)}", n(result),
+                    "Rechne zuerst ohne Vorzeichen: ${abs(a)} $op ${abs(b)}. " +
+                        if (signs == 2) "Zwei gleiche Vorzeichen: Das Ergebnis ist positiv." else "Verschiedene Vorzeichen: Das Ergebnis ist negativ.",
+                    "${n(a)} $op ${p(b)} = ${n(result)}",
+                )
+            }
+            else -> when (r.nextInt(6)) {
+                0 -> {
+                    val a = r.nextInt(-4, 9)
+                    val b = r.nextInt(maxOf(a, 0) + 2, maxOf(a, 0) + 10)
+                    Draft(
+                        "Am Nachmittag hat es ${deg(a)}. In der Nacht wird es um $b Grad kälter. Wie viel °C hat es dann?", n(a - b),
+                        "Kälter heißt minus. Rechne ${n(a)} − $b", "${deg(a - b)}, denn ${n(a)} − $b = ${n(a - b)}",
+                    )
+                }
+                1 -> {
+                    val a = -r.nextInt(2, 13)
+                    val b = r.nextInt(2, 16)
+                    Draft(
+                        "In der Früh hat es ${deg(a)}. Zu Mittag ist es um $b Grad wärmer. Wie viel °C hat es dann?", n(a + b),
+                        "Wärmer heißt plus. Rechne ${n(a)} + $b", "${deg(a + b)}, denn ${n(a)} + $b = ${n(a + b)}",
+                    )
+                }
+                2 -> {
+                    val a = -r.nextInt(2, 16)
+                    val b = r.nextInt(1, 13)
+                    Draft(
+                        "Am Berg hat es ${deg(a)}, im Tal ${deg(b)}. Wie viel Grad Unterschied sind das?", "${b - a}",
+                        "Von ${n(a)} bis 0 sind es ${-a} Grad. Dann noch $b Grad bis $b.", "${b - a} Grad, denn ${-a} + $b = ${b - a}",
+                    )
+                }
+                3 -> {
+                    val a = -r.nextInt(1, 5)
+                    val b = r.nextInt(2, 9)
+                    Draft(
+                        "Der Lift steht im Stock ${n(a)}. Du fährst $b Stockwerke hinauf. In welchem Stock bist du dann?", n(a + b),
+                        "Hinauf heißt plus. Stock 0 ist das Erdgeschoß. Rechne ${n(a)} + $b", "${n(a + b)}, denn ${n(a)} + $b = ${n(a + b)}",
+                    )
+                }
+                4 -> {
+                    val a = r.nextInt(1, 7)
+                    val b = a + r.nextInt(1, 5)
+                    Draft(
+                        "Der Lift steht im Stock $a. Du fährst $b Stockwerke hinunter. In welchem Stock bist du dann?", n(a - b),
+                        "Hinunter heißt minus. Stock 0 ist das Erdgeschoß. Rechne $a − $b", "${n(a - b)}, denn $a − $b = ${n(a - b)}",
+                    )
+                }
+                else -> {
+                    val a = r.nextInt(1, 13) * 5
+                    val b = a + r.nextInt(1, 9) * 5
+                    Draft(
+                        "Auf dem Konto sind $a\u00A0€. Du bezahlst $b\u00A0€ mit der Karte. Wie viel Euro zeigt das Konto dann?", n(a - b),
+                        "Du bezahlst mehr, als da ist. Das Konto geht ins Minus: $a − $b", "${n(a - b)} €, denn $a − $b = ${n(a - b)}",
+                    )
+                }
+            }
+        }
     }
 
     // --- Meter und Zentimeter ---

@@ -142,6 +142,37 @@ object Explanations {
         tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
     )
 
+    val NEGATIVES = Explanation(
+        steps = listOf(
+            Step(
+                "Zahlen unter null",
+                Picture.Thermometer(-4),
+                listOf(c("−4"), p(" °C")),
+                "Zahlen **unter 0** heißen **negative Zahlen**. Sie haben ein **Minus** davor. Hier hat es 4 Grad unter null.",
+                listOf("**Weiter unten ist kleiner:** −7 ist kleiner als −3, denn −7 Grad ist kälter."),
+            ),
+            Step(
+                "Plus und minus",
+                Picture.NumberLine("−5", "5", 2),
+                listOf(p("2 − 5 = "), c("−3")),
+                "Am Zahlenstrahl gehst du bei **plus nach rechts** und bei **minus nach links**. Von 2 aus 5 nach links: Du landest bei\u00A0−3.",
+                listOf("**Plus eine negative Zahl:** 5\u00A0+\u00A0(−3)\u00A0=\u00A05\u00A0−\u00A03\u00A0=\u00A02", "**Minus eine negative Zahl:** 5\u00A0−\u00A0(−3)\u00A0=\u00A05\u00A0+\u00A03\u00A0=\u00A08"),
+            ),
+            Step(
+                "Mal und geteilt",
+                Picture.None,
+                emptyList(),
+                "Rechne zuerst **ohne Vorzeichen**. Dann schaust du, ob die Vorzeichen **gleich** oder **verschieden** sind.",
+                listOf(
+                    "**Gleich, also positiv:** −4\u00A0·\u00A0(−3)\u00A0=\u00A012 und −12\u00A0:\u00A0(−3)\u00A0=\u00A04",
+                    "**Verschieden, also negativ:** −4\u00A0·\u00A03\u00A0=\u00A0−12 und 12\u00A0:\u00A0(−3)\u00A0=\u00A0−4",
+                ),
+            ),
+        ),
+        merke = listOf("Weiter links am Zahlenstrahl ist kleiner.", "Minus und minus wird plus: 5 − (−3) = 5 + 3.", "Mal und geteilt: gleiche Vorzeichen plus, verschiedene minus."),
+        tryIt = TryIt("2 − 6 = ?", listOf(0, 1, 2), 1, "Richtig! Von 2 aus 6 nach links: Du landest bei −4.", "Fast! Geh von 2 aus 6 Schritte nach links, über die 0: −4.", labels = listOf("4", "−4", "−8")),
+    )
+
     val CLOCK = Explanation(
         steps = listOf(
             Step(

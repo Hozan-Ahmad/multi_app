@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -39,6 +39,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.AreaGrid -> picture.rows * 18f + 8f
         is Picture.Rectangle -> 96f
         is Picture.Ruler -> 84f
+        is Picture.Thermometer -> 126f
         is Picture.Money -> moneyRows(picture).size * 54f + 2f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
@@ -86,6 +87,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.AreaGrid -> areaGrid(canvas, picture)
             is Picture.Rectangle -> rectangle(canvas, picture)
             is Picture.Ruler -> ruler(canvas, picture)
+            is Picture.Thermometer -> thermometer(canvas, picture)
             is Picture.Money -> money(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
@@ -272,6 +274,27 @@ class PictureView(context: Context, private val picture: Picture, private val co
         }
         fill.color = color
         canvas.drawRect(zero + r.from * cm, px(8f), zero + r.to * cm, top - px(2f), fill)
+    }
+
+    private fun thermometer(canvas: Canvas, t: Picture.Thermometer) {
+        val cx = width / 2f; val half = px(7f); val zero = px(56f); val degree = px(4.8f)
+        val bulb = zero + 12.2f * degree; val bulbR = px(10.5f)
+        fun y(d: Int) = zero - d * degree
+        fill.color = Ui.WHITE
+        val tube = RectF(cx - half, px(1.5f), cx + half, bulb)
+        canvas.drawRoundRect(tube, half, half, fill)
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2f)
+        canvas.drawRoundRect(tube, half, half, stroke)
+        fill.color = color
+        canvas.drawRect(cx - px(4f), y(t.degrees), cx + px(4f), bulb, fill)
+        canvas.drawCircle(cx, bulb, bulbR, fill)
+        canvas.drawCircle(cx, bulb, bulbR, stroke)
+        for (d in -10..10) {
+            val long = d % 5 == 0
+            val from = cx + half + px(3f)
+            line(canvas, from, y(d), from + px(if (long) 18f else 9f), y(d), Ui.INK, if (long) 2.5f else 1.5f)
+            if (long) name(canvas, if (d < 0) "−${-d}" else "$d", from + px(36f), y(d), sizeDp = 17f)
+        }
     }
 
     private fun clock(canvas: Canvas, c: Picture.Clock) {

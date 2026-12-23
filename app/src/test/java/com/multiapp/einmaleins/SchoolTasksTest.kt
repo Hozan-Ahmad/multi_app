@@ -22,7 +22,7 @@ class SchoolTasksTest {
             assertTrue("$t", t.hint().isNotBlank() && t.solution.isNotBlank())
             val c = t.choices
             if (c == null) {
-                assertTrue("$t", t.answer.length <= 8 && Regex("\\d+(,\\d+)?").matches(t.answer))
+                assertTrue("$t", t.answer.length <= 8 && Regex("\\d+(,\\d+)?").matches(if (op.hasMinus) t.answer.removePrefix("−") else t.answer))
             } else {
                 assertEquals("$t", c.size, c.toSet().size)
                 assertEquals("$t", 1, c.count { t.isRight(it) })
