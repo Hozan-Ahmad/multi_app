@@ -62,6 +62,8 @@ object Ui {
     const val COCOA_EDGE = 0xFF4A3324.toInt()
     const val NAVY = 0xFF24457A.toInt()
     const val NAVY_EDGE = 0xFF162C50.toInt()
+    const val PLUM = 0xFF6B2D5C.toInt()
+    const val PLUM_EDGE = 0xFF451A3B.toInt()
     const val GREEN = 0xFF1E7F4B.toInt()
     const val GREEN_EDGE = 0xFF125733.toInt()
     const val GREEN_LIGHT = 0xFFD6F5E3.toInt()
@@ -72,11 +74,11 @@ object Ui {
 
     /** Erkennungsfarbe der Rechenart und ihre dunklere Kante. */
     fun color(op: Op): Int = when (op) { Op.DIVIDE -> PINK; Op.PLUS_MINUS -> PURPLE; Op.PLUS_MINUS_100 -> TEAL; Op.PLUS_MINUS_1000 -> RUST
-        Op.GEOMETRY -> SLATE; Op.LENGTHS -> OCHRE; Op.DECIMALS -> INDIGO; Op.DECIMAL_CALC -> VIOLET; Op.FRACTIONS -> SKY; Op.PERCENT -> OLIVE; Op.CLOCK -> AMBER; Op.MONEY -> GRASS; Op.AREA -> BERRY; Op.METERS -> COCOA; Op.NEGATIVES -> NAVY; Op.MULTIPLY -> BLUE }
+        Op.GEOMETRY -> SLATE; Op.LENGTHS -> OCHRE; Op.DECIMALS -> INDIGO; Op.DECIMAL_CALC -> VIOLET; Op.FRACTIONS -> SKY; Op.PERCENT -> OLIVE; Op.CLOCK -> AMBER; Op.MONEY -> GRASS; Op.AREA -> BERRY; Op.METERS -> COCOA; Op.NEGATIVES -> NAVY; Op.PYTHAGORAS -> PLUM; Op.MULTIPLY -> BLUE }
     fun edge(op: Op): Int = when (op) { Op.DIVIDE -> PINK_EDGE; Op.PLUS_MINUS -> PURPLE_EDGE; Op.PLUS_MINUS_100 -> TEAL_EDGE; Op.PLUS_MINUS_1000 -> RUST_EDGE
-        Op.GEOMETRY -> SLATE_EDGE; Op.LENGTHS -> OCHRE_EDGE; Op.DECIMALS -> INDIGO_EDGE; Op.DECIMAL_CALC -> VIOLET_EDGE; Op.FRACTIONS -> SKY_EDGE; Op.PERCENT -> OLIVE_EDGE; Op.CLOCK -> AMBER_EDGE; Op.MONEY -> GRASS_EDGE; Op.AREA -> BERRY_EDGE; Op.METERS -> COCOA_EDGE; Op.NEGATIVES -> NAVY_EDGE; Op.MULTIPLY -> BLUE_EDGE }
+        Op.GEOMETRY -> SLATE_EDGE; Op.LENGTHS -> OCHRE_EDGE; Op.DECIMALS -> INDIGO_EDGE; Op.DECIMAL_CALC -> VIOLET_EDGE; Op.FRACTIONS -> SKY_EDGE; Op.PERCENT -> OLIVE_EDGE; Op.CLOCK -> AMBER_EDGE; Op.MONEY -> GRASS_EDGE; Op.AREA -> BERRY_EDGE; Op.METERS -> COCOA_EDGE; Op.NEGATIVES -> NAVY_EDGE; Op.PYTHAGORAS -> PLUM_EDGE; Op.MULTIPLY -> BLUE_EDGE }
     fun symbol(op: Op): Int = when (op) { Op.DIVIDE -> R.drawable.ic_divide; Op.PLUS_MINUS, Op.PLUS_MINUS_100, Op.PLUS_MINUS_1000 -> R.drawable.ic_plus
-        Op.GEOMETRY -> R.drawable.ic_normal; Op.LENGTHS -> R.drawable.ic_ruler; Op.DECIMALS -> R.drawable.ic_numberline; Op.DECIMAL_CALC -> R.drawable.ic_calc; Op.FRACTIONS -> R.drawable.ic_fraction; Op.PERCENT -> R.drawable.ic_percent; Op.CLOCK -> R.drawable.ic_clock; Op.MONEY -> R.drawable.ic_euro; Op.AREA -> R.drawable.ic_area; Op.METERS -> R.drawable.ic_meter; Op.NEGATIVES -> R.drawable.ic_thermo; Op.MULTIPLY -> R.drawable.ic_times }
+        Op.GEOMETRY -> R.drawable.ic_normal; Op.LENGTHS -> R.drawable.ic_ruler; Op.DECIMALS -> R.drawable.ic_numberline; Op.DECIMAL_CALC -> R.drawable.ic_calc; Op.FRACTIONS -> R.drawable.ic_fraction; Op.PERCENT -> R.drawable.ic_percent; Op.CLOCK -> R.drawable.ic_clock; Op.MONEY -> R.drawable.ic_euro; Op.AREA -> R.drawable.ic_area; Op.METERS -> R.drawable.ic_meter; Op.NEGATIVES -> R.drawable.ic_thermo; Op.PYTHAGORAS -> R.drawable.ic_triangle; Op.MULTIPLY -> R.drawable.ic_times }
 
     /** Gibt die Rechenart an den nächsten Bildschirm weiter. */
     fun Intent.withOp(op: Op): Intent = putExtra(EXTRA_OP, op.name)

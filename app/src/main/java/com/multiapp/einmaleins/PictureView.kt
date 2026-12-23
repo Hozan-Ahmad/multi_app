@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, rechtwinkliges Dreieck, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -40,6 +40,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Rectangle -> 96f
         is Picture.Ruler -> 84f
         is Picture.Thermometer -> 126f
+        is Picture.RightTriangle -> 116f
         is Picture.Money -> moneyRows(picture).size * 54f + 2f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
@@ -88,6 +89,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Rectangle -> rectangle(canvas, picture)
             is Picture.Ruler -> ruler(canvas, picture)
             is Picture.Thermometer -> thermometer(canvas, picture)
+            is Picture.RightTriangle -> rightTriangle(canvas, picture)
             is Picture.Money -> money(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
@@ -274,6 +276,27 @@ class PictureView(context: Context, private val picture: Picture, private val co
         }
         fill.color = color
         canvas.drawRect(zero + r.from * cm, px(8f), zero + r.to * cm, top - px(2f), fill)
+    }
+
+    private fun rightTriangle(canvas: Canvas, t: Picture.RightTriangle) {
+        val scale = minOf(px(150f) / t.wide, px(80f) / t.high)
+        val w = t.wide * scale; val h = t.high * scale
+        val left = (width - w) / 2f; val bottom = px(86f); val top = bottom - h
+        val corner = px(11f)
+        line(canvas, left, bottom - corner, left + corner, bottom - corner, Ui.MUTED, 2f)
+        line(canvas, left + corner, bottom - corner, left + corner, bottom, Ui.MUTED, 2f)
+        fun c(side: Int) = if (side == t.marked) color else Ui.INK
+        fun wide(side: Int) = if (side == t.marked) 5f else 3f
+        stroke.strokeCap = Paint.Cap.ROUND
+        line(canvas, left, top, left, bottom, c(0), wide(0))
+        line(canvas, left, bottom, left + w, bottom, c(1), wide(1))
+        line(canvas, left, top, left + w, bottom, c(2), wide(2))
+        stroke.strokeCap = Paint.Cap.BUTT
+        label.textSize = px(19f)
+        name(canvas, t.a, left - px(10f) - label.measureText(t.a) / 2f, bottom - h / 2f, c(0), 19f)
+        name(canvas, t.b, left + w / 2f, bottom + px(17f), c(1), 19f)
+        // Rechts neben der Mitte der Schräge, auf der Höhe etwas darüber.
+        name(canvas, t.c, left + w / 2f + px(17f) + label.measureText(t.c) / 2f, bottom - h / 2f - px(8f), c(2), 19f)
     }
 
     private fun thermometer(canvas: Canvas, t: Picture.Thermometer) {

@@ -56,6 +56,12 @@ sealed interface Picture {
     /** Lineal von 0 bis 12 cm, darüber ein farbiger Streifen von [from] bis [to]. */
     data class Ruler(val from: Int, val to: Int) : Picture
 
+    /**
+     * Dreieck mit rechtem Winkel links unten, [wide] breit und [high] hoch. Beschriftung: [a] links, [b] unten,
+     * [c] an der Schräge (Hypotenuse). Seite [marked] (0 = a, 1 = b, 2 = c) ist farbig.
+     */
+    data class RightTriangle(val wide: Float, val high: Float, val a: String, val b: String, val c: String, val marked: Int) : Picture
+
     /** Thermometer von −10 bis 10 °C, das [degrees] anzeigt. */
     data class Thermometer(val degrees: Int) : Picture
 
@@ -124,6 +130,7 @@ object Topics {
         Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
+        Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
     )
 
     fun byOp(op: Op): Topic = ALL.first { it.op == op }
