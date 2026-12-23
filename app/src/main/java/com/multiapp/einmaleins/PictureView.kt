@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -36,6 +36,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.TwoBars -> 92f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
+        is Picture.AreaGrid -> picture.rows * 18f + 8f
+        is Picture.Rectangle -> 96f
         is Picture.Money -> moneyRows(picture).size * 54f + 2f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
@@ -80,6 +82,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 }
             }
             is Picture.Clock -> clock(canvas, picture)
+            is Picture.AreaGrid -> areaGrid(canvas, picture)
+            is Picture.Rectangle -> rectangle(canvas, picture)
             is Picture.Money -> money(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
@@ -219,6 +223,34 @@ class PictureView(context: Context, private val picture: Picture, private val co
             val y = top + i % 5 * oneStep
             box(x, y, one, marked)
             if (t.minus && marked) cross(x, y, one, one)
+        }
+    }
+
+    private fun areaGrid(canvas: Canvas, g: Picture.AreaGrid) {
+        val cell = px(18f); val left = (width - g.cols * cell) / 2f; val top = px(4f)
+        val right = left + g.cols * cell; val bottom = top + g.rows * cell
+        fill.color = if (g.area) color else Ui.WHITE
+        canvas.drawRect(left, top, right, bottom, fill)
+        val inner = if (g.area) Ui.WHITE else Ui.DASH
+        for (i in 1 until g.cols) line(canvas, left + i * cell, top, left + i * cell, bottom, inner, 2f)
+        for (i in 1 until g.rows) line(canvas, left, top + i * cell, right, top + i * cell, inner, 2f)
+        stroke.color = if (g.area) Ui.INK else color; stroke.strokeWidth = px(if (g.area) 2.5f else 5f)
+        canvas.drawRect(left, top, right, bottom, stroke)
+    }
+
+    private fun rectangle(canvas: Canvas, r: Picture.Rectangle) {
+        // Im richtigen Verhältnis, aber sehr schmale Rechtecke bleiben hoch genug für die Beschriftung.
+        val unit = minOf(px(170f) / r.wide, px(64f) / r.high)
+        val w = r.wide * unit; val h = maxOf(r.high * unit, px(26f))
+        val left = (width - w) / 2f; val top = px(4f) + (px(64f) - h) / 2f
+        fill.color = if (r.area) color else Ui.WHITE
+        canvas.drawRect(left, top, left + w, top + h, fill)
+        stroke.color = if (r.area) Ui.INK else color; stroke.strokeWidth = px(if (r.area) 2.5f else 5f)
+        canvas.drawRect(left, top, left + w, top + h, stroke)
+        name(canvas, r.a, width / 2f, top + h + px(15f), sizeDp = 18f)
+        if (r.b.isNotEmpty()) {
+            label.textSize = px(18f)
+            name(canvas, r.b, left + w + px(9f) + label.measureText(r.b) / 2f, top + h / 2f, sizeDp = 18f)
         }
     }
 

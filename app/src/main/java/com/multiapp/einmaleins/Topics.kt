@@ -47,6 +47,12 @@ sealed interface Picture {
     /** Münzen (bis 2 €) und Scheine (ab 5 €), jeder Wert in Cent. */
     data class Money(val cents: List<Int>) : Picture
 
+    /** Rechteck aus Kästchen: bei [area] sind alle angemalt, sonst ist der Rand farbig (Umfang). */
+    data class AreaGrid(val cols: Int, val rows: Int, val area: Boolean) : Picture
+
+    /** Rechteck mit Beschriftung [a] unten und [b] rechts (leer beim Quadrat); farbig ist die Fläche oder der Rand. */
+    data class Rectangle(val wide: Float, val high: Float, val a: String, val b: String, val area: Boolean) : Picture
+
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
 
@@ -108,6 +114,7 @@ object Topics {
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),
         Topic("dezimalzahlen-rechnen", Op.DECIMAL_CALC, Grade.MS1, SchoolExplanations.DECIMAL_CALC),
+        Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
     )
 

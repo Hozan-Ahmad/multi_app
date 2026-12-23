@@ -97,6 +97,7 @@ object SchoolTasks {
             Op.PERCENT -> percent(level, r)
             Op.CLOCK -> clock(level, r)
             Op.MONEY -> money(level, r)
+            Op.AREA -> area(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -113,7 +114,8 @@ object SchoolTasks {
         Op.FRACTIONS -> 9
         Op.PERCENT -> 10
         Op.CLOCK -> 11
-        else -> 12
+        Op.MONEY -> 12
+        else -> 13
     }
 
     private class Draft(
@@ -214,6 +216,120 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Umfang und Fläche ---
+
+    private val AREA_UNITS = listOf("mm²", "cm²", "dm²", "m²", "a", "ha", "km²")
+
+    private fun area(level: Int, r: Random): Draft {
+        fun u(value: Any, unit: String) = "$value\u00A0$unit"
+        val unit = listOf("mm", "cm", "dm", "m")[r.nextInt(4)]
+        return when (level) {
+            1 -> {
+                val a = r.nextInt(3, 10)
+                val b = r.nextInt(2, 6)
+                if (r.nextBoolean()) Draft(
+                    "1 Kästchen = 1\u00A0cm². Wie viele cm² hat die Fläche?", "${a * b}",
+                    "In einer Reihe sind $a Kästchen. Es gibt $b Reihen.", "$b · $a = ${u(a * b, "cm²")}", picture = Picture.AreaGrid(a, b, area = true),
+                ) else Draft(
+                    "1 Kästchen ist 1\u00A0cm breit. Wie viele cm hat der Umfang?", "${2 * (a + b)}",
+                    "Geh einmal außen herum und zähl alle vier Seiten zusammen: $a + $b + $a + $b.",
+                    "$a + $b + $a + $b = ${u(2 * (a + b), "cm")}", picture = Picture.AreaGrid(a, b, area = false),
+                )
+            }
+            2, 3 -> {
+                val perimeter = level == 2
+                // Jede dritte Aufgabe hat eine Seite mit Komma.
+                val half = if (r.nextInt(3) == 0) BigDecimal("0.5") else BigDecimal.ZERO
+                val b = r.nextInt(2, 10)
+                val square = r.nextInt(3) == 0
+                val a = (if (square) b else r.nextInt(b + 1, 13)).toBigDecimal() + if (square && !perimeter) BigDecimal.ZERO else half
+                val bb = if (square) a else b.toBigDecimal()
+                val shape = if (square) "Quadrat" else "Rechteck"
+                val picture = Picture.Rectangle(a.toFloat(), bb.toFloat(), u(show(a), unit), if (square) "" else u(b, unit), area = !perimeter)
+                if (perimeter) {
+                    val answer = show((a + bb) * BigDecimal(2))
+                    Draft(
+                        "Wie lang ist der Umfang vom $shape in $unit?", answer,
+                        if (square) "Alle 4 Seiten sind gleich lang: 4 · ${show(a)}" else "Zähl Länge und Breite zusammen: ${show(a)} + $b. Nimm das mal 2.",
+                        if (square) "U = 4 · ${show(a)} = ${u(answer, unit)}" else "U = 2 · (${show(a)} + $b) = ${u(answer, unit)}", picture = picture,
+                    )
+                } else {
+                    val answer = show(a * bb)
+                    Draft(
+                        "Wie groß ist die Fläche vom $shape in $unit²?", answer,
+                        if (square) "Seite mal Seite: ${show(a)} · ${show(a)}" else "Länge mal Breite: ${show(a)} · $b",
+                        "A = ${show(a)} · ${show(bb)} = ${u(answer, "$unit²")}", picture = picture,
+                    )
+                }
+            }
+            4 -> {
+                val steps = if (r.nextInt(3) == 0) 2 else 1
+                val small = r.nextInt(AREA_UNITS.size - steps)
+                val lower = AREA_UNITS[small]
+                val upper = AREA_UNITS[small + steps]
+                val places = r.nextInt(3)
+                val big = BigDecimal.valueOf(r.nextLong(1, if (steps == 2) 20 else 60) * listOf(1, 10, 100)[places] + if (places == 0) 0 else r.nextLong(1, 10), places)
+                val little = big.movePointRight(2 * steps)
+                val factor = if (steps == 2) "mal 100 und noch einmal mal 100" else "mal 100"
+                if (r.nextBoolean()) Draft(
+                    "${u(show(big), upper)} = ?\u00A0$lower", show(little),
+                    "In die kleinere Einheit: $factor. Das Komma rutscht ${2 * steps} Stellen nach rechts.", "${u(show(big), upper)} = ${u(show(little), lower)}",
+                ) else Draft(
+                    "${u(show(little), lower)} = ?\u00A0$upper", show(big),
+                    "In die größere Einheit: ${factor.replace("mal 100", "durch 100")}. Das Komma rutscht ${2 * steps} Stellen nach links.",
+                    "${u(show(little), lower)} = ${u(show(big), upper)}",
+                )
+            }
+            5 -> {
+                val a = r.nextInt(2, 13)
+                val b = r.nextInt(2, 13)
+                when (r.nextInt(3)) {
+                    0 -> Draft(
+                        "Ein Rechteck hat ${u(a * b, "$unit²")} Fläche. Eine Seite ist ${u(a, unit)} lang. Wie lang ist die andere in $unit?", "$b",
+                        "Fläche = Seite mal Seite. Rechne also ${a * b} : $a.", "${a * b} : $a = ${u(b, unit)}",
+                    )
+                    1 -> (a * 2 + r.nextInt(2)).let {
+                        Draft(
+                            "Ein Quadrat hat ${u(4 * it, unit)} Umfang. Wie lang ist eine Seite in $unit?", "$it",
+                            "Ein Quadrat hat 4 gleich lange Seiten. Rechne ${4 * it} : 4.", "${4 * it} : 4 = ${u(it, unit)}",
+                        )
+                    }
+                    else -> Draft(
+                        "Ein Rechteck hat ${u(2 * (a + b), unit)} Umfang. Eine Seite ist ${u(a, unit)} lang. Wie lang ist die andere in $unit?", "$b",
+                        "Der halbe Umfang ist Länge plus Breite: ${2 * (a + b)} : 2 = ${a + b}. Zieh dann $a ab.",
+                        "${2 * (a + b)} : 2 = ${a + b} und ${a + b} − $a = ${u(b, unit)}",
+                    )
+                }
+            }
+            else -> {
+                fun around(a: Int, b: Int, unit: String, thing: String, ask: String) = Draft(
+                    "$thing ist ${u(a, unit)} lang und ${u(b, unit)} breit. $ask", "${2 * (a + b)}",
+                    "Es geht einmal rundherum. Du brauchst also den Umfang: 2 · ($a + $b)", "Umfang: 2 · ($a + $b) = ${u(2 * (a + b), unit)}",
+                )
+                fun inside(a: Int, b: Int, thing: String, side: String, ask: String) = Draft(
+                    "$thing ist ${u(a, "m")} lang und ${u(b, "m")} $side. $ask", "${a * b}",
+                    "Es geht um alles, was innen ist. Du brauchst also die Fläche: $a · $b", "Fläche: $a · $b = ${u(a * b, "m²")}",
+                )
+                val b = r.nextInt(3, 9)
+                val a = r.nextInt(b + 1, 13)
+                when (r.nextInt(6)) {
+                    0 -> around(a + 5, b + 5, "m", "Ein Garten", "Wie viele Meter Zaun braucht man rundherum?")
+                    1 -> around(a * 5, b * 5, "cm", "Ein Bild", "Wie viele cm Leiste braucht man für den Rahmen?")
+                    2 -> around(a * 10, b * 10, "m", "Ein Sportplatz", "Du läufst einmal rundherum. Wie viele Meter sind das?")
+                    3 -> inside(a, b, "Ein Zimmer", "breit", "Wie viele m² Teppich braucht man?")
+                    4 -> inside(a, 3, "Eine Wand", "hoch", "Wie viele m² werden gestrichen?")
+                    else -> {
+                        val price = r.nextInt(2, 6) * 5
+                        Draft(
+                            "Ein Boden ist ${u(a, "m")} lang und ${u(b, "m")} breit. 1\u00A0m² Holz kostet ${u(price, "€")}. Wie viel Euro kostet der Boden?", "${a * b * price}",
+                            "Rechne zuerst die Fläche aus: $a · $b. Nimm sie dann mal $price.", "$a · $b = ${u(a * b, "m²")} und ${a * b} · $price = ${a * b * price} €",
+                        )
+                    }
+                }
+            }
+        }
     }
 
     // --- Uhrzeit ---
