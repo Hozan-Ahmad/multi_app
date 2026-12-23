@@ -37,8 +37,10 @@
         <activity
             android:name=".TableActivity"
             android:screenOrientation="portrait" />
+        <!-- Stellt sich das Handy um (z. B. auf dunkles Design), läuft die Runde weiter, statt neu zu starten. -->
         <activity
             android:name=".QuizActivity"
+            android:configChanges="uiMode|fontScale|density|locale|layoutDirection|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:screenOrientation="portrait" />
         <activity
             android:name=".ProgressActivity"

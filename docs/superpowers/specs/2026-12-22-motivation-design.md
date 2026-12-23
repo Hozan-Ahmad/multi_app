@@ -52,7 +52,7 @@ insgesamt möglich (eigene Themen und Wiederholen):
 
 | VS 1 | VS 2 | VS 3 | VS 4 | MS 1 | ab MS 2 |
 |---|---|---|---|---|---|
-| 12 | 126 | 150 | 165 | 216 | 234 |
+| 12 | 126 | 150 | 165 | 234 | 252 |
 
 In der 1. Klasse sind also vier Teile möglich, eines für jeden Platz. Ab der 2. Klasse sind alle acht erreichbar.
 

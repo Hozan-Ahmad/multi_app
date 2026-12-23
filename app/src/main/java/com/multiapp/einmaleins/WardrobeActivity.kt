@@ -82,6 +82,8 @@ class WardrobeActivity : Activity() {
             if (free) {
                 Profiles.setOutfit(this, profile.id, Outfits.toggle(profile.outfit, item))
                 render()
+                // Für die Vorlesefunktion: Der Bildschirm wird neu aufgebaut, darum sagt sie die Änderung nicht selbst an.
+                window.decorView.announceForAccessibility("${item.label} ${if (worn) "ausgezogen" else "angezogen"}")
             } else {
                 toast?.cancel()
                 val message = if (item.stars <= reachable) Outfits.missingText(item, total) else status
