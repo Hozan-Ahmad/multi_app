@@ -169,6 +169,34 @@ object Explanations {
         tryIt = TryIt("Wie sagt man zu 7:30?", listOf(0, 1, 2), 1, "Richtig! 7:30 ist halb 8.", "Fast! Die Stunde bis 8 Uhr ist halb vorbei: halb 8.", listOf("halb 7", "halb 8", "8 Uhr")),
     )
 
+    val METERS = Explanation(
+        steps = listOf(
+            Step(
+                "Messen mit dem Lineal",
+                Picture.Ruler(0, 7),
+                listOf(c("7"), p(" cm")),
+                "Leg das Lineal bei **0** an, nicht am Rand. Dann liest du ab, wo der Streifen **aufhört**.",
+                listOf("**1 cm** ist ungefähr so breit wie dein Finger."),
+            ),
+            Step(
+                "Meter und Zentimeter",
+                Picture.None,
+                listOf(p("1 m = "), c("100"), p(" cm")),
+                "Kurze Sachen misst du in **Zentimetern**, lange in **Metern**. Ein Meter ist ungefähr ein großer Schritt von einem Erwachsenen.",
+                listOf("**In cm:** Bleistift, Heft, Löffel", "**In m:** Tür, Auto, Haus"),
+            ),
+            Step(
+                "Umwandeln",
+                Picture.None,
+                listOf(p("1 m 35 cm = "), c("135"), p(" cm")),
+                "Mach zuerst aus den Metern Zentimeter: 1 m = 100 cm. Dann zählst du die **35 cm dazu**.",
+                listOf("**Vergleichen:** erst beides in cm umwandeln – 1 m 20 cm ist mehr als 95 cm"),
+            ),
+        ),
+        merke = listOf("1 m = 100 cm.", "Beim Messen bei 0 anfangen.", "Zum Vergleichen alles in cm umwandeln."),
+        tryIt = TryIt("60 cm + ? cm = 1 m", listOf(30, 40, 50), 40, "Richtig! 60 cm + 40 cm = 100 cm = 1 m", "Fast! 1 m hat 100 cm. Von 60 bis 100 fehlen 40."),
+    )
+
     val MONEY = Explanation(
         steps = listOf(
             Step(

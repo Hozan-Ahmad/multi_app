@@ -8,7 +8,7 @@ import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
     private val density = resources.displayMetrics.density
     private fun px(dp: Float) = dp * density
@@ -38,6 +38,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Clock -> 172f
         is Picture.AreaGrid -> picture.rows * 18f + 8f
         is Picture.Rectangle -> 96f
+        is Picture.Ruler -> 84f
         is Picture.Money -> moneyRows(picture).size * 54f + 2f
         is Picture.NumberLine -> 92f
         is Picture.TwoLines -> 160f
@@ -84,6 +85,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Clock -> clock(canvas, picture)
             is Picture.AreaGrid -> areaGrid(canvas, picture)
             is Picture.Rectangle -> rectangle(canvas, picture)
+            is Picture.Ruler -> ruler(canvas, picture)
             is Picture.Money -> money(canvas, picture)
             is Picture.NumberLine -> numberLine(canvas, picture)
             is Picture.TwoLines -> twoLines(canvas, picture)
@@ -252,6 +254,24 @@ class PictureView(context: Context, private val picture: Picture, private val co
             label.textSize = px(18f)
             name(canvas, r.b, left + w + px(9f) + label.measureText(r.b) / 2f, top + h / 2f, sizeDp = 18f)
         }
+    }
+
+    private fun ruler(canvas: Canvas, r: Picture.Ruler) {
+        val edge = px(12f); val cm = minOf(px(25f), (width - px(6f) - 2 * edge) / 12f)
+        val zero = (width - 12 * cm) / 2f; val top = px(30f)
+        // Das Lineal steht links und rechts über, damit man sieht: Es zählt ab der 0, nicht ab dem Rand.
+        fill.color = 0xFFFFE9A8.toInt()
+        val body = RectF(zero - edge, top, zero + 12 * cm + edge, top + px(50f))
+        canvas.drawRoundRect(body, px(5f), px(5f), fill)
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2f)
+        canvas.drawRoundRect(body, px(5f), px(5f), stroke)
+        for (i in 0..24) {
+            val x = zero + i * cm / 2f
+            line(canvas, x, top, x, top + px(if (i % 2 == 0) 17f else 9f), Ui.INK, if (i % 2 == 0) 2f else 1.5f)
+            if (i % 2 == 0) name(canvas, "${i / 2}", x, top + px(32f), sizeDp = 15f)
+        }
+        fill.color = color
+        canvas.drawRect(zero + r.from * cm, px(8f), zero + r.to * cm, top - px(2f), fill)
     }
 
     private fun clock(canvas: Canvas, c: Picture.Clock) {

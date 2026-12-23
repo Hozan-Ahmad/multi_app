@@ -246,7 +246,7 @@ class QuizActivity : Activity() {
             op == Op.FRACTIONS && task.question.length <= 17 -> 46f
             task.question.length <= 9 -> 52f
             task.question.length <= 17 -> 36f
-            op == Op.PERCENT && task.question.length <= 24 -> 29f
+            (op == Op.PERCENT || op == Op.METERS && task.choices?.contains("=") != false) && task.question.length <= 24 -> 29f
             else -> 24f
         }
         pictureBox.removeAllViews()
