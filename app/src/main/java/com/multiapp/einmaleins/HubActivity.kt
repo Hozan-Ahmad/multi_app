@@ -35,9 +35,23 @@ class HubActivity : Activity() {
         val root = column()
 
         root.addView(row().apply {
-            addView(avatar(profile.avatar, 64))
+            addView(avatar(profile.avatar, 72, profile.outfit).apply {
+                contentDescription = "$contentDescription. Kleiderschrank öffnen"
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { openWardrobe() }
+            })
             addView(
-                text("Hallo ${profile.name}!", 30f, Font.TITLE, center = false),
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(text("Hallo ${profile.name}!", 30f, Font.TITLE, center = false))
+                    if (profile.outfit.isEmpty() && Outfits.unlocked(progress.totalStars()).isNotEmpty()) {
+                        addView(text("Zieh dein Tier an!", 17f, Font.BODY_BOLD, Ui.BLUE, center = false).apply {
+                            minHeight = dp(36)
+                            setOnClickListener { openWardrobe() }
+                        })
+                    }
+                },
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) },
             )
             addView(iconButton(R.drawable.ic_gear, "Einstellungen") {
@@ -68,6 +82,8 @@ class HubActivity : Activity() {
 
         setContentView(screen(root))
     }
+
+    private fun openWardrobe() = startActivity(Intent(this, WardrobeActivity::class.java))
 
     /** Gestrichelte Karte für Themen, die es noch nicht gibt. */
     private fun soon(message: String) = text(message, 17f, color = Ui.MUTED).apply {

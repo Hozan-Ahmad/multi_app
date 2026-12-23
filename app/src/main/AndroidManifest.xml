@@ -31,6 +31,10 @@
             android:name=".SettingsActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".WardrobeActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".TableActivity"
             android:screenOrientation="portrait" />
         <activity

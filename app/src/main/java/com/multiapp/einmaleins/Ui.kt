@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
+import android.text.Layout
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -16,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import kotlin.math.roundToInt
 
 /** Farben, Schriften und Bausteine der Oberfläche (Entwurf „Mathe-Held“ aus Claude Design). */
 object Ui {
@@ -204,7 +206,8 @@ object Ui {
     fun Context.header(title: String, color: Int, onBack: () -> Unit): LinearLayout = row().apply {
         addView(iconButton(R.drawable.ic_back, "Zurück") { onBack() })
         addView(
-            text(title, 28f, Font.TITLE, color, center = false),
+            // Trennstellen (\u00AD) in langen Titeln gelten nur mit eingeschalteter Silbentrennung.
+            text(title, 28f, Font.TITLE, color, center = false).apply { hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NORMAL },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) },
         )
     }
@@ -233,16 +236,52 @@ object Ui {
         addView(View(context), LinearLayout.LayoutParams(0, dp(18), 1f - f))
     }
 
-    /** Tierbild eines Kindes in einem farbigen Kreis. */
-    fun Context.avatar(avatar: String, sizeDp: Int): FrameLayout {
+    /** Tierbild eines Kindes in einem farbigen Kreis, mit [outfit]: Zuhause und Umhang hinter dem Tier, Brille und Hut davor. */
+    fun Context.avatar(avatar: String, sizeDp: Int, outfit: Set<Item> = emptySet()): FrameLayout {
         val look = Avatars.look(avatar)
+        fun worn(slot: Slot) = outfit.firstOrNull { it.slot == slot }
         return FrameLayout(this).apply {
-            background = rounded(look.background, sizeDp / 2)
-            contentDescription = look.name
+            contentDescription = Avatars.describe(avatar, outfit)
+            addView(circle(sizeDp, look.background, listOfNotNull(worn(Slot.HOME), worn(Slot.CAPE))))
             addView(icon(look.drawable, sizeDp * 3 / 4), FrameLayout.LayoutParams(dp(sizeDp * 3 / 4), dp(sizeDp * 3 / 4), Gravity.CENTER))
+            worn(Slot.EYES)?.let { addWear(it, look.eyes, 32f, sizeDp) }
+            worn(Slot.HEAD)?.let { addWear(it, look.head, 60f, sizeDp) }
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
         }
     }
+
+    /** Farbiger Kreis, in den Bilder in voller Größe rund hineingeschnitten werden. */
+    private fun Context.circle(sizeDp: Int, color: Int, items: List<Item>): FrameLayout = FrameLayout(this).apply {
+        background = rounded(color, (sizeDp + 1) / 2)
+        clipToOutline = true
+        for (item in items) addView(icon(Avatars.drawable(item), sizeDp), FrameLayout.LayoutParams(dp(sizeDp), dp(sizeDp)))
+        layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+    }
+
+    /** Setzt Brille oder Hut so, dass der Punkt (32, [pivotY]) des Bildes auf [anchor] liegt. */
+    private fun FrameLayout.addWear(item: Item, anchor: Avatars.Anchor, pivotY: Float, sizeDp: Int) {
+        val unit = context.dp(sizeDp) * 0.75f / 64 // ein Punkt des Tierbilds in Pixeln
+        val edge = context.dp(sizeDp) / 8f
+        val side = 64 * unit * anchor.scale
+        addView(context.icon(Avatars.drawable(item), 0).apply {
+            pivotX = side / 2
+            this.pivotY = side * pivotY / 64
+            rotation = anchor.degrees
+        }, FrameLayout.LayoutParams(side.roundToInt(), side.roundToInt(), Gravity.TOP or Gravity.LEFT).apply {
+            leftMargin = (edge + anchor.x * unit - side / 2).roundToInt()
+            topMargin = (edge + anchor.y * unit - side * pivotY / 64).roundToInt()
+        })
+    }
+
+    /** Ein einzelnes Teil als Bild, z. B. im Kleiderschrank. */
+    fun Context.itemPicture(item: Item, sizeDp: Int): View =
+        if (item.slot == Slot.HOME || item.slot == Slot.CAPE) circle(sizeDp, BG, listOf(item))
+        else icon(Avatars.drawable(item), sizeDp).apply {
+            // Brille und Hut füllen ihr Bild nicht aus (Hüte sitzen unten): vergrößern und in die Mitte rücken.
+            scaleX = 1.45f
+            scaleY = 1.45f
+            if (item.slot == Slot.HEAD) translationY = -dp(sizeDp) * 1.45f * 13 / 64
+        }
 
     /** Ordnet [cells] in Zeilen mit [columns] gleich breiten Spalten an. */
     fun Context.grid(columns: Int, cells: List<View>, gapDp: Int, rowGapDp: Int, cellHeightDp: Int? = null): LinearLayout =

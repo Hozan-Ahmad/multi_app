@@ -21,6 +21,9 @@ class Progress(context: Context) {
 
     fun totalStars(op: Op): Int = (1..op.units).sumOf { stars(op, it) }
 
+    /** Alle Sterne aus allen Themen; danach richtet sich, welche Kleidung frei ist. */
+    fun totalStars(): Int = Op.entries.sumOf { totalStars(it) }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */

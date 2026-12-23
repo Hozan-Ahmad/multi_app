@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <path
+        android:pathData="M30,58 C18,64 10,78 4,98 L92,98 C86,78 78,64 66,58 Z"
+        android:fillColor="#2C55E0"
+        android:strokeColor="#1C3AA6"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M30,76 L25,96 M66,76 L71,96"
+        android:strokeColor="#1C3AA6"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M48.0,79.0 L49.4,82.1 L52.8,82.5 L50.3,84.7 L50.9,88.0 L48.0,86.4 L45.1,88.0 L45.7,84.7 L43.2,82.5 L46.6,82.1 Z M19.0,76.4 L20.0,78.6 L22.4,78.9 L20.6,80.5 L21.1,82.9 L19.0,81.7 L16.9,82.9 L17.4,80.5 L15.6,78.9 L18.0,78.6 Z M77.0,76.4 L78.0,78.6 L80.4,78.9 L78.6,80.5 L79.1,82.9 L77.0,81.7 L74.9,82.9 L75.4,80.5 L73.6,78.9 L76.0,78.6 Z M34.0,88.2 L34.8,89.9 L36.7,90.1 L35.3,91.4 L35.6,93.3 L34.0,92.3 L32.4,93.3 L32.7,91.4 L31.3,90.1 L33.2,89.9 Z M62.0,88.2 L62.8,89.9 L64.7,90.1 L63.3,91.4 L63.6,93.3 L62.0,92.3 L60.4,93.3 L60.7,91.4 L59.3,90.1 L61.2,89.9 Z"
+        android:fillColor="#FFC53D" />
+</vector>
