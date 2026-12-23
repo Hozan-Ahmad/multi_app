@@ -19,6 +19,9 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **💡 Tipp-Knopf:** erklärt den Rechenweg, z. B. `3 × 8 = 8 + 8 + 8` oder `7 × 6 = 5 × 6 + 2 × 6`.
 - **Fehler werden wiederholt:** Eine falsche Aufgabe kommt drei Fragen später nochmal, bis sie sitzt.
 - **Sterne:** 3 Sterne ohne Fehler, 2 Sterne bei höchstens 2 Fehlern. Die besten Sterne pro Reihe werden gespeichert.
+- **👒 Tier anziehen:** Sterne schalten Kleidung und ein Zuhause für das eigene Tier frei (die erste Brille ab 2 Sternen).
+  Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
+- **💪 „Das hast du geschafft“:** Nach der Runde steht dort, was besser geworden ist, z. B. „Diese Aufgaben kannst du jetzt: 7 × 8“.
 - **📊 Fortschritts-Tafel:** alle Aufgaben als 10×10-Tafel – grün = sitzt (3× hintereinander richtig), gelb = wackelt noch, rot = schwierig, grau = noch nicht geübt.
 - **🎯 Tagesziel & 🔥 Serie:** 2 Runden pro Tag; die Serie zählt, an wie vielen Tagen hintereinander das Ziel geschafft wurde.
 - **🎲 Alles gemischt:** 15 zufällige Aufgaben aus dem ganzen Einmaleins.

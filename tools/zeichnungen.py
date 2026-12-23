@@ -1,8 +1,9 @@
 """Erzeugt Held, Tiere und Symbole der App als Android-Vektorbilder (app/src/main/res/drawable).
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
+Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen.
 """
-import math, os
+import math, os, sys
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'res', 'drawable')
 INK, BLUE, PINK, PINK2, YEL, YEL2 = '#1B2559', '#2C55E0', '#C2257A', '#8C1656', '#FFC53D', '#D9980A'
@@ -147,4 +148,97 @@ animals = {
     'animal_unknown': [fill(circle(32, 32, 24), YEL), eyes(28, 8, 3.4), line('M22,38 Q32,48 42,38', INK, 3)],
 }
 for name, parts in animals.items(): write(name, 64, parts)
-print('geschrieben:', 5 + len(icons) + 1 + len(animals), 'Bilder')
+
+# --- Kleidung und Zuhause ---
+# Brillen: Mitte bei (32,32). Hüte: unterer Rand bei (32,60). Beide werden an die Ankerpunkte des Tieres gesetzt.
+# Umhänge und Zuhause füllen den ganzen Kreis (96 breit, das Tier belegt davon 72).
+def small_star(cx, cy, r):
+    return poly([(cx + (r if i % 2 == 0 else r * .48) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                  cy + (r if i % 2 == 0 else r * .48) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)])
+
+
+CAPE = 'M30,58 C18,64 10,78 4,98 L92,98 C86,78 78,64 66,58 Z'
+FOLDS = 'M30,76 L25,96 M66,76 L71,96'
+flower = lambda x, y, c: [fill(' '.join(circle(x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), 2.1) for a in [k * math.tau / 5 for k in range(5)]), c),
+                          fill(circle(x, y, 1.7), YEL)]
+wear64 = {
+    'wear_glasses': [dict(d=circle(22, 32, 7.6) + ' ' + circle(42, 32, 7.6), fill='#40FFFFFF', stroke=PINK, w=2.8),
+                     line('M29.6,31 Q32,29 34.4,31', PINK, 2.8)],
+    'wear_sunglasses': [dict(d='M12.5,26 L30,26 C30,36 27,40 21.5,40 C15.5,40 12.5,35 12.5,26 Z M34,26 L51.5,26 C51.5,35 48.5,40 42.5,40 C37,40 34,36 34,26 Z',
+                             fill='#111733', stroke=YEL, w=2),
+                        line('M12.5,26 L51.5,26', YEL, 2.8), line('M17,30 L20,34 M38.5,30 L41.5,34', '#8DA2DB', 2)],
+    'wear_party_hat': [dict(d='M32,33 L45,58 Q32,62 19,58 Z', fill='#19A7A0', stroke='#0B7285', w=1.6),
+                       line('M28,42 L38.5,46.5 M23.5,50.5 L42,56', YEL, 3.2),
+                       fill(circle(32, 32, 4.4), PINK)],
+    'wear_crown': [dict(d='M18,59 L15,41 L24,49 L32,37 L40,49 L49,41 L46,59 Z', fill=YEL, stroke=YEL2, w=2),
+                   fill(circle(32, 53, 2.8), PINK), fill(circle(24, 54, 2) + ' ' + circle(40, 54, 2), BLUE)],
+}
+wear96 = {
+    'wear_meadow': [fill('M0,0 L96,0 L96,96 L0,96 Z', '#BFE6FF'), fill(circle(79, 21, 8), YEL),
+                    fill('M0,60 Q24,46 52,60 Q76,50 96,58 L96,96 L0,96 Z', '#8FD694'),
+                    fill('M0,74 Q40,62 96,76 L96,96 L0,96 Z', '#5DBB6A')]
+                   + flower(12, 67, PINK) + flower(84, 68, W) + flower(24, 84, W) + flower(72, 85, PINK) + flower(48, 90, '#9B6BE0'),
+    'wear_space': [fill('M0,0 L96,0 L96,96 L0,96 Z', '#6A5BD0'), fill(circle(78, 24, 8), '#FF9F5A'),
+                   line('M66,28 Q78,31 90,19', '#FFE3A8', 2.6),
+                   fill(circle(12, 74, 13), '#8E80EA'), fill(circle(9, 70, 3) + ' ' + circle(17, 78, 2.2), '#6A5BD0'),
+                   fill(' '.join(small_star(x, y, r) for x, y, r in [(18, 24, 4), (34, 9, 2.6), (62, 9, 3), (7, 46, 2.6), (89, 50, 3.2), (80, 76, 4), (50, 91, 3)]), '#FFE08A')],
+    'wear_red_cape': [dict(d=CAPE, fill='#D92D3A', stroke='#9C1823', w=2), line(FOLDS, '#9C1823', 2), fill(circle(48, 82, 4), YEL)],
+    'wear_star_cape': [dict(d=CAPE, fill=BLUE, stroke='#1C3AA6', w=2), line(FOLDS, '#1C3AA6', 2),
+                       fill(' '.join(small_star(x, y, r) for x, y, r in [(48, 84, 5), (19, 80, 3.6), (77, 80, 3.6), (34, 91, 2.8), (62, 91, 2.8)]), YEL)],
+}
+for name, parts in wear64.items(): write(name, 64, parts)
+for name, parts in wear96.items(): write(name, 96, parts)
+
+# Wo Brille (x, y, Größe) und Hut (x, y, Größe, Drehung) sitzen – in den Maßen des Tierbilds (64).
+ANKER = {
+    'animal_fox': ((32, 33, 1.0), (32, 18, .75, 0)),
+    'animal_panda': ((32, 31, 1.0), (32, 16, .75, 0)),
+    'animal_unicorn': ((32, 36, .95), (45, 19, .7, 24)),
+    'animal_frog': ((32, 17, 1.35), (32, 18, .5, 0)),
+    'animal_tiger': ((32, 32, 1.0), (32, 17, .75, 0)),
+    'animal_penguin': ((32, 31, .9), (32, 15, .75, 0)),
+    'animal_lion': ((32, 33, .9), (32, 17, .75, 0)),
+    'animal_koala': ((32, 32, .95), (32, 20, .75, 0)),
+    'animal_rabbit': ((32, 37, .9), (32, 24, .7, 0)),
+    'animal_dolphin': ((44, 28, .8), (40, 17, .75, 12)),
+    'animal_unknown': ((32, 28, .9), (32, 15, .75, 0)),
+}
+
+
+# --- Übersicht zum Prüfen ---
+def svg_paths(parts):
+    out = []
+    for p in parts:
+        f, op = p.get('fill', 'none'), ''
+        if len(f) == 9: f, op = '#' + f[3:], f' fill-opacity="{int(f[1:3], 16) / 255:.2f}"'
+        out.append(f'<path d="{p["d"]}" fill="{f}"{op} stroke="{p.get("stroke", "none")}" stroke-width="{p.get("w", 0)}" '
+                   'stroke-linecap="round" stroke-linejoin="round"/>')
+    return ''.join(out)
+
+
+def dressed(animal, wear, color):
+    (ex, ey, es), (hx, hy, hs, hr) = ANKER[animal]
+    s = f'<svg viewBox="0 0 96 96"><clipPath id="k"><circle cx="48" cy="48" r="48"/></clipPath><g clip-path="url(#k)"><rect width="96" height="96" fill="{color}"/>'
+    s += ''.join(svg_paths(wear96[w]) for w in wear if w in wear96) + '</g>'
+    s += '<g transform="translate(12 12) scale(1.125)">' + svg_paths(animals[animal])
+    for w in wear:
+        if 'glasses' in w: s += f'<g transform="translate({ex} {ey}) scale({es}) translate(-32 -32)">{svg_paths(wear64[w])}</g>'
+    for w in wear:
+        if w in ('wear_party_hat', 'wear_crown'):
+            s += f'<g transform="translate({hx} {hy}) rotate({hr}) scale({hs}) translate(-32 -60)">{svg_paths(wear64[w])}</g>'
+    return s + '</g></svg>'
+
+
+if '--uebersicht' in sys.argv:
+    cols = [('Ohne', []), ('Brille', ['wear_glasses']), ('Partyhut', ['wear_party_hat']), ('Wiese', ['wear_meadow']), ('Umhang', ['wear_red_cape']),
+            ('Sonnenbrille', ['wear_sunglasses']), ('Krone', ['wear_crown']), ('Weltraum', ['wear_space']), ('Sternen-Umhang', ['wear_star_cape']),
+            ('Alles 1', ['wear_meadow', 'wear_red_cape', 'wear_glasses', 'wear_party_hat']),
+            ('Alles 2', ['wear_space', 'wear_star_cape', 'wear_sunglasses', 'wear_crown'])]
+    colors = dict(zip(animals, ['#FFE6D3', '#DCE6FB', '#F6E3F9', '#D6F5E3', '#FFE6CC', '#DCE9F7', '#FFF0C7', '#E6E9F0', '#FCE4EE', '#D8ECFF', '#FFF0C7']))
+    rows = '<tr>' + ''.join(f'<th>{t}</th>' for t, _ in cols) + '</tr>'
+    for a in animals: rows += '<tr>' + ''.join(f'<td>{dressed(a, w, colors[a])}</td>' for _, w in cols) + '</tr>'
+    with open(sys.argv[sys.argv.index('--uebersicht') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:16px;background:#EEF4FF;font:bold 15px sans-serif;color:#1B2559}'
+                'svg{width:116px;display:block}td{padding:5px}</style><table>' + rows + '</table>')
+
+print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96), 'Bilder')

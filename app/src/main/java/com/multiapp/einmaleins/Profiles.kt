@@ -3,7 +3,8 @@ package com.multiapp.einmaleins
 import android.content.Context
 
 /** Ein Kind, das mit der App übt. */
-data class Profile(val id: Int, val name: String, val avatar: String, val grade: Grade = Grade.DEFAULT)
+data class Profile(val id: Int, val name: String, val avatar: String, val grade: Grade = Grade.DEFAULT,
+    val outfit: Set<Item> = emptySet())
 
 object ProfileRules {
     const val MAX_NAME = 15
@@ -32,6 +33,7 @@ object Profiles {
             Profile(
                 id, p.getString("name_$id", "?")!!, p.getString("avatar_$id", "🙂")!!,
                 Grade.fromCode(p.getString(GradeRules.key(id), null)),
+                Outfits.parse(p.getString(Outfits.key(id), null)),
             )
         }
     }
@@ -57,6 +59,7 @@ object Profiles {
             .remove("name_$id")
             .remove("avatar_$id")
             .remove(GradeRules.key(id))
+            .remove(Outfits.key(id))
             .apply()
         context.deleteSharedPreferences(ProfileRules.progressFile(id))
     }
@@ -64,6 +67,10 @@ object Profiles {
     /** Ändert die Klasse eines Kindes; Sterne und Fortschritt bleiben unverändert. */
     fun setGrade(context: Context, id: Int, grade: Grade) {
         prefs(context).edit().putString(GradeRules.key(id), grade.code).apply()
+    }
+
+    fun setOutfit(context: Context, id: Int, outfit: Set<Item>) {
+        prefs(context).edit().putString(Outfits.key(id), Outfits.format(outfit)).apply()
     }
 
     var Context.currentProfileId: Int

@@ -67,7 +67,7 @@ class MainActivity : Activity() {
     private fun profileCard(profile: Profile) = pressable(Ui.WHITE, Ui.LINE, 24) { open(profile) }.apply {
         orientation = LinearLayout.VERTICAL
         contentDescription = profile.name
-        addView(avatar(profile.avatar, 92).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+        addView(avatar(profile.avatar, 92, profile.outfit).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
         addView(text(profile.name, 22f, Font.TITLE), wrap(8))
         setOnLongClickListener { confirmDelete(profile); true }
     }
