@@ -53,6 +53,9 @@ sealed interface Picture {
     /** Rechteck mit Beschriftung [a] unten und [b] rechts (leer beim Quadrat); farbig ist die Fläche oder der Rand. */
     data class Rectangle(val wide: Float, val high: Float, val a: String, val b: String, val area: Boolean) : Picture
 
+    /** Lineal von 0 bis 12 cm, darüber ein farbiger Streifen von [from] bis [to]. */
+    data class Ruler(val from: Int, val to: Int) : Picture
+
     /** Zahlenstrahl von [from] bis [to] mit 10 Schritten; der Pfeil zeigt auf Strich [mark]. */
     data class NumberLine(val from: String, val to: String, val mark: Int) : Picture
 
@@ -108,6 +111,7 @@ object Topics {
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
         Topic("uhrzeit", Op.CLOCK, Grade.VS2, Explanations.CLOCK),
         Topic("geld", Op.MONEY, Grade.VS2, Explanations.MONEY),
+        Topic("meter", Op.METERS, Grade.VS2, Explanations.METERS),
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),

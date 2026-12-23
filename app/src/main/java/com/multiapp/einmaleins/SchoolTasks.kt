@@ -98,6 +98,7 @@ object SchoolTasks {
             Op.CLOCK -> clock(level, r)
             Op.MONEY -> money(level, r)
             Op.AREA -> area(level, r)
+            Op.METERS -> meters(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -115,7 +116,8 @@ object SchoolTasks {
         Op.PERCENT -> 10
         Op.CLOCK -> 11
         Op.MONEY -> 12
-        else -> 13
+        Op.AREA -> 13
+        else -> 14
     }
 
     private class Draft(
@@ -216,6 +218,125 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Meter und Zentimeter ---
+
+    /** Frage, Satzanfang und -ende der Lösung, richtige Länge und zwei Längen, die weit daneben liegen. */
+    private class Guess(val question: String, val start: String, val end: String, val right: String, vararg val wrong: String)
+
+    private val GUESSES = listOf(
+        Guess("Wie lang ist ein Bleistift?", "Ein Bleistift", "lang", "18 cm", "2 cm", "2 m"),
+        Guess("Wie hoch ist eine Tür?", "Eine Tür", "hoch", "2 m", "20 cm", "20 m"),
+        Guess("Wie lang ist ein Bett?", "Ein Bett", "lang", "2 m", "20 cm", "10 m"),
+        Guess("Wie lang ist ein Auto?", "Ein Auto", "lang", "4 m", "40 cm", "40 m"),
+        Guess("Wie breit ist ein Finger?", "Ein Finger", "breit", "1 cm", "10 cm", "1 m"),
+        Guess("Wie hoch ist ein Tisch?", "Ein Tisch", "hoch", "70 cm", "7 cm", "7 m"),
+        Guess("Wie lang ist ein Schulheft?", "Ein Schulheft", "lang", "30 cm", "3 cm", "3 m"),
+        Guess("Wie lang ist ein Löffel?", "Ein Löffel", "lang", "15 cm", "2 cm", "1 m"),
+        Guess("Wie lang ist ein Bus?", "Ein Bus", "lang", "12 m", "1 m", "60 m"),
+        Guess("Wie hoch ist ein Haus?", "Ein Haus", "hoch", "8 m", "80 cm", "80 m"),
+        Guess("Wie lang ist ein Käfer?", "Ein Käfer", "lang", "2 cm", "20 cm", "2 m"),
+        Guess("Wie hoch ist ein Trinkglas?", "Ein Trinkglas", "hoch", "12 cm", "1 cm", "1 m"),
+        Guess("Wie lang ist eine Zahnbürste?", "Eine Zahnbürste", "lang", "18 cm", "3 cm", "1 m"),
+        Guess("Wie lang ist eine Banane?", "Eine Banane", "lang", "20 cm", "2 cm", "2 m"),
+        Guess("Wie hoch ist ein Sessel?", "Ein Sessel", "hoch", "90 cm", "9 cm", "9 m"),
+        Guess("Wie lang ist dein Fuß?", "Ein Kinderfuß", "lang", "20 cm", "2 cm", "2 m"),
+        Guess("Wie groß ist ein Kind in der 2. Klasse?", "Ein Kind", "groß", "1 m 30 cm", "30 cm", "6 m"),
+        Guess("Wie lang ist ein Klassenzimmer?", "Ein Klassenzimmer", "lang", "9 m", "90 cm", "90 m"),
+    )
+
+    private fun meters(level: Int, r: Random): Draft {
+        fun cm(n: Int) = "$n\u00A0cm"
+        fun m(n: Int) = "$n\u00A0m"
+        fun mixed(n: Int) = listOfNotNull((n / 100).takeIf { it > 0 }?.let { m(it) }, (n % 100).takeIf { it > 0 }?.let { cm(it) }).joinToString("\u00A0")
+        return when (level) {
+            1 -> {
+                val from = if (r.nextInt(3) == 0) r.nextInt(1, 5) else 0
+                val to = r.nextInt(from + 2, 13)
+                Draft(
+                    "Wie viele cm ist der Streifen lang?", "${to - from}",
+                    if (from == 0) "Der Streifen beginnt bei 0. Lies ab, wo er aufhört." else "Der Streifen beginnt nicht bei 0! Zähl die Schritte von $from bis $to.",
+                    if (from == 0) "${cm(to)}, von 0 bis $to" else "${cm(to - from)}, von $from bis $to", picture = Picture.Ruler(from, to),
+                )
+            }
+            2 -> GUESSES[r.nextInt(GUESSES.size)].let { g ->
+                fun fix(s: String) = s.replace(' ', '\u00A0')
+                Draft(
+                    g.question, fix(g.right), "${cm(1)} ist so breit wie dein Finger. ${m(1)} ist ein großer Schritt von einem Erwachsenen.",
+                    "${fix(g.right)}. So ${g.end} ist ungefähr ${g.start.replaceFirstChar { it.lowercase() }}", (g.wrong.toList() + g.right).map { fix(it) }.shuffled(r),
+                )
+            }
+            3 -> {
+                val n = r.nextInt(1, 10)
+                when (r.nextInt(4)) {
+                    0 -> Draft("${m(n)} = ?\u00A0cm", "${n * 100}", "${m(1)} hat ${cm(100)}. Wie viel sind $n Hunderter?", "${m(n)} = ${cm(n * 100)}")
+                    1 -> Draft("${cm(n * 100)} = ?\u00A0m", "$n", "${cm(100)} sind ${m(1)}. Wie oft steckt 100 in ${n * 100}?", "${cm(n * 100)} = ${m(n)}")
+                    else -> {
+                        val c = r.nextInt(1, 3) * 100 + r.nextInt(1, 20) * 5
+                        Draft("${mixed(c)} = ?\u00A0cm", "$c", "${m(c / 100)} = ${cm(c / 100 * 100)}. Dann kommen noch ${cm(c % 100)} dazu.", "${mixed(c)} = ${cm(c)}")
+                    }
+                }
+            }
+            4 -> {
+                val c = if (r.nextBoolean()) r.nextInt(1, 20) * 5 else r.nextInt(1, 100)
+                Draft("${cm(c)} + ?\u00A0cm = ${m(1)}", "${100 - c}", "${m(1)} hat ${cm(100)}. Wie viel fehlt von $c bis 100?", "${cm(c)} + ${cm(100 - c)} = ${m(1)}")
+            }
+            5 -> {
+                val a = r.nextInt(20, 61) * 5
+                val b = if (r.nextInt(4) == 0) a else (a + (r.nextInt(1, 11) * 5).let { if (r.nextBoolean()) it else -it })
+                val x = mixed(a) to a
+                val y = cm(b) to b
+                val (left, right) = if (r.nextBoolean()) x to y else y to x
+                val sign = if (left.second < right.second) "<" else if (left.second > right.second) ">" else "="
+                Draft(
+                    "${left.first}  ?  ${right.first}", sign, "Mach beides zu cm: ${mixed(a)} = ${cm(a)}",
+                    "${left.first} $sign ${right.first}", listOf("<", "=", ">"),
+                )
+            }
+            else -> when (r.nextInt(5)) {
+                0 -> {
+                    val a = r.nextInt(6, 20) * 5
+                    val b = r.nextInt(5, a - 4)
+                    Draft(
+                        "Ein Band ist ${cm(a)} lang. Du schneidest ${cm(b)} ab. Wie viele cm bleiben übrig?", "${a - b}",
+                        "Es wird weniger. Rechne minus: $a − $b", "$a − $b = ${cm(a - b)}",
+                    )
+                }
+                1 -> {
+                    val a = r.nextInt(12, 60)
+                    val b = r.nextInt(5, 41)
+                    Draft(
+                        "Dein Turm ist ${cm(a)} hoch. Du baust noch ${cm(b)} drauf. Wie viele cm ist er jetzt hoch?", "${a + b}",
+                        "Es wird mehr. Rechne plus: $a + $b", "$a + $b = ${cm(a + b)}",
+                    )
+                }
+                2 -> {
+                    val a = r.nextInt(12, 50)
+                    val b = a + r.nextInt(5, 50)
+                    Draft(
+                        "Eine Blume ist ${cm(a)} hoch, ein Strauch ${cm(b)}. Wie viele cm ist der Strauch höher?", "${b - a}",
+                        "Gesucht ist der Unterschied. Rechne minus: $b − $a", "$b − $a = ${cm(b - a)}",
+                    )
+                }
+                3 -> {
+                    val a = r.nextInt(2, 11) * 5
+                    val b = r.nextInt(5, 50)
+                    Draft(
+                        "Du gehst ${m(a)} bis zur Ecke und dann noch ${m(b)}. Wie viele Meter gehst du insgesamt?", "${a + b}",
+                        "Beide Wege zusammen. Rechne plus: $a + $b", "$a + $b = ${m(a + b)}",
+                    )
+                }
+                else -> {
+                    val a = r.nextInt(2, 10)
+                    val b = r.nextInt(2, 11)
+                    Draft(
+                        "$a Bretter liegen nebeneinander. Jedes ist ${cm(b)} breit. Wie viele cm sind das zusammen?", "${a * b}",
+                        "$a-mal die gleiche Breite. Rechne mal: $a × $b", "$a × $b = ${cm(a * b)}",
+                    )
+                }
+            }
+        }
     }
 
     // --- Umfang und Fläche ---
@@ -393,7 +514,7 @@ object SchoolTasks {
                         end % 60 == 0 -> "Wie viele Minuten fehlen von $from bis zur vollen Stunde?"
                         else -> "Bis ${time(end / 60, 0)} sind es $toHour Minuten, dann noch ${end % 60} Minuten."
                     },
-                    "Von $from bis $to sind es $length Minuten",
+                    "$length Minuten, von $from bis $to",
                 )
             }
         }
