@@ -166,7 +166,7 @@ class QuizActivity : Activity() {
         }, fullWidth(12))
 
         // Mit Komma: 4 Spalten und „Fertig“ breit darunter – so bleibt über der Tastatur Platz für Zeichnungen.
-        val names = if (op.isSchool) listOf("1", "2", "3", "⌫", "4", "5", "6", ",", "7", "8", "9", "0")
+        val names = if (op.isSchool) listOf("1", "2", "3", "⌫", "4", "5", "6", if (op.hasMinus) "−" else ",", "7", "8", "9", "0")
         else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
         val keys = names.map { key ->
             when (key) {
@@ -181,6 +181,7 @@ class QuizActivity : Activity() {
                         contentDescription = "Komma"
                         if (!op.hasComma) visibility = View.INVISIBLE
                     }
+                    if (key == "−") contentDescription = "Minus"
                     addView(text(key, 30f, Font.TITLE))
                 }
             }
@@ -274,6 +275,7 @@ class QuizActivity : Activity() {
                 if (input.any { it.isDigit() }) check(input)
                 return
             }
+            "−" -> input = SchoolTask.toggleMinus(input)
             "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
             else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
         }
