@@ -16,17 +16,20 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     FRACTIONS("Brüche", "🍕", "/", "stars_frac_", 5),
     PERCENT("Prozentrechnen", "💯", "%", "stars_pct_", 6),
     CLOCK("Uhrzeit", "🕒", "Uhr", "stars_clock_", 6),
-    MONEY("Euro und Cent", "🪙", "€", "stars_money_", 6);
+    MONEY("Euro und Cent", "🪙", "€", "stars_money_", 6),
+    AREA("Umfang und Fläche", "📐", "m²", "stars_area_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
 
     /** Themen mit [SchoolTask]-Aufgaben (Kommazahlen, Auswahl, Zeichnungen) statt [Fact]. */
     val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC ||
-        this == FRACTIONS || this == PERCENT || this == CLOCK || this == MONEY
+        this == FRACTIONS || this == PERCENT || this == CLOCK || this == MONEY ||
+        this == AREA
 
     /** Nur diese Themen brauchen die Komma-Taste. */
-    val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT
+    val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
+        this == AREA
 
     /** Name, unter dem die Sterne einer Reihe (bzw. Stufe) gespeichert sind. Nicht ändern, sonst gehen Sterne verloren. */
     fun starsKey(table: Int): String = "$starsPrefix$table"
@@ -45,6 +48,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DECIMAL_CALC -> CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         FRACTIONS -> FRACTION_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         PERCENT -> PERCENT_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        AREA -> AREA_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         CLOCK -> CLOCK_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MONEY -> MONEY_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MULTIPLY -> "${n}er-Reihe"
@@ -59,6 +63,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val PERCENT_LEVELS = listOf("Prozente erkennen", "Umwandeln", "Anteil berechnen", "Prozentsatz berechnen", "Grundwert berechnen", "Rabatt")
         val CLOCK_LEVELS = listOf("Volle Stunden", "Halbe Stunden", "Viertel nach, Viertel vor", "Minuten ablesen", "Nachmittag und Abend", "Wie lange?")
         val MONEY_LEVELS = listOf("Cent zählen", "Euro zählen", "Vergleichen", "Auf 1 Euro ergänzen", "Einkaufen", "Rückgeld")
+        val AREA_LEVELS = listOf("Kästchen zählen", "Umfang", "Fläche", "Flächenmaße", "Seite gesucht", "Textaufgaben")
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",

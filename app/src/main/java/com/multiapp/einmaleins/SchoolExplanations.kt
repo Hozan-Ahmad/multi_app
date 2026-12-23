@@ -27,6 +27,28 @@ object SchoolExplanations {
         tryIt = TryIt("Wie viel Grad hat ein rechter Winkel?", listOf(45, 90, 180), 90, "Richtig! Ein rechter Winkel hat 90°.", "Fast! Ein rechter Winkel hat 90°."),
     )
 
+    val AREA = Explanation(
+        steps = listOf(
+            Step(
+                "Umfang: einmal rundherum", Picture.Rectangle(5f, 3f, "5 cm", "3 cm", area = false), listOf(p("U = 2 · (5 + 3) = "), c("16"), p(" cm")),
+                "Der **Umfang** ist der Weg **außen herum**. Länge plus Breite, dann **mal 2**.",
+                listOf("**Quadrat:** alle Seiten gleich lang – U = 4 · Seite"),
+            ),
+            Step(
+                "Fläche: alles, was innen ist", Picture.AreaGrid(5, 3, area = true), listOf(p("A = 5 · 3 = "), c("15"), p(" cm²")),
+                "Die **Fläche** sagt, wie viele Kästchen hineinpassen: **Länge mal Breite**. Ein Kästchen mit 1 cm Seite hat **1 cm²**.",
+                listOf("**Quadrat:** A = Seite · Seite"),
+            ),
+            Step(
+                "Flächenmaße: immer mal 100", Picture.None, listOf(p("1 m² = "), c("100"), p(" dm²")),
+                "1 m² ist 10 dm lang und 10 dm breit: 10 · 10 = **100**. Darum rutscht das Komma **2 Stellen**.",
+                listOf("**1 cm²** = 100 mm²", "**1 dm²** = 100 cm²", "**1 a** = 100 m²", "**1 ha** = 100 a", "**1 km²** = 100 ha"),
+            ),
+        ),
+        merke = listOf("Umfang: außen herum, in cm oder m.", "Fläche: Länge mal Breite, in cm² oder m².", "Bei Flächenmaßen ist jeder Schritt mal 100."),
+        tryIt = TryIt("Ein Rechteck ist 6 cm lang und 4 cm breit. Wie viele cm² hat die Fläche?", listOf(10, 20, 24), 24, "Richtig! 6 · 4 = 24 cm²", "Fast! Fläche ist Länge mal Breite: 6 · 4 = 24 cm²."),
+    )
+
     val LENGTHS = Explanation(
         steps = listOf(
             Step(
