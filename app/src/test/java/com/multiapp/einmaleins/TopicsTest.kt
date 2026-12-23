@@ -8,7 +8,7 @@ import org.junit.Test
 class TopicsTest {
     @Test
     fun topicGrades() {
-        assertEquals(listOf(Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2), Topics.ALL.map { it.grade })
+        assertEquals(listOf(Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2), Topics.ALL.map { it.grade })
         assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
@@ -21,7 +21,7 @@ class TopicsTest {
         assertEquals(listOf(Op.PLUS_MINUS), own1.map { it.op })
         assertTrue(rev1.isEmpty())
         val primary = listOf(Op.PLUS_MINUS, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY)
-        val school = listOf(Op.GEOMETRY, Op.LENGTHS, Op.DECIMALS, Op.DECIMAL_CALC)
+        val school = listOf(Op.GEOMETRY, Op.LENGTHS, Op.DECIMALS, Op.DECIMAL_CALC, Op.AREA)
         val (own3, rev3) = Topics.forGrade(Grade.VS3)
         assertEquals(listOf(Op.PLUS_MINUS_1000), own3.map { it.op })
         assertEquals(primary, rev3.map { it.op })
