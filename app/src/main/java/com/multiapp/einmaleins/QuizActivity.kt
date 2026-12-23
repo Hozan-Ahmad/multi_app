@@ -35,15 +35,17 @@ import com.multiapp.einmaleins.Ui.wrap
 /** Übungsrunde mit großer Zahlen-Tastatur, Tipps und Sternen am Ende. */
 class QuizActivity : Activity() {
 
+    /** Die laufende Runde mit dem Stand davor; jede Antwort wird sofort gespeichert, darum muss er vorher gemerkt werden. */
+    private class Round(val played: List<Task>, val masteryBefore: Map<Fact, Mastery>, val starsBefore: Int, val totalBefore: Int) {
+        val session = QuizSession(played)
+
+        /** War das Tagesziel schon vor dieser Runde geschafft? null, solange die Runde noch nicht gezählt ist. */
+        var goalBefore: Boolean? = null
+    }
+
+    private var round: Round? = null
     private lateinit var session: QuizSession
-    private var played: List<Task> = emptyList()
     private lateinit var progress: Progress
-
-    // Stand vor der Runde; jede Antwort wird sofort gespeichert, darum muss er vorher gemerkt werden.
-    private var masteryBefore: Map<Fact, Mastery> = emptyMap()
-    private var starsBefore = 0
-    private var totalBefore = 0
-
     private lateinit var sounds: Sounds
     private var mode = MODE_TABLE
     private var table = 0
@@ -71,8 +73,14 @@ class QuizActivity : Activity() {
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_TABLE
         table = intent.getIntExtra(EXTRA_TABLE, 1)
         op = intent.op
-        startRound()
+        @Suppress("DEPRECATION") // der einfachste Weg ohne zusätzliche Bibliothek
+        val running = lastNonConfigurationInstance as? Round
+        if (running != null) show(running) else startRound()
     }
+
+    /** Stellt sich das Handy um (z. B. auf dunkles Design), baut Android den Bildschirm neu auf; die Runde läuft dann weiter. */
+    @Deprecated("Deprecated in Java")
+    override fun onRetainNonConfigurationInstance(): Any? = round
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
@@ -94,16 +102,17 @@ class QuizActivity : Activity() {
             finish()
             return
         }
-        played = facts
-        masteryBefore = masteryNow()
-        starsBefore = if (mode == MODE_TABLE) progress.stars(op, table) else 0
-        totalBefore = progress.totalStars()
-        session = QuizSession(facts)
+        show(Round(facts, masteryNow(facts), if (mode == MODE_TABLE) progress.stars(op, table) else 0, progress.totalStars()))
+    }
+
+    private fun show(r: Round) {
+        round = r
+        session = r.session
         buildQuizScreen()
         showQuestion()
     }
 
-    private fun masteryNow(): Map<Fact, Mastery> {
+    private fun masteryNow(played: List<Task>): Map<Fact, Mastery> {
         val hard = progress.hardKeys()
         return played.filterIsInstance<Fact>().associateWith { progress.mastery(it, hard) }
     }
@@ -292,6 +301,8 @@ class QuizActivity : Activity() {
     }
 
     private fun showResult() {
+        val round = round ?: return
+        val played = round.played
         val stars = session.stars()
         val missed = session.missedFacts
         // Falsch beantwortete Aufgaben merken; in der Fehler-Runde ohne Fehler gelöste wieder entfernen.
@@ -301,8 +312,12 @@ class QuizActivity : Activity() {
             progress.removeHard(played.filter { it.key !in missedKeys })
         }
         if (mode == MODE_TABLE) progress.saveStars(op, table, stars)
-        val goalBefore = progress.dailyGoal().goalReached(progress.today())
-        val goal = progress.roundFinished()
+        // Jede Runde zählt nur einmal fürs Tagesziel, auch wenn dieser Bildschirm neu aufgebaut wird.
+        val goalBefore = round.goalBefore ?: progress.dailyGoal().goalReached(progress.today()).also {
+            round.goalBefore = it
+            progress.roundFinished()
+        }
+        val goal = progress.dailyGoal()
         val today = progress.today()
 
         val root = column()
@@ -317,9 +332,9 @@ class QuizActivity : Activity() {
         root.addView(text("$line\nBeim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f), fullWidth(8))
 
         val gain = RoundGain.text(
-            known = RoundGain.newlyKnown(masteryBefore, masteryNow()).map { it.question.replace(' ', '\u00A0') }, // „7 × 8“ nie umbrechen
+            known = RoundGain.newlyKnown(round.masteryBefore, masteryNow(played)).map { it.question.replace(' ', '\u00A0') }, // „7 × 8“ nie umbrechen
             hardSolved = if (mode == MODE_HARD) played.size - missed.size else 0,
-            oldStars = starsBefore,
+            oldStars = round.starsBefore,
             newStars = if (mode == MODE_TABLE) stars else 0,
             recovered = missed.size,
         )
@@ -339,7 +354,7 @@ class QuizActivity : Activity() {
             }, fullWidth(18))
         }
 
-        Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade), fullWidth(18)) }
+        Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
         val streak = goal.currentStreak(today)
         val goalLine = when {
@@ -358,7 +373,7 @@ class QuizActivity : Activity() {
     }
 
     /** Neue Kleidung aus dieser Runde oder wie weit es noch bis zum nächsten Teil ist. */
-    private fun wardrobeCard(grade: Grade): LinearLayout = card().apply {
+    private fun wardrobeCard(grade: Grade, totalBefore: Int): LinearLayout = card().apply {
         val total = progress.totalStars()
         val gained = total - totalBefore
         if (gained > 0) addView(text("+$gained ${if (gained == 1) "neuer Stern" else "neue Sterne"}", 17f, Font.BODY_BOLD), fullWidth(0))
