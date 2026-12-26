@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="120dp"
+    android:viewportWidth="360" android:viewportHeight="120">
+    <path
+        android:pathData="M0,0 h360 v120 h-360 Z"
+        android:fillColor="#CDE9F7" />
+    <path
+        android:pathData="M0,26 Q70,4 140,22 Q210,40 280,16 Q320,6 360,18"
+        android:strokeColor="#9FE3C4"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0,38 Q80,18 150,34 Q220,50 360,26"
+        android:strokeColor="#C6B8F0"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0,60 h360 v24 h-360 Z"
+        android:fillColor="#5FB0DE" />
+    <path
+        android:pathData="M16,66 L29.64,43.68 L43.900000000000006,30 L59.4,46.2 L78,66 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M43.900000000000006,30 L59.4,46.2 L78,66 H50.1 Z"
+        android:fillColor="#BFE0F2" />
+    <path
+        android:pathData="M196,64 L211.4,45.4 L227.5,34 L245.0,47.5 L266,64 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M227.5,34 L245.0,47.5 L266,64 H234.5 Z"
+        android:fillColor="#BFE0F2" />
+    <path
+        android:pathData="M118,62 L126.8,50.84 L136.0,44 L146.0,52.1 L158,62 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M136.0,44 L146.0,52.1 L158,62 H140.0 Z"
+        android:fillColor="#BFE0F2" />
+    <path
+        android:pathData="M84,72 q6,-4 12,0 q6,4 12,0 M166,74 q6,-4 12,0 q6,4 12,0 M268,72 q6,-4 12,0 q6,4 12,0"
+        android:strokeColor="#C9E8F8"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0,80 Q90,75 180,80 Q270,76 360,80 V120 H0 Z"
+        android:fillColor="#F4FBFF" />
+    <path
+        android:pathData="M172,72 Q173,60 171,56 Q162,57 158,50 Q168,48 174,54 Q180,48 190,50 Q186,57 177,56 Q176,62 178,72 Z"
+        android:fillColor="#3F5790" />
+    <path
+        android:pathData="M92,79 q-5,-4 -3,-6 q5,0 7,5 q12,-2 18,-10 q2,-9 10,-9 q8,0 8,8 q-1,12 -6,19 H102 q-7,0 -10,-7 Z"
+        android:fillColor="#7F8DB0"
+        android:strokeColor="#46557F"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M118,80 q-1,6 -7,6 h10 q1,-3 -3,-6 Z"
+        android:fillColor="#46557F" />
+    <path
+        android:pathData="M124.7,66 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z M130.2,67.5 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"
+        android:fillColor="#1B2559" />
+    <path
+        android:pathData="M215.0,80.05 q-4.25,-3.4 -2.55,-5.1 q4.25,0 5.95,4.25 q10.2,-1.7 15.299999999999999,-8.5 q1.7,-7.6499999999999995 8.5,-7.6499999999999995 q6.8,0 6.8,6.8 q-0.85,10.2 -5.1,16.15 H223.5 q-5.95,0 -8.5,-5.95 Z"
+        android:fillColor="#7F8DB0"
+        android:strokeColor="#46557F"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M237.1,80.9 q-0.85,5.1 -5.95,5.1 h8.5 q0.85,-2.55 -2.55,-5.1 Z"
+        android:fillColor="#46557F" />
+    <path
+        android:pathData="M242.79500000000002,69.0 a1.105,1.105 0 1,0 2.21,0 a1.105,1.105 0 1,0 -2.21,0 Z M247.47,70.275 a1.105,1.105 0 1,0 2.21,0 a1.105,1.105 0 1,0 -2.21,0 Z"
+        android:fillColor="#1B2559" />
+    <path
+        android:pathData="M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z"
+        android:fillColor="#F3DDB0" />
+    <path
+        android:pathData="M0,111 Q180,113 360,111"
+        android:strokeColor="#DDBF85"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

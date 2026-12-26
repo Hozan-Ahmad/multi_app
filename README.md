@@ -18,9 +18,9 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🦕 Zahlen bis 1 Million (4. Klasse):** Stellenwerte, Zahlen bauen, Vergleichen, Nachbarzahlen, Runden und mal oder geteilt durch 10, 100, 1000.
 - **⛄ Schriftlich multiplizieren (4. Klasse):** mit Nullen, Zerlegen, ohne und mit Übertrag, mal Zehnerzahl und zwei Stellen.
 - **🏰 Schriftlich dividieren (4. Klasse):** mit Nullen, Zerlegen, Stelle für Stelle, mit Übertrag, mit Rest und durch Zehnerzahl.
-- **🛹 Winkel (2. Klasse Mittelschule):** Winkelarten erkennen, schätzen, Nebenwinkel, Winkel im Dreieck und besondere Dreiecke, mit eigenem Abenteuer.
-- **🔎 Gleichungen (3. Klasse Mittelschule):** herausfinden, was x ist, Terme zusammenfassen und Zahlenrätsel, mit eigenem Abenteuer.
-- **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln, mit eigenem Abenteuer.
+- **🛹 Winkel (2. Klasse Mittelschule):** Winkelarten erkennen, schätzen, Nebenwinkel, Winkel im Dreieck und besondere Dreiecke.
+- **🔎 Gleichungen (3. Klasse Mittelschule):** herausfinden, was x ist, Terme zusammenfassen und Zahlenrätsel.
+- **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 
@@ -35,7 +35,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **Sterne:** 3 Sterne ohne Fehler, 2 Sterne bei höchstens 2 Fehlern. Die besten Sterne pro Reihe werden gespeichert.
 - **👒 Tier anziehen:** Sterne schalten Kleidung und ein Zuhause für das eigene Tier frei (die erste Brille ab 2 Sternen).
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
-- **🗺️ Abenteuer:** ein Spiel mit eigener Welt für jedes Thema der Volksschule (weitere folgen). Das eigene
+- **🗺️ Abenteuer:** ein Spiel mit eigener Welt für jedes Thema. Das eigene
   Tier läuft mit jeder richtigen Antwort weiter bis ans Ziel, ohne Uhr und ohne Verlieren. Am Ziel gibt es einen Sticker fürs Album.
 - **🃏 Memory:** Aufgabe und Ergebnis gehören zusammen, z. B. 3 × 4 und 12. Für Malnehmen, Teilen, Plus und Minus und
   die Uhrzeit, mit eigenem Rekord. Ein falsches Paar zählt nicht als Rechenfehler.

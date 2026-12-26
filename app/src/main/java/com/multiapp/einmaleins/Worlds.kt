@@ -25,12 +25,20 @@ object Worlds {
         World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
         World(Op.WRITTEN_TIMES, R.drawable.world_winter, R.drawable.goal_snowman, "Schneemann", "am Schneemann"),
         World(Op.WRITTEN_DIVIDE, R.drawable.world_knights, R.drawable.goal_castle, "Burg", "an der Burg"),
+        World(Op.GEOMETRY, R.drawable.world_harbor, R.drawable.goal_lighthouse, "Leuchtturm", "am Leuchtturm"),
+        World(Op.LENGTHS, R.drawable.world_airport, R.drawable.goal_plane, "Flugzeug", "am Flugzeug"),
+        World(Op.DECIMALS, R.drawable.world_robots, R.drawable.goal_robot, "Roboter", "beim Roboter"),
+        World(Op.DECIMAL_CALC, R.drawable.world_stage, R.drawable.goal_guitar, "Gitarre", "bei der Gitarre"),
+        World(Op.AREA, R.drawable.world_camp, R.drawable.goal_tent, "Zelt", "am Zelt"),
+        World(Op.PERCENT, R.drawable.world_cinema, R.drawable.goal_popcorn, "Popcorn", "beim Popcorn"),
         World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
+        World(Op.NEGATIVES, R.drawable.world_arctic, R.drawable.goal_igloo, "Iglu", "am Iglu"),
         World(Op.EQUATIONS, R.drawable.world_detective, R.drawable.goal_safe, "Tresor", "am Tresor"),
+        World(Op.PYTHAGORAS, R.drawable.world_egypt, R.drawable.goal_pyramid, "Pyramide", "an der Pyramide"),
         World(Op.DATA, R.drawable.world_stadium, R.drawable.goal_cup, "Pokal", "beim Pokal"),
     )
 
-    /** null = zu diesem Thema gibt es noch kein Abenteuer. */
+    /** null = zu diesem Thema gibt es noch kein Abenteuer; neue Themen bekommen gleich eine Welt. */
     fun forOp(op: Op): World? = ALL.firstOrNull { it.op == op }
 
     /** Welten der eigenen und früherer Klassen; schon gesammelte Sticker bleiben immer sichtbar. */

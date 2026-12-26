@@ -2,8 +2,6 @@ package com.multiapp.einmaleins
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WorldsTest {
@@ -16,13 +14,11 @@ class WorldsTest {
     fun everyTopicHasAtMostOneWorld() {
         assertEquals(Worlds.ALL.size, Worlds.ALL.map { it.op }.distinct().size)
         assertNotNull(Worlds.forOp(Op.CLOCK))
-        assertNull(Worlds.forOp(Op.PYTHAGORAS))
     }
 
     @Test
-    fun everyPrimarySchoolTopicHasAWorld() {
-        val missing = Topics.ALL.filter { it.grade <= Grade.VS4 && Worlds.forOp(it.op) == null }
-        assertTrue("ohne Welt: $missing", missing.isEmpty())
+    fun everyTopicHasAWorldInTheSameOrder() {
+        assertEquals(Topics.ALL.map { it.op }, Worlds.ALL.map { it.op })
     }
 
     @Test
@@ -39,7 +35,7 @@ class WorldsTest {
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN, Worlds.album(Grade.VS3) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.VS4) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + Op.ANGLES + Op.EQUATIONS + Op.DATA, Worlds.album(Grade.MS4) { 0 }.map { it.op })
+        assertEquals(Topics.ALL.map { it.op }, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test
