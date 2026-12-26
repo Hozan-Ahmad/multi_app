@@ -120,6 +120,7 @@ object SchoolTasks {
             Op.CALENDAR -> calendar(level, r)
             Op.ROMAN -> romans(level, r)
             Op.ANGLES -> angles(level, r)
+            Op.EQUATIONS -> equations(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -151,6 +152,7 @@ object SchoolTasks {
         Op.CALENDAR -> 25
         Op.ROMAN -> 26
         Op.ANGLES -> 27
+        Op.EQUATIONS -> 28
         else -> 16
     }
 
@@ -555,6 +557,70 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun equations(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        /** Gleichung, darunter „x = ?“. Die Lösung zeigt x und die Probe. */
+        fun find(equation: String, x: Int, tip: String, check: String) = Draft(nb(equation) + "\n" + nb("x = ?"), "$x", tip, nb("x = $x") + ", denn " + nb(check))
+        return when (level) {
+            1 -> {
+                val x = r.nextInt(3, 21); val a = r.nextInt(2, 16)
+                if (r.nextBoolean()) find("x + $a = ${x + a}", x, "Das Gegenteil von plus ist minus. Rechne ${nb("${x + a} − $a")}.", "$x + $a = ${x + a}")
+                else (x + a).let { find("x − $a = ${it - a}", it, "Das Gegenteil von minus ist plus. Rechne ${nb("${it - a} + $a")}.", "$it − $a = ${it - a}") }
+            }
+            2 -> {
+                val x = r.nextInt(2, 13); val a = r.nextInt(2, 10)
+                if (r.nextInt(3) > 0) find("${a}x = ${a * x}", x, "${a}x heißt ${nb("$a mal x")}. Rechne ${nb("${a * x} : $a")}.", "$a · $x = ${a * x}")
+                else find("x : $a = $x", a * x, "Das Gegenteil von geteilt ist mal. Rechne ${nb("$x · $a")}.", "${a * x} : $a = $x")
+            }
+            3 -> {
+                val x = r.nextInt(2, 11); val a = r.nextInt(2, 8); val plus = r.nextBoolean()
+                val b = if (plus) r.nextInt(1, 16) else r.nextInt(1, minOf(a * x, 16))
+                val s = if (plus) "+" else "−"; val back = if (plus) "−" else "+"; val e = if (plus) a * x + b else a * x - b
+                find("${a}x $s $b = $e", x, "Rechne zuerst ${nb("$e $back $b")}. Teile dann durch $a.", "$a · $x $s $b = $e")
+            }
+            4 -> {
+                val a = r.nextInt(3, 10); val b = r.nextInt(2, 10)
+                when (r.nextInt(3)) {
+                    0 -> Draft(
+                        nb("${a}x + ${b}x = ?"), "${a + b}x", "Stell dir x als Apfel vor: $a Äpfel und $b Äpfel.",
+                        nb("${a}x + ${b}x = ${a + b}x"), listOf("${a + b}x", "${a * b}x", "${a + b}x²").shuffled(r),
+                    )
+                    1 -> (a + b).let {
+                        Draft(
+                            nb("${it}x − ${b}x = ?"), "${a}x", "Stell dir x als Apfel vor: $it Äpfel, $b davon kommen weg.",
+                            nb("${it}x − ${b}x = ${a}x"), listOf("${a}x", "$a", "${it + b}x").shuffled(r),
+                        )
+                    }
+                    else -> {
+                        val n = r.nextInt(2, 10)
+                        Draft(
+                            nb("${a}x + $n + ${b}x = ?"), nb("${a + b}x + $n"), "Zähl nur die x zusammen. Die Zahl ohne x bleibt allein.",
+                            nb("${a}x + $n + ${b}x = ${a + b}x + $n"), listOf(nb("${a + b}x + $n"), "${a + b + n}x", nb("${a}x + ${b + n}")).shuffled(r),
+                        )
+                    }
+                }
+            }
+            5 -> {
+                val x = r.nextInt(2, 11); val b = r.nextInt(2, 6); val d = r.nextInt(2, 6); val a = b + d
+                if (r.nextBoolean()) find("${a}x = ${b}x + ${d * x}", x, "Nimm auf beiden Seiten ${b}x weg. Dann bleibt ${nb("${d}x = ${d * x}")}.", "$a · $x = $b · $x + ${d * x}")
+                else find("${a}x − ${d * x} = ${b}x", x, "Nimm auf beiden Seiten ${b}x weg. Dann muss ${nb("${d}x = ${d * x}")} sein.", "$a · $x − ${d * x} = $b · $x")
+            }
+            else -> {
+                val x = r.nextInt(3, 13); val b = r.nextInt(2, 13)
+                fun riddle(text: String, x: Int, tip: String, check: String) = Draft("$text Wie heißt sie?", "$x", tip, "$x, denn " + nb(check))
+                when (r.nextInt(4)) {
+                    0 -> riddle("Die Hälfte einer Zahl ist $x.", 2 * x, "Die Hälfte ist $x. Nimm das mal 2.", "${2 * x} : 2 = $x")
+                    1 -> riddle("Das Doppelte einer Zahl plus $b ergibt ${2 * x + b}.", x, "Schreib ${nb("2x + $b = ${2 * x + b}")}. Rechne zuerst ${nb("${2 * x + b} − $b")}.", "2 · $x + $b = ${2 * x + b}")
+                    2 -> riddle("Eine Zahl minus $b ergibt $x.", x + b, "Schreib ${nb("x − $b = $x")}. Rechne ${nb("$x + $b")}.", "${x + b} − $b = $x")
+                    else -> {
+                        val a = r.nextInt(3, 7)
+                        riddle("Eine Zahl mal $a plus $b ergibt ${a * x + b}.", x, "Schreib ${nb("${a}x + $b = ${a * x + b}")}. Rechne zuerst ${nb("${a * x + b} − $b")}.", "$a · $x + $b = ${a * x + b}")
+                    }
+                }
             }
         }
     }

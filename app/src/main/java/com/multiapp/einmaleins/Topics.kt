@@ -219,6 +219,7 @@ object Topics {
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
         Topic("winkel", Op.ANGLES, Grade.MS2, Explanations.ANGLES),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
+        Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
     )
 
