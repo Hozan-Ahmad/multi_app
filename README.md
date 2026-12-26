@@ -18,6 +18,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🦕 Zahlen bis 1 Million (4. Klasse):** Stellenwerte, Zahlen bauen, Vergleichen, Nachbarzahlen, Runden und mal oder geteilt durch 10, 100, 1000.
 - **⛄ Schriftlich multiplizieren (4. Klasse):** mit Nullen, Zerlegen, ohne und mit Übertrag, mal Zehnerzahl und zwei Stellen.
 - **🏰 Schriftlich dividieren (4. Klasse):** mit Nullen, Zerlegen, Stelle für Stelle, mit Übertrag, mit Rest und durch Zehnerzahl.
+- **🛹 Winkel (2. Klasse Mittelschule):** Winkelarten erkennen, schätzen, Nebenwinkel, Winkel im Dreieck und besondere Dreiecke, mit eigenem Abenteuer.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 

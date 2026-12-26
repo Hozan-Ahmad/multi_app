@@ -387,6 +387,33 @@ object Explanations {
         tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
     )
 
+    val ANGLES = Explanation(
+        steps = listOf(
+            Step(
+                "Drei Winkelarten",
+                Picture.Angles(listOf(Picture.Angle(50, 0, "spitz"), Picture.Angle(90, 0, "recht"), Picture.Angle(130, 0, "stumpf"))),
+                emptyList(),
+                "Winkel misst man in **Grad (°)**. Der rechte Winkel hat genau **90°**, wie die Ecke von einem Blatt Papier.",
+                listOf("**Spitz:** kleiner als 90°", "**Stumpf:** größer als 90°, kleiner als 180°", "**Gestreckt:** genau 180°, eine gerade Linie"),
+            ),
+            Step(
+                "Nebenwinkel",
+                Picture.SideAngles(60, "60°", "β"),
+                listOf(p("180° − 60° = "), c("120°")),
+                "Zwei Winkel nebeneinander an einer geraden Linie haben **zusammen 180°**.",
+            ),
+            Step(
+                "Winkel im Dreieck",
+                Picture.AngleTriangle(70, 50, "70°", "50°", "γ"),
+                listOf(p("180° − 70° − 50° = "), c("60°")),
+                "Die drei Winkel in jedem Dreieck haben **zusammen 180°**.",
+                listOf("**Zwei Seiten gleich lang:** auch zwei Winkel sind gleich groß", "**Alle Seiten gleich lang:** jeder Winkel hat 60°"),
+            ),
+        ),
+        merke = listOf("Ein rechter Winkel hat 90°.", "Nebenwinkel haben zusammen 180°.", "Die Winkel im Dreieck haben zusammen 180°."),
+        tryIt = TryIt("Ein Dreieck hat 40° und 60°. Wie groß ist der dritte Winkel?", listOf(80, 100, 260), 80, "Richtig! 180° − 40° − 60° = 80°", "Fast! Alle drei haben zusammen 180°: 180° − 40° − 60° = 80°."),
+    )
+
     val NEGATIVES = Explanation(
         steps = listOf(
             Step(

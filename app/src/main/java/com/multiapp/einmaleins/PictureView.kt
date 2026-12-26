@@ -41,6 +41,9 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.WrittenDivide -> 126f
         is Picture.Scale -> 118f
         Picture.Week -> 56f
+        is Picture.Angles -> if (picture.items.size == 1) 124f else 104f
+        is Picture.SideAngles -> 112f
+        is Picture.AngleTriangle -> 124f
         is Picture.Cards -> 92f
         Picture.Months -> 112f
         is Picture.Shapes -> shapeRows(picture).size * (if (picture.items.size == 1) 104f else 58f) + if (picture.numbered) 26f else 0f
@@ -95,6 +98,9 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Scale -> scale(canvas, picture)
             is Picture.Shapes -> shapes(canvas, picture)
             Picture.Week -> week(canvas)
+            is Picture.Angles -> angles(canvas, picture)
+            is Picture.SideAngles -> sideAngles(canvas, picture)
+            is Picture.AngleTriangle -> angleTriangle(canvas, picture)
             is Picture.Cards -> cards(canvas, picture)
             Picture.Months -> months(canvas)
             is Picture.HundredGrid -> {
@@ -268,6 +274,84 @@ class PictureView(context: Context, private val picture: Picture, private val co
             name(canvas, sign, x, px(31f), Ui.WHITE, 28f)
             name(canvas, value, x, px(74f), sizeDp = 20f)
         }
+    }
+
+    /** Bogen (hell gefüllt) im Winkel, gegen den Uhrzeigersinn ab [from] Grad; dazu die Beschriftung. */
+    private fun arc(canvas: Canvas, x: Float, y: Float, from: Float, degrees: Float, r: Float, text: String = "", c: Int = color, sizeDp: Float = 17f) {
+        val box = RectF(x - r, y - r, x + r, y + r)
+        fill.color = Ui.TRACK
+        canvas.drawArc(box, -(from + degrees), degrees, true, fill)
+        stroke.color = c; stroke.strokeWidth = px(3f)
+        canvas.drawArc(box, -(from + degrees), degrees, false, stroke)
+        if (text.isEmpty()) return
+        val mid = Math.toRadians(from + degrees / 2.0)
+        // Neben dem Bogen und so weit draußen, dass die Zahl zwischen die Schenkel passt.
+        val away = maxOf(r + px(24f), px(17.5f) / Math.sin(Math.toRadians(degrees / 2.0)).toFloat())
+        name(canvas, text, x + away * Math.cos(mid).toFloat(), y - away * Math.sin(mid).toFloat(), c, sizeDp)
+    }
+
+    private fun angles(canvas: Canvas, p: Picture.Angles) {
+        val one = p.items.size == 1
+        val cell = width / p.items.size.toFloat(); val high = px(if (one) 112f else 74f)
+        p.items.forEachIndexed { i, a ->
+            val ends = listOf(a.turn, a.turn + a.degrees).map { Math.toRadians(it.toDouble()) }
+            val xs = ends.map { Math.cos(it).toFloat() } + 0f; val ys = ends.map { -Math.sin(it).toFloat() } + 0f
+            // So lang, dass der ganze Winkel ins Feld passt, und dann in die Mitte gerückt.
+            val r = minOf(px(if (one) 100f else 58f), high / maxOf(ys.max() - ys.min(), .01f), (cell - px(18f)) / maxOf(xs.max() - xs.min(), .01f))
+            val x = (i + .5f) * cell - r * (xs.max() + xs.min()) / 2f; val y = px(6f) + high / 2f - r * (ys.max() + ys.min()) / 2f
+            arc(canvas, x, y, a.turn.toFloat(), a.degrees.toFloat(), r * .42f)
+            stroke.strokeCap = Paint.Cap.ROUND
+            for (k in 0..1) line(canvas, x, y, x + r * xs[k], y + r * ys[k], Ui.INK, 4f)
+            stroke.strokeCap = Paint.Cap.BUTT
+            if (a.label.isNotEmpty()) name(canvas, a.label, (i + .5f) * cell, px(93f), sizeDp = 17f)
+        }
+    }
+
+    private fun sideAngles(canvas: Canvas, p: Picture.SideAngles) {
+        val x = width / 2f; val y = px(100f); val far = px(125f); val r = px(92f)
+        arc(canvas, x, y, 0f, p.degrees.toFloat(), px(22f), p.first, Ui.INK, 19f)
+        arc(canvas, x, y, p.degrees.toFloat(), 180f - p.degrees, px(22f), p.second, color, 21f)
+        val t = Math.toRadians(p.degrees.toDouble())
+        stroke.strokeCap = Paint.Cap.ROUND
+        line(canvas, x - far, y, x + far, y, Ui.INK, 4f)
+        line(canvas, x, y, x + r * Math.cos(t).toFloat(), y - r * Math.sin(t).toFloat(), Ui.INK, 4f)
+        stroke.strokeCap = Paint.Cap.BUTT
+    }
+
+    private fun angleTriangle(canvas: Canvas, t: Picture.AngleTriangle) {
+        fun sin(d: Int) = Math.sin(Math.toRadians(d.toDouble())).toFloat()
+        val gamma = 180 - t.alpha - t.beta
+        // Alles für die Grundseite 1: Höhe und Lage der Spitze.
+        val high = sin(t.alpha) * sin(t.beta) / sin(gamma); val top = sin(t.beta) * sin(90 - t.alpha) / sin(gamma)
+        val base = minOf(px(200f), px(112f) / high)
+        val ax = (width - base) / 2f; val y = px(118f); val bx = ax + base; val cx = ax + base * top; val cy = y - base * high
+        for ((text, x, spot) in listOf(Triple(t.a, ax to y, 0 to t.alpha), Triple(t.b, bx to y, 180 - t.beta to t.beta), Triple(t.c, cx to cy, 180 + t.alpha to gamma))) {
+            val searched = text.isNotEmpty() && !text.endsWith("°")
+            arc(canvas, x.first, x.second, spot.first.toFloat(), spot.second.toFloat(), px(if (spot.second == 90) 18f else 13f), "", if (searched) color else Ui.INK)
+        }
+        fun label(text: String, x: Float, y: Float, from: Int, degrees: Int) {
+            if (text.isEmpty() && degrees != 90) return
+            val mid = Math.toRadians(from + degrees / 2.0)
+            if (text.isEmpty()) {
+                fill.color = Ui.INK
+                canvas.drawCircle(x + px(11f) * Math.cos(mid).toFloat(), y - px(11f) * Math.sin(mid).toFloat(), px(2.6f), fill)
+                return
+            }
+            val away = (px(16f) / Math.sin(Math.toRadians(degrees / 2.0)).toFloat()).coerceIn(px(30f), px(64f))
+            name(canvas, text, x + away * Math.cos(mid).toFloat(), y - away * Math.sin(mid).toFloat(), if (text.endsWith("°")) Ui.INK else color, if (text.endsWith("°")) 16f else 20f)
+        }
+        label(t.a, ax, y, 0, t.alpha); label(t.b, bx, y, 180 - t.beta, t.beta); label(t.c, cx, cy, 180 + t.alpha, gamma)
+        stroke.strokeCap = Paint.Cap.ROUND
+        line(canvas, ax, y, bx, y, Ui.INK, 4f); line(canvas, ax, y, cx, cy, Ui.INK, 4f); line(canvas, bx, y, cx, cy, Ui.INK, 4f)
+        // Kleine Striche quer über gleich langen Seiten.
+        fun tick(x1: Float, y1: Float, x2: Float, y2: Float) {
+            val length = Math.hypot((x2 - x1).toDouble(), (y2 - y1).toDouble()).toFloat()
+            val nx = -(y2 - y1) / length * px(7f); val ny = (x2 - x1) / length * px(7f); val mx = (x1 + x2) / 2f; val my = (y1 + y2) / 2f
+            line(canvas, mx - nx, my - ny, mx + nx, my + ny, color, 3.5f)
+        }
+        if (t.equal >= 2) { tick(ax, y, cx, cy); tick(bx, y, cx, cy) }
+        if (t.equal == 3) tick(ax, y, bx, y)
+        stroke.strokeCap = Paint.Cap.BUTT
     }
 
     private fun week(canvas: Canvas) {
