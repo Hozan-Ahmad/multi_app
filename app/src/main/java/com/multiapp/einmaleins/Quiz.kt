@@ -34,7 +34,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     ANGLES("Winkel", "📐", "°", "stars_winkel_", 6),
     EQUATIONS("Gleichungen", "🔎", "x", "stars_gleichung_", 6),
     DATA("Daten und Zufall", "🏆", "", "stars_daten_", 6),
-    DIVISIBILITY("Teilbarkeit", "🏎️", "", "stars_teiler_", 6);
+    DIVISIBILITY("Teilbarkeit", "🏎️", "", "stars_teiler_", 6),
+    POWERS("Potenzen", "🔬", "", "stars_potenz_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -45,7 +46,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         this == AREA || this == METERS || this == NEGATIVES || this == PYTHAGORAS || this == COMPARE ||
         this == DOUBLES || this == REMAINDER || this == LARGE_NUMBERS || this == WRITTEN_TIMES || this == WRITTEN_DIVIDE ||
         this == WEIGHTS || this == SHAPES || this == CALENDAR || this == ROMAN || this == ANGLES ||
-        this == EQUATIONS || this == DATA || this == DIVISIBILITY
+        this == EQUATIONS || this == DATA || this == DIVISIBILITY || this == POWERS
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -75,6 +76,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         COMPARE -> COMPARE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DOUBLES -> DOUBLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        POWERS -> POWER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DIVISIBILITY -> DIVISIBILITY_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DATA -> DATA_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         EQUATIONS -> EQUATION_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -110,6 +112,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val COMPARE_LEVELS = listOf("Wo sind mehr?", "Bis 10", "Bis 20", "Kleinste und größte Zahl", "Nachbarzahlen", "Erst rechnen")
         val DOUBLE_LEVELS = listOf("Verdoppeln mit Bild", "Halbieren mit Bild", "Verdoppeln", "Halbieren", "Gerade oder ungerade?", "Fast verdoppelt")
         val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
+        val POWER_LEVELS = listOf("Ausrechnen", "Kurz schreiben", "Nullen zählen", "Mit Minus", "Rechenregeln", "Große Zahlen")
         val DIVISIBILITY_LEVELS = listOf("Teilbar?", "Teiler finden", "Primzahlen", "Größter Teiler", "Kleinstes Vielfaches", "Textaufgaben")
         val DATA_LEVELS = listOf("Mittelwert", "Median", "Spannweite", "Würfeln", "Kugeln ziehen", "In Prozent")
         val EQUATION_LEVELS = listOf("Plus und Minus", "Mal und Geteilt", "Zwei Schritte", "Einfacher schreiben", "x auf beiden Seiten", "Zahlenrätsel")

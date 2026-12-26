@@ -123,6 +123,7 @@ object SchoolTasks {
             Op.EQUATIONS -> equations(level, r)
             Op.DATA -> data(level, r)
             Op.DIVISIBILITY -> divisibility(level, r)
+            Op.POWERS -> powers(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -157,6 +158,7 @@ object SchoolTasks {
         Op.EQUATIONS -> 28
         Op.DATA -> 29
         Op.DIVISIBILITY -> 30
+        Op.POWERS -> 31
         else -> 16
     }
 
@@ -561,6 +563,62 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun powers(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun high(e: Int) = "$e".map { "⁰¹²³⁴⁵⁶⁷⁸⁹"[it - '0'] }.joinToString("")
+        fun pow(b: Int, e: Int): Int = (1..e).fold(1) { v, _ -> v * b }
+        fun product(b: String, e: Int) = List(e) { b }.joinToString(" · ")
+        return when (level) {
+            1 -> {
+                val b = r.nextInt(2, 11); val e = (2..6).filter { pow(b, it) <= if (b == 10) 100_000 else 260 }.random(r)
+                Draft("$b${high(e)} = ?", "${pow(b, e)}", "Nimm die $b genau $e-mal: ${nb(product("$b", e))}.", nb("$b${high(e)} = ${product("$b", e)}") + nb(" = ${pow(b, e)}"))
+            }
+            2 -> {
+                val (b, e) = generateSequence { r.nextInt(2, 10) to r.nextInt(2, 6) }
+                    .first { (b, e) -> b != e && pow(b, e) != pow(e, b) && pow(b, e) != b * e }
+                Draft(
+                    nb(product("$b", e)) + " = ?", "$b${high(e)}", "Unten steht die Zahl, die mal genommen wird. Oben steht, wie oft sie vorkommt.",
+                    nb("${product("$b", e)} = $b${high(e)}"), listOf("$b${high(e)}", "$e${high(b)}", nb("$b · $e")).shuffled(r),
+                )
+            }
+            3 -> {
+                val a = r.nextInt(2, 10); val e = r.nextInt(2, 6)
+                Draft("$a · 10${high(e)} = ?", "${a * pow(10, e)}", "10${high(e)} ist eine 1 mit $e Nullen.", nb("$a · 10${high(e)} = $a · ${pow(10, e)}") + nb(" = ${a * pow(10, e)}"))
+            }
+            4 -> {
+                val (b, e) = generateSequence { r.nextInt(2, 7) to r.nextInt(2, 5) }.first { (b, e) -> pow(b, e) <= 130 && pow(b, e) != b * e }
+                val v = pow(b, e); val even = e % 2 == 0
+                val right = if (even) "$v" else "−$v"
+                Draft(
+                    "(−$b)${high(e)} = ?", right, "Zähl die Minus: Es sind $e. Bei einer geraden Anzahl wird es plus, bei einer ungeraden minus.",
+                    nb("(−$b)${high(e)} = ${product("(−$b)", e)}") + nb(" = $right"), listOf(right, if (even) "−$v" else "$v", "−${b * e}").shuffled(r),
+                )
+            }
+            5 -> {
+                val b = r.nextInt(2, 10); val times = r.nextBoolean()
+                val y = r.nextInt(2, 5); val x = if (times) r.nextInt(2, 6) else y + r.nextInt(2, 5)
+                val right = if (times) x + y else x - y
+                // Typische Fehler: Hochzahlen mal nehmen, beim Teilen plus rechnen oder die Hochzahl um 1 verfehlen.
+                val wrong = listOf(if (times) x * y else x + y, right + 1, right - 1).filter { it != right }.distinct().take(2)
+                Draft(
+                    "$b${high(x)} ${if (times) "·" else ":"} $b${high(y)} = ?", "$b${high(right)}",
+                    if (times) "Die Basis bleibt gleich. Rechne die Hochzahlen plus." else "Die Basis bleibt gleich. Rechne die Hochzahlen minus.",
+                    nb("$b${high(x)} ${if (times) "·" else ":"} $b${high(y)} = $b${high(right)}") + ", denn " + nb("$x ${if (times) "+" else "−"} $y = $right"),
+                    (wrong + right).shuffled(r).map { "$b${high(it)}" },
+                )
+            }
+            else -> {
+                val a = r.nextInt(1, 10); val c = r.nextInt(1, 10); val e = r.nextInt(3, 7)
+                val n = (10 * a + c) * pow(10, e - 1)
+                fun short(k: Int) = nb("$a,$c · 10${high(k)}")
+                Draft(
+                    "Wie schreibt man $n kurz?", short(e), "Setz das Komma nach der ersten Ziffer. Zähl, um wie viele Stellen es gerutscht ist.",
+                    nb("$n = ") + short(e), listOf(e - 1, e, e + 1).map { short(it) },
+                )
             }
         }
     }

@@ -22,6 +22,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🏎️ Teilbarkeit (2. Klasse Mittelschule):** Teilbarkeitsregeln, Teiler, Primzahlen, ggT und kgV.
 - **🔎 Gleichungen (3. Klasse Mittelschule):** herausfinden, was x ist, Terme zusammenfassen und Zahlenrätsel.
 - **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln.
+- **🔬 Potenzen (4. Klasse Mittelschule):** Potenzen ausrechnen, Rechenregeln und große Zahlen mit Zehnerpotenzen.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 
