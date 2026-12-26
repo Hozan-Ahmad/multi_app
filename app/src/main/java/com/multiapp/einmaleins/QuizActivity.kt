@@ -182,6 +182,7 @@ class QuizActivity : Activity() {
         val goalBefore = round.goalBefore ?: progress.dailyGoal().goalReached(progress.today()).also {
             round.goalBefore = it
             progress.roundFinished()
+            if (mode == MODE_TABLE) progress.recordExam(op, table, Exam.percent(session.firstTry, session.total))
         }
         val goal = progress.dailyGoal()
         val today = progress.today()

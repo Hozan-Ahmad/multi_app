@@ -11,6 +11,8 @@ enum class Grade(val code: String, val label: String, val short: String) {
     MS3("MS3", "3. Klasse Mittelschule", "MS 3"),
     MS4("MS4", "4. Klasse Mittelschule", "MS 4");
 
+    val isMiddleSchool: Boolean get() = this >= MS1
+
     companion object {
         /** Gilt für Kinder ohne gespeicherte Klasse (alle Kinder von vor diesem Update). */
         val DEFAULT = VS2

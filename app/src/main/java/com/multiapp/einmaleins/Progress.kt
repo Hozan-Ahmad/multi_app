@@ -48,6 +48,45 @@ class Progress(context: Context) {
         return before
     }
 
+    // --- Schularbeit (alle Einträge beginnen mit „exam_“) ---
+
+    /** Die eingetragene Schularbeit mit dem heutigen Stand; null = keine eingetragen. */
+    fun exam(): Exam? {
+        val topics = Exam.parse(prefs.getString("exam_topics", null))
+        if (topics.isEmpty()) return null
+        return Exam(prefs.getLong("exam_day", 0), topics) { (op, level) ->
+            val best = "exam_best_${op.name}_$level"
+            val last = "exam_last_${op.name}_$level"
+            LevelState(
+                if (prefs.contains(best)) prefs.getInt(best, 0) else null,
+                if (prefs.contains(last)) prefs.getLong(last, 0) else null,
+                stars(op, level),
+            )
+        }
+    }
+
+    /** Neues Datum oder andere Themen; bisherige Ergebnisse bleiben. */
+    fun saveExam(day: Long, topics: List<Op>) {
+        prefs.edit().putLong("exam_day", day).putString("exam_topics", Exam.format(topics)).apply()
+    }
+
+    /** Löscht nur die Schularbeit; Sterne und alles andere bleiben. */
+    fun deleteExam() {
+        val edit = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("exam_") }.forEach { edit.remove(it) }
+        edit.apply()
+    }
+
+    /** Merkt sich eine fertige Runde für die Schularbeit, wenn eine eingetragen ist. */
+    fun recordExam(op: Op, level: Int, percent: Int) {
+        if (!prefs.contains("exam_topics")) return
+        val best = "exam_best_${op.name}_$level"
+        prefs.edit()
+            .putInt(best, maxOf(prefs.getInt(best, 0), percent))
+            .putLong("exam_last_${op.name}_$level", today())
+            .apply()
+    }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */
