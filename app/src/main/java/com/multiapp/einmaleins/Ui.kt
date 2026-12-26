@@ -335,6 +335,4 @@ object Ui {
     fun Context.wrap(topDp: Int = 0): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(topDp) }
-
-    fun days(n: Int): String = if (n == 1) "Tag" else "Tage"
 }

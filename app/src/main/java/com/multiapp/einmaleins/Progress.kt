@@ -48,6 +48,7 @@ class Progress(context: Context) {
         roundsToday = prefs.getInt("goal_rounds", 0),
         lastGoalDay = prefs.getLong("goal_last", -10),
         streak = prefs.getInt("goal_streak", 0),
+        lastPauseDay = prefs.getLong("goal_pause", DailyGoal.NO_PAUSE),
     )
 
     /** Zählt eine fertige Runde; gibt den neuen Stand zurück. */
@@ -58,6 +59,7 @@ class Progress(context: Context) {
             .putInt("goal_rounds", goal.roundsToday)
             .putLong("goal_last", goal.lastGoalDay)
             .putInt("goal_streak", goal.streak)
+            .putLong("goal_pause", goal.lastPauseDay)
             .apply()
         return goal
     }
