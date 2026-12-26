@@ -174,7 +174,7 @@ class PracticeActivity : Activity() {
     }
 
     private fun homeworkCard(op: Op) =
-        gameCard("Schule spielen", "Finde die Fehler von deinem Tier", gamePicture(R.drawable.ic_homework, Ui.OCHRE), Ui.OCHRE, Ui.OCHRE_EDGE) {
+        gameCard("Schule spielen", "Finde die Fehler deines Tiers", gamePicture(R.drawable.ic_homework, Ui.OCHRE), Ui.OCHRE, Ui.OCHRE_EDGE) {
             startActivity(Intent(this, HomeworkActivity::class.java).withOp(op))
         }
 
