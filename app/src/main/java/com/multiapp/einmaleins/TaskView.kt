@@ -207,7 +207,10 @@ class TaskView(
         private const val MAX_DECIMAL = 8
 
         private val PRAISE = listOf("Super!", "Richtig!", "Toll gemacht!", "Klasse!", "Genau!", "Prima!")
-        fun praise(): String = PRAISE.random()
+        private val CALM_PRAISE = listOf("Richtig.", "Stimmt.", "Genau.", "Passt.")
+
+        /** Kurzes Lob; [calm] = sachlich, für die Mittelschule. */
+        fun praise(calm: Boolean = false): String = (if (calm) CALM_PRAISE else PRAISE).random()
 
         /** So lange bleibt „richtig“ stehen; längere Lösungen mit Begründung brauchen mehr Zeit zum Lesen. */
         fun readingTime(task: Task): Long = if (task.solution.length > 30) 2600 else 1100

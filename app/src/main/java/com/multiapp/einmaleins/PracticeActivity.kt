@@ -46,8 +46,13 @@ class PracticeActivity : Activity() {
             addView(icon(R.drawable.star_on, 22).apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) })
             addView(text("$total von ${op.maxStars}", 17f, Font.BODY_BOLD), wrap().apply { marginStart = dp(6) })
         }, fullWidth(22))
-        Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
-        if (op in MemoryTasks.OPS) root.addView(memoryCard(op, progress.memoryRecord(op)), fullWidth(14))
+        // In der Mittelschule sind die Spiele ein Zusatz und stehen unter den Stufen.
+        val calm = Profiles.current(this)?.grade?.isMiddleSchool == true
+        fun games() {
+            Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
+            if (op in MemoryTasks.OPS) root.addView(memoryCard(op, progress.memoryRecord(op)), fullWidth(14))
+        }
+        if (!calm) games()
         root.addView(
             text(
                 when (op) {
@@ -77,6 +82,7 @@ class PracticeActivity : Activity() {
                 fullWidth(20),
             )
         }
+        if (calm) games()
         // Die Fortschritts-Tafel ist eine 10×10-Tafel und passt nur zum Einmaleins.
         if (!op.hasLevels) {
             root.addView(

@@ -46,6 +46,9 @@ class QuizActivity : Activity() {
     private var mode = MODE_TABLE
     private var table = 0
     private var op = Op.MULTIPLY
+
+    /** Mittelschule: sachliche Texte, keine Figur und keine Kleidung. */
+    private var calm = false
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var barFill: View
@@ -57,6 +60,7 @@ class QuizActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         progress = Progress(this)
+        calm = Profiles.current(this)?.grade?.isMiddleSchool == true
         sounds = Sounds(progress)
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_TABLE
         table = intent.getIntExtra(EXTRA_TABLE, 1)
@@ -156,7 +160,7 @@ class QuizActivity : Activity() {
         if (correct) {
             sounds.playCorrect()
             taskView.mark(true)
-            taskView.showMessage("${TaskView.praise()} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+            taskView.showMessage("${TaskView.praise(calm)} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
             handler.postDelayed({ showQuestion() }, TaskView.readingTime(task))
         } else {
             taskView.mark(false)
@@ -188,15 +192,18 @@ class QuizActivity : Activity() {
         val today = progress.today()
 
         val root = column()
-        root.addView(icon(R.drawable.hero, 176), Ui.run { wrap(8) })
-        root.addView(stars(stars, 64, 8), fullWidth(14))
+        if (!calm) root.addView(icon(R.drawable.hero, 176), Ui.run { wrap(8) })
+        root.addView(stars(stars, if (calm) 40 else 64, 8), fullWidth(14))
         val (title, line) = when (stars) {
             3 -> "Perfekt!" to "Alles beim ersten Mal richtig!"
             2 -> "Sehr gut!" to "Fast alles beim ersten Mal richtig."
             else -> "Gut geübt!" to "Mit jeder Runde wirst du besser."
         }
-        root.addView(text(title, 40f, Font.TITLE_BOLD, accent()), fullWidth(14))
-        root.addView(text("$line\nBeim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f), fullWidth(8))
+        root.addView(text(if (calm) "${session.firstTry} von ${session.total}" else title, 40f, Font.TITLE_BOLD, accent()), fullWidth(14))
+        root.addView(
+            text(if (calm) "beim ersten Versuch richtig" else "$line\nBeim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f),
+            fullWidth(if (calm) 2 else 8),
+        )
 
         val gain = RoundGain.text(
             known = RoundGain.newlyKnown(round.masteryBefore, masteryNow(played)).map { it.question.replace(' ', '\u00A0') }, // „7 × 8“ nie umbrechen
@@ -221,9 +228,9 @@ class QuizActivity : Activity() {
             }, fullWidth(18))
         }
 
-        Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
+        if (!calm) Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
-        root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore)), fullWidth(20))
+        root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore, calm)), fullWidth(20))
 
         root.addView(
             bigButton("Nochmal", accent(), accentEdge(), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { startRound() },

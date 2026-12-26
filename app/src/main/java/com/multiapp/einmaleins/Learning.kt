@@ -63,10 +63,11 @@ data class DailyGoal(
         }
     }
 
-    /** Der Satz am Ende einer Runde; [reachedBefore] = das Tagesziel war schon vor dieser Runde geschafft. */
-    fun lineAfterRound(today: Long, reachedBefore: Boolean): String = when {
+    /** Der Satz am Ende einer Runde; [reachedBefore] = das Tagesziel war schon vor dieser Runde geschafft, [calm] = sachlich, für die Mittelschule. */
+    fun lineAfterRound(today: Long, reachedBefore: Boolean, calm: Boolean = false): String = when {
         !reachedBefore && goalReached(today) -> line(today)
         !goalReached(today) -> "Noch ${GOAL - roundsOn(today)} Runde bis zum Tagesziel!"
+        calm -> line(today)
         else -> "Tagesziel heute schon geschafft – super fleißig!"
     }
 
