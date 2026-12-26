@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_compare': ['M18,5 L6,12 L18,19'],
     'ic_chevron': ['M9,5 L16,12 L9,19'],
     'ic_gear': [circle(12, 12, 3.2), 'M12,3 L12,6 M12,18 L12,21 M3,12 L6,12 M18,12 L21,12 M5.6,5.6 L7.8,7.8 M16.2,16.2 L18.4,18.4 M18.4,5.6 L16.2,7.8 M7.8,16.2 L5.6,18.4'],
     'ic_mix': ['M4,7 L8,7 L16,17 L20,17 M4,17 L8,17 L10,14.5 M14,9.5 L16,7 L20,7 M18,4.5 L20.5,7 L18,9.5 M18,14.5 L20.5,17 L18,19.5'],
@@ -269,6 +270,20 @@ def pizza(x, y, r, parts=8, missing=0):
     return out + [line(' '.join(f'M{x},{y} L{at(i)[0]:.1f},{at(i)[1]:.1f}' for i in range(missing, parts + (1 if missing else 0))), '#B06F30', max(r * .06, .8))]
 
 
+def liana(x, y, bow, drop, c='#2F8F4E'):
+    """Hängende Liane von (x, y) nach rechts, mit Blättern."""
+    mid = x + bow / 2
+    return [line(f'M{x},{y} Q{mid},{y + 2 * drop} {x + bow},{y}', c, 2.2),
+            fill(' '.join(ellipse(round(x + bow * t, 1), round(y + 4 * drop * t * (1 - t) + 3, 1), 2.2, 3.8) for t in (.2, .35, .5, .65, .8)), c)]
+
+
+def fern(x, y, k, c):  # Blätterbusch am Boden
+    return fill(' '.join(f'M{x},{y} Q{x + a * k},{y - b * k} {x + ex * k},{y - ey * k} Q{x + c_ * k},{y - d * k} {x},{y} Z'
+                         for a, b, ex, ey, c_, d in ((-14, 16, -20, 12, -8, 3), (-10, 24, -11, 26, -2, 12), (-4, 26, 1, 32, 5, 14), (4, 24, 12, 25, 9, 9), (8, 16, 21, 11, 12, 2))), c)
+
+
+
+
 SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
 way = [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', PATH), line('M0,111 Q180,113 360,111', PATH2, 2)]
 worlds = {
@@ -349,6 +364,22 @@ worlds = {
                       fill(ellipse(60, 80, 9, 2.6) + ' ' + ellipse(162, 79, 11, 2.8) + ' ' + ellipse(268, 79, 9, 2.6) + ' ' + ellipse(330, 116, 11, 2.2) + ' ' + ellipse(110, 117, 10, 2), '#8D94BA'),
                       line('M124,84 V54', '#E4E7F5', 2.4), fill('M125,54 H146 V67 H125 Z', PINK), fill(small_star(135.5, 60.8, 4.4), YEL)]
                    + [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', '#D9DCEB'), line('M0,111 Q180,113 360,111', '#8D94BA', 2)],
+    'world_jungle': [fill(rect(0, 0, 360, 120), '#CDEFD6'), fill(circle(196, 26, 13), '#FFE9A3'),
+                     fill('M0,44 Q30,26 62,42 Q96,22 132,42 Q166,30 200,46 Q236,26 270,42 Q310,24 360,44 V90 H0 Z', '#9FDCAE'),
+                     fill('M0,62 Q26,48 56,60 Q92,46 126,62 Q170,50 214,64 Q256,50 296,62 Q330,52 360,62 V92 H0 Z', '#74C68A'),
+                     fill(rect(150, 40, 22, 46), '#A9DEF2'), fill(rect(155, 40, 4, 46) + ' ' + rect(164, 40, 3, 46), W),
+                     fill('M140,42 Q142,34 152,36 Q161,31 170,36 Q181,34 182,42 L178,50 H172 V41 H150 V50 H144 Z', '#8794B5'),
+                     fill(rect(0, 84, 360, 36), '#5DBB6A'), fill(ellipse(161, 84, 27, 4.5), '#7CCBE6'), line('M146,84 h8 M164,85.5 h9', W, 1.6)]
+                    + [fill('M27,88 Q32,50 26,0 H46 Q41,50 48,88 Z M250,88 Q254,50 249,0 H267 Q262,50 270,88 Z', '#9A6A41'), line('M34,14 Q36,44 34,74 M257,14 Q258,44 257,74', '#7B4F2C', 1.8)]
+                    + liana(44, 6, 74, 15) + liana(112, 2, 66, 9) + liana(176, 2, 76, 14)
+                    + [fill(' '.join(circle(x, y, r) for x, y, r in ((6, 4, 16), (28, 0, 18), (52, 2, 14), (238, 2, 13), (258, 0, 18), (280, 3, 13))), '#2F9E5A'),
+                       fill(' '.join(circle(x, y, r) for x, y, r in ((14, 8, 4), (38, 8, 4), (250, 8, 4), (270, 7, 4))), '#48B36E')]
+                    # Papagei auf der Liane
+                    + [fill('M79,34 L73,48 L80,46 Z', BLUE), fill(ellipse(83, 28, 5.5, 8.5), '#D9483B'), fill(circle(85, 19, 5), '#D9483B'), fill('M80,25 Q74,31 79,37 Q84,32 80,25 Z', YEL),
+                       fill('M89,17 q5,1 3,6 q-2,-2 -4,-2 Z', INK), fill(circle(86.5, 18, 1.7), W), fill(circle(87, 18, .9), INK)]
+                    + [fern(14, 89, .85, '#2F8F4E'), fern(76, 90, .8, '#3FA563'), fern(118, 90, 1, '#2F8F4E'), fern(208, 90, 1, '#3FA563'), fern(238, 90, .7, '#2F8F4E'), fern(290, 90, .8, '#3FA563')]
+                    + flower(62, 83, PINK) + flower(99, 85, W) + flower(190, 82, '#F28C28') + flower(224, 85, PINK)
+                    + way,
     'world_pizzeria': [fill(rect(0, 0, 360, 120), '#FFE9CC'), fill(rect(0, 0, 360, 7), '#C4614D'),
                        fill(rect(0, 78, 360, 42), '#F3E4D0'), fill(' '.join(rect(20 * i, 78 + 10 * j, 20, 12 if j == 3 else 10) for i in range(18) for j in range(4) if (i + j) % 2 == 0), '#E3B9A4')]
                       + [box(rect(10, 22, 42, 34), '#BFE3F5', '#A9764A', 3), line('M31,22 V56 M10,39 H52', '#A9764A', 2)] + awning(5, 14, 52, 6, '#17915B', W, 6)
@@ -405,6 +436,15 @@ goals = {
                     box('M32,2 Q48,16 46,36 Q45,46 42,51 H22 Q19,46 18,36 Q16,16 32,2 Z', '#F4F6FC', '#8794B5', 2),
                     fill('M32,2 Q40.5,9.5 44,19 H20 Q23.5,9.5 32,2 Z', '#D9483B'), box(circle(32, 29, 7), '#8FD0EE', BLUE, 2.6), fill(circle(29.6, 26.8, 2), W),
                     fill('M19.4,43 H44.6 Q43.8,47 42,51 H22 Q20.2,47 19.4,43 Z', BLUE), line('M32,43 V57', '#A32C22', 3)],
+    'goal_croc': [box('M42,42 Q56,46 62,28 Q64,52 48,59 L38,59 Z', '#3FA563', '#1D6B3A', 2), box(ellipse(38, 47, 15, 13), '#3FA563', '#1D6B3A', 2),
+                  fill('M42,15 l5,-4 l0,7 l6,-2 l-2,7 l6,0 l-4,7 Z', '#2F8F4E'),
+                  fill('M36,32 L7,20 L9,45 L36,40 Z', '#B3344A'), fill('M33,37 Q22,33 13,41 L16,45 L34,42 Z', '#F08A9B'),
+                  box('M49,34 Q50,15 36,14 Q28,14 24,17 L9,11 Q2,10 2,17 Q2,22 8,24 L35,34 Z', '#3FA563', '#1D6B3A', 2),
+                  box('M49,32 L36,36 L12,43 Q4,45 6,51 Q8,55 15,54 L36,51 Q49,48 49,32 Z', '#4DB673', '#1D6B3A', 2),
+                  fill('M9,24 l5,1.8 l-4,5 Z M17,27 l5,1.8 l-4,5 Z M25,30 l5,1.8 l-4,4.6 Z M13,43 l5,-1.5 l-3.6,-4.6 Z M21,40.7 l5,-1.5 l-3.6,-4.6 Z', W),
+                  fill(circle(5.5, 15, 1.3), '#1D6B3A'),
+                  box(circle(34, 14, 6.6), '#3FA563', '#1D6B3A', 2), fill(circle(33, 14, 4.4), W), fill(circle(31.8, 14.4, 2.3), INK), fill(circle(31, 13.4, .8), W),
+                  box('M26,52 h9 v7 a3,3 0 0,1 -3,3 h-9 a3,3 0 0,1 0,-5 h3 Z M42,53 h9 v6 a3,3 0 0,1 -3,3 h-9 a3,3 0 0,1 0,-5 h3 Z', '#3FA563', '#1D6B3A', 2)],
     'goal_oven': [box(rect(36, 2, 11, 18), '#B4553F', '#8A3B2A', 1.8), fill(rect(33, 1, 17, 4), '#8A3B2A'),
                   box('M4,48 V36 a28,26 0 0,1 56,0 V48 Z', '#E08A5E', '#A9552E', 2.2),
                   line('M9,26 H20 M44,26 H55 M6,36 H12 M52,36 H58 M24,14 V20 M14,18 V26 M50,18 V26 M9,36 V44 M55,36 V44 M32,11 V17', '#F3C2A2', 1.6),
@@ -498,7 +538,8 @@ if '--welten' in sys.argv:
                                         ('world_station', 'goal_train', 'Uhrzeit: Bahnhof', 'Zug'), ('world_market', 'goal_stand', 'Euro und Cent: Markt', 'Marktstand'),
                                         ('world_farm', 'goal_tractor', 'Plus und Minus bis 20: Bauernhof', 'Traktor'), ('world_island', 'goal_ship', 'Dividieren: Pirateninsel', 'Schatzschiff'),
                                         ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran'),
-                                        ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen')]:
+                                        ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen'),
+                                        ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

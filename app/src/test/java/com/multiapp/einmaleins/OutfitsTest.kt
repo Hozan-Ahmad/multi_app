@@ -22,9 +22,9 @@ class OutfitsTest {
     }
 
     @Test
-    fun firstGradeEndsAtTwelve() {
-        assertEquals(12, Outfits.reachable(Grade.VS1) { 0 })
-        assertTrue(Outfits.next(12)!!.stars > Outfits.reachable(Grade.VS1) { if (it == Op.PLUS_MINUS) 12 else 0 })
+    fun firstGradeEndsAtThirty() {
+        assertEquals(30, Outfits.reachable(Grade.VS1) { 0 })
+        assertTrue(Outfits.next(30)!!.stars > Outfits.reachable(Grade.VS1) { if (it == Op.PLUS_MINUS) 12 else 0 })
     }
 
     @Test
@@ -33,7 +33,7 @@ class OutfitsTest {
 
     @Test
     fun starsFromOtherGradesCount() =
-        assertEquals(42, Outfits.reachable(Grade.VS1) { if (it == Op.MULTIPLY) 30 else 0 })
+        assertEquals(60, Outfits.reachable(Grade.VS1) { if (it == Op.MULTIPLY) 30 else 0 })
 
     @Test
     fun oneItemPerSlot() {

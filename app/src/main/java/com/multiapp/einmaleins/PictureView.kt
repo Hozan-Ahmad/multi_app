@@ -3,12 +3,13 @@ package com.multiapp.einmaleins
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
-/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, rechtwinkliges Dreieck, Zahlenstrahl oder Geraden. */
+/** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, zwei Punktgruppen, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, rechtwinkliges Dreieck, Zahlenstrahl oder Geraden. */
 class PictureView(context: Context, private val picture: Picture, private val color: Int, scale: Float = 1f) : View(context) {
     private val density = resources.displayMetrics.density * scale
     private fun px(dp: Float) = dp * density
@@ -34,6 +35,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.HundredsTensOnes -> 68f
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
+        is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
         is Picture.AreaGrid -> picture.rows * 18f + 8f
@@ -76,6 +78,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 bar(canvas, px(4f), px(36f), picture.d1, picture.n1, color)
                 bar(canvas, px(52f), px(36f), picture.d2, picture.n2, Ui.PINK)
             }
+            is Picture.TwoGroups -> twoGroups(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -201,6 +204,50 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun twoGroups(canvas: Canvas, g: Picture.TwoGroups) {
+        val d = px(20f); val step = px(26f); val gap = px(if (g.mouth) 58f else 36f)
+        fun wide(count: Int) = minOf(count, 5) * step - px(6f)
+        val cy = (height - paddingTop) / 2f
+        val left = (width - wide(g.left) - gap - wide(g.right)) / 2f
+        val middle = left + wide(g.left) + gap / 2f
+        fun group(x: Float, count: Int, c: Int) {
+            val rows = (count + 4) / 5
+            val top = cy - (rows * step - px(6f)) / 2f
+            fill.color = c
+            for (i in 0 until count) canvas.drawCircle(x + i % 5 * step + d / 2f, top + i / 5 * step + d / 2f, d / 2f, fill)
+        }
+        group(left, g.left, color)
+        group(middle + gap / 2f, g.right, Ui.PINK)
+        if (g.mouth && g.left != g.right) mouth(canvas, middle, cy, if (g.left < g.right) 1f else -1f)
+        if (!g.mouth) line(canvas, middle, cy - px(26f), middle, cy + px(26f), Ui.DASH, 3f)
+    }
+
+    /** Das Zeichen < (oder > bei [dir] = −1) als grünes Krokodilmaul mit Zähnen und Auge. */
+    private fun mouth(canvas: Canvas, cx: Float, cy: Float, dir: Float) {
+        val back = cx - dir * px(15f); val front = cx + dir * px(17f); val open = px(19f)
+        fill.color = Ui.WHITE
+        stroke.color = Ui.INK; stroke.strokeWidth = px(1.2f)
+        for (side in listOf(-1f, 1f)) for (t in listOf(0.5f, 0.72f, 0.94f)) {
+            val x = back + (front - back) * t; val y = cy + side * open * t
+            val tooth = Path().apply {
+                moveTo(x - px(3.5f), y); lineTo(x + px(3.5f), y); lineTo(x, y - side * px(9f)); close()
+            }
+            canvas.drawPath(tooth, fill)
+            canvas.drawPath(tooth, stroke)
+        }
+        stroke.strokeCap = Paint.Cap.ROUND
+        line(canvas, back, cy, front, cy - open, Ui.GREEN, 8f)
+        line(canvas, back, cy, front, cy + open, Ui.GREEN, 8f)
+        stroke.strokeCap = Paint.Cap.BUTT
+        val ex = back + dir * px(8f); val ey = cy - px(12f)
+        fill.color = Ui.GREEN
+        canvas.drawCircle(ex, ey, px(6.5f), fill)
+        fill.color = Ui.WHITE
+        canvas.drawCircle(ex, ey, px(4f), fill)
+        fill.color = Ui.INK
+        canvas.drawCircle(ex + dir * px(1f), ey, px(2f), fill)
+    }
+
     private fun tensOnes(canvas: Canvas, t: Picture.TensOnes) {
         val cube = px(10f); val step = px(17f); val one = px(16f); val oneStep = px(20f); val gap = px(20f); val top = px(2f)
         val shownTens = t.a / 10 + if (t.minus) 0 else t.b / 10

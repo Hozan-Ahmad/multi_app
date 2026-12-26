@@ -30,6 +30,33 @@ object Explanations {
         tryIt = TryIt("7 + 6 = ?", listOf(11, 13, 1), 13, "Richtig! 7 + 6 = 13", "Fast! 7 + 3 = 10, dann noch 3 dazu: 13."),
     )
 
+    val COMPARE = Explanation(
+        steps = listOf(
+            Step(
+                "Mehr, weniger oder gleich viele",
+                Picture.TwoGroups(3, 5),
+                listOf(c("3"), p(" ist weniger als "), Piece("5", colored = true, second = true)),
+                "Links sind **3** Punkte, rechts sind **5**. Rechts sind **mehr**.",
+            ),
+            Step(
+                "Das Krokodil ist hungrig",
+                Picture.TwoGroups(4, 7, mouth = true),
+                listOf(c("4"), p(" < "), Piece("7", colored = true, second = true)),
+                "Das Krokodil frisst immer die **größere Zahl**. Sein Maul ist zur 7 offen.",
+                listOf("**4 < 7:** 4 ist kleiner als 7", "**7 > 4:** 7 ist größer als 4", "**4 = 4:** beide sind gleich"),
+            ),
+            Step(
+                "Zahlen über 10",
+                Picture.TwoGroups(9, 14, mouth = true),
+                listOf(c("9"), p(" < "), Piece("14", colored = true, second = true)),
+                "Schau zuerst auf den **Zehner**: 14 hat einen Zehner, 9 hat keinen. Also ist **14 größer**.",
+                listOf("**Beide haben einen Zehner?** Dann schau auf die Einer: 17 > 12, denn 7 > 2."),
+            ),
+        ),
+        merke = listOf("Das Krokodil frisst die größere Zahl.", "Was beim Zählen später kommt, ist größer.", "Über 10: zuerst der Zehner, dann die Einer."),
+        tryIt = TryIt("8 ? 6", listOf(0, 1, 2), 2, "Richtig! 8 > 6: Das Krokodil frisst die 8.", "Fast! 8 ist größer. Das Maul muss zur 8 offen sein: 8 > 6.", labels = listOf("<", "=", ">")),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(
