@@ -445,6 +445,34 @@ object Explanations {
         tryIt = TryIt("2 − 6 = ?", listOf(0, 1, 2), 1, "Richtig! Von 2 aus 6 nach links: Du landest bei −4.", "Fast! Geh von 2 aus 6 Schritte nach links, über die 0: −4.", labels = listOf("4", "−4", "−8")),
     )
 
+    val EQUATIONS = Explanation(
+        steps = listOf(
+            Step(
+                "Wie eine Waage",
+                Picture.Scale("x + 3", "8"),
+                listOf(p("x + 3 = 8 → x = "), c("5")),
+                "Links und rechts ist **gleich viel**. Nimmst du auf beiden Seiten 3 weg, bleibt die Waage gerade.",
+                listOf("**Das Gegenteil von plus** ist minus", "**Das Gegenteil von mal** ist geteilt"),
+            ),
+            Step(
+                "3x heißt 3 mal x",
+                Picture.Scale("3x", "12"),
+                listOf(p("x = 12 : 3 = "), c("4")),
+                "Zwischen Zahl und x steht ein **unsichtbares Mal**. Teile also auf beiden Seiten durch 3.",
+                listOf("**Zusammenfassen:** 2x + 3x = 5x, wie 2 Äpfel und 3 Äpfel"),
+            ),
+            Step(
+                "Zwei Schritte",
+                Picture.Scale("2x + 3", "11"),
+                listOf(p("2x + 3 = 11 → x = "), c("4")),
+                "Zuerst weg mit der Zahl **ohne x**, dann teilen.",
+                listOf("**Schritt 1:** 11 − 3 = 8, also 2x = 8", "**Schritt 2:** 8 : 2 = 4, also x = 4", "**Probe:** 2 · 4 + 3 = 11"),
+            ),
+        ),
+        merke = listOf("Auf beiden Seiten immer das Gleiche tun.", "Zuerst plus und minus weg, dann teilen.", "Setz x am Ende ein. Stimmt es?"),
+        tryIt = TryIt("3x + 2 = 14. Wie groß ist x?", listOf(4, 5, 12), 4, "Richtig! 14 − 2 = 12 und 12 : 3 = 4", "Fast! Zuerst 14 − 2 = 12, dann 12 : 3 = 4."),
+    )
+
     val PYTHAGORAS = Explanation(
         steps = listOf(
             Step(
