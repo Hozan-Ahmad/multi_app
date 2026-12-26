@@ -40,9 +40,9 @@ data class SchoolTask(
     override val key: String get() = "t|${op.name}|$level|$seed"
     override fun hint(): String = tip
 
-    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen; beim Vergleichen und Verdoppeln schon. */
+    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen; bei den Themen in [CLEAR] schon. */
     override val review: String get() = when {
-        picture != Picture.None && op != Op.COMPARE && op != Op.DOUBLES -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
+        picture != Picture.None && op !in CLEAR -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
         op == Op.GEOMETRY -> "$question → $answer"
         op == Op.PYTHAGORAS && choices != null ->
             question.substringAfter("Seiten ").substringBefore(". Ist") + if (answer == "Ja") ": rechtwinklig" else ": nicht rechtwinklig"
@@ -54,6 +54,8 @@ data class SchoolTask(
         if (choices != null) input == answer else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
 
     companion object {
+        private val CLEAR = setOf(Op.COMPARE, Op.DOUBLES, Op.REMAINDER)
+
         fun number(s: String): BigDecimal? = s.replace(',', '.').replace('−', '-').trimEnd('.').toBigDecimalOrNull()
 
         /** Die Minus-Taste: setzt das Minus vor die Zahl oder nimmt es wieder weg, egal wann man sie drückt. */
@@ -109,6 +111,7 @@ object SchoolTasks {
             Op.PYTHAGORAS -> pythagoras(level, r)
             Op.COMPARE -> compare(level, r)
             Op.DOUBLES -> doubles(level, r)
+            Op.REMAINDER -> remainder(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -131,6 +134,7 @@ object SchoolTasks {
         Op.NEGATIVES -> 15
         Op.COMPARE -> 17
         Op.DOUBLES -> 18
+        Op.REMAINDER -> 19
         else -> 16
     }
 
@@ -354,6 +358,55 @@ object SchoolTasks {
                 val low = r.nextInt(1, 10)
                 val (a, b) = if (r.nextBoolean()) low to low + 1 else low + 1 to low
                 Draft("$a + $b", "${a + b}", "${nb("$low + $low = ${2 * low}")}, dann noch 1 dazu.", nb("$a + $b = ${a + b}"))
+            }
+        }
+    }
+
+    /** a : b = q Rest r */
+    private fun remainder(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0') // eine Rechnung soll nicht mittendrin umbrechen
+        val b = when (level) { 1 -> r.nextInt(2, 5); 4 -> r.nextInt(3, 11); 6 -> r.nextInt(3, 7); else -> r.nextInt(2, 11) }
+        val q = when (level) { 1 -> r.nextInt(2, 6); 2 -> r.nextInt(1, 11); else -> r.nextInt(2, 11) }
+        val rest = if (level == 3 && r.nextInt(10) == 0) 0 else r.nextInt(1, b)
+        val a = b * q + rest
+        val full = nb("$a : $b = $q Rest $rest")
+        val row = "Denk an die ${b}er-Reihe: ${b * q} passt noch, ${b * (q + 1)} ist zu groß."
+        return when (level) {
+            1 -> {
+                val left = r.nextBoolean()
+                val choices = (listOf(rest, q) + (1..6).shuffled(r)).distinct().take(3).shuffled(r).map { "$it" }
+                Draft(
+                    "$a Äpfel für $b Kinder. Wie viele ${if (left) "bleiben übrig" else "bekommt jedes Kind"}?", "${if (left) rest else q}",
+                    if (left) "Die pinken Äpfel passen in kein Kästchen mehr." else "Jedes Kästchen gehört einem Kind. Zähl eines davon.",
+                    "${if (left) rest else q}, denn $full", choices, Picture.Shared(b, q, rest),
+                )
+            }
+            2 -> Draft("Wie oft passt die $b in die $a?", "$q", row, "$q-mal, denn ${nb("$q × $b = ${b * q}")}")
+            3 -> Draft("$a : $b = $q Rest ?", "$rest", "Rechne ${nb("$q × $b = ${b * q}")}. Wie viel fehlt noch bis $a?", full)
+            4 -> {
+                val wrong = generateSequence { r.nextInt(1, b) }.first { it != rest }
+                Draft(
+                    "$a : $b", "$q Rest $rest", "$row Der Rest muss kleiner sein als $b.", full,
+                    listOf("$q Rest $rest", "${q - 1} Rest ${rest + b}", "$q Rest $wrong").shuffled(r),
+                )
+            }
+            5 -> Draft(
+                if (r.nextBoolean()) "? : $b = $q Rest $rest" else "$q × $b + $rest", "$a",
+                "Rechne zuerst ${nb("$q × $b = ${b * q}")}, dann noch $rest dazu.", "$a, denn ${nb("$q × $b + $rest = $a")}",
+            )
+            else -> when (r.nextInt(3)) {
+                0 -> Draft(
+                    "$a Kinder, $b pro Boot. Wie viele Boote brauchen sie?", "${q + 1}",
+                    "$q Boote sind voll. Der Rest will auch mitfahren.", "${q + 1} Boote, denn $full",
+                )
+                1 -> Draft(
+                    "$a Eier, $b pro Schachtel. Wie viele Schachteln werden voll?", "$q",
+                    "Wie oft passt die $b in die $a? Der Rest macht keine Schachtel voll.", "$q Schachteln, denn $full",
+                )
+                else -> Draft(
+                    "$a Sticker für $b Kinder. Wie viele bleiben übrig?", "$rest",
+                    "Jedes Kind bekommt $q. Zusammen sind das ${b * q}.", "$rest, denn $full",
+                )
             }
         }
     }

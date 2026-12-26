@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_remainder': ['M5.5,9 L5.5,9.01 M5.5,15 L5.5,15.01', 'M11,18.5 L11,5.5 L15.3,5.5 A3.4,3.4 0 0,1 15.3,12.3 L11,12.3 M15,12.3 L19,18.5'],
     'ic_double': ['M12,7 L12,18', 'M12,12.5 C10,5.5 3.5,3.5 3.5,8 C3.5,11.5 8,12.5 12,12.5 C7.5,12.5 5,15 6.5,17.8 C8.3,20.5 11.5,17 12,12.5', 'M12,12.5 C14,5.5 20.5,3.5 20.5,8 C20.5,11.5 16,12.5 12,12.5 C16.5,12.5 19,15 17.5,17.8 C15.7,20.5 12.5,17 12,12.5'],
     'ic_compare': ['M18,5 L6,12 L18,19'],
     'ic_chevron': ['M9,5 L16,12 L9,19'],
@@ -295,6 +296,23 @@ def tulip(x, y, h, c):
     return [line(f'M{x},{y} V{ty}', '#3FA563', 2), fill(f'M{x - 5},{ty - 9} L{x - 2},{ty - 5} L{x},{ty - 10} L{x + 2},{ty - 5} L{x + 5},{ty - 9} V{ty - 3} a5,5 0 0,1 -10,0 Z', c)]
 
 
+def show_tent(x, y, w, h, a, b):  # gestreiftes Zelt mit Fahne
+    top, mid, n = y - h, y - h * .5, 6
+    out = [fill(rect(x + w * .06, mid, w * .88, h * .5), b), fill(' '.join(rect(round(x + w * (.06 + .88 * i / n), 1), mid, round(w * .88 / n, 1), h * .5) for i in range(0, n, 2)), a)]
+    out += [fill(f'M{x + w / 2},{top} L{x + w * i / n:.1f},{mid} H{x + w * (i + 1) / n:.1f} Z', a if i % 2 == 0 else b) for i in range(n)]
+    return out + awning(x, mid, w, n, a, b, 3) + [fill(f'M{x + w * .4},{y} V{y - h * .3} Q{x + w / 2},{y - h * .46} {x + w * .6},{y - h * .3} V{y} Z', '#5B2C63'),
+                                                   line(f'M{x + w / 2},{top + 1} V{top - 9}', INK, 1.4), fill(f'M{x + w / 2},{top - 9} l9,3 l-9,3 Z', YEL)]
+
+
+def balloon(x, y, c): return [line(f'M{x},{y} q-3,8 0,16', '#8794B5', 1.1), fill(ellipse(x, y - 7, 5.6, 7), c), fill(f'M{x - 2},{y + 1.5} L{x},{y - 1} L{x + 2},{y + 1.5} Z', c), fill(ellipse(x - 2, y - 9.5, 1.2, 2), W)]
+
+
+def light_chain(x, y, bow, drop):
+    n = 6
+    return [line(f'M{x},{y} Q{x + bow / 2},{y + 2 * drop} {x + bow},{y}', '#6A5A8C', 1.4)] + [
+        fill(circle(round(x + bow * i / n, 1), round(y + 4 * drop * i / n * (1 - i / n) + 2.4, 1), 2.4), c) for i, c in zip(range(1, n), (YEL, '#F0808A', '#8FD0EE', YEL, '#9FDCAE'))]
+
+
 SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
 way = [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', PATH), line('M0,111 Q180,113 360,111', PATH2, 2)]
 worlds = {
@@ -405,6 +423,18 @@ worlds = {
                     # Biene
                     + [fill(ellipse(140, 34, 3.4, 5) + ' ' + ellipse(146, 34, 3.4, 5), W), fill(ellipse(143, 41, 8, 5.4), YEL), line('M140,36.5 V45.5 M144.5,36 V46', INK, 2), fill(circle(149, 40, 1.1), INK)]
                     + way,
+    'world_fair': [fill(rect(0, 0, 360, 120), '#DCD6FA'), fill(circle(334, 16, 9), '#FFF3C4'),
+                   fill('M0,66 Q46,50 96,64 Q160,52 220,66 Q290,50 360,64 V90 H0 Z', '#BDB2EC'), fill(rect(0, 82, 360, 38), '#8CCB7A')]
+                  + [cloud(226, 30, .8)]
+                  + show_tent(56, 87, 66, 56, '#D9483B', W) + show_tent(214, 87, 50, 44, BLUE, W)
+                  # Popcornwagen
+                  + [fill(rect(142, 62, 3, 24) + ' ' + rect(179, 62, 3, 24), '#A9764A'), fill(' '.join(circle(x, y, 4) for x, y in ((150, 66), (157, 63.5), (164, 65), (171, 63.5), (175, 67))), '#FFF3C4'),
+                     box(rect(144, 67, 36, 15), '#F28C28', '#A9552E', 1.4), fill(' '.join(rect(x, 68, 5, 13) for x in (149, 159, 169)), '#FFF3C4'), box(circle(153, 85, 4), YEL, INK, 1.6), box(circle(171, 85, 4), YEL, INK, 1.6)]
+                  + awning(138, 54, 48, 6, '#17915B', W, 5)
+                  + balloon(26, 52, '#D9483B') + balloon(38, 60, YEL) + balloon(17, 63, BLUE) + balloon(200, 62, PINK)
+                  + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
+                  + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
+                  + way,
     'world_pizzeria': [fill(rect(0, 0, 360, 120), '#FFE9CC'), fill(rect(0, 0, 360, 7), '#C4614D'),
                        fill(rect(0, 78, 360, 42), '#F3E4D0'), fill(' '.join(rect(20 * i, 78 + 10 * j, 20, 12 if j == 3 else 10) for i in range(18) for j in range(4) if (i + j) % 2 == 0), '#E3B9A4')]
                       + [box(rect(10, 22, 42, 34), '#BFE3F5', '#A9764A', 3), line('M31,22 V56 M10,39 H52', '#A9764A', 2)] + awning(5, 14, 52, 6, '#17915B', W, 6)
@@ -466,6 +496,12 @@ goals = {
                        fill(' '.join(circle(x, y, r) for a, y, r in ((18, 15, 4), (15.5, 25, 2.8), (13, 47, 3.4)) for x in (32 - a, 32 + a)), '#FFF3C4'),
                        fill(ellipse(32, 36, 4, 17), INK), fill(circle(32, 18, 5.4), INK), line('M30,14 Q27,7 23,5 M34,14 Q37,7 41,5', INK, 2), fill(circle(23, 5, 1.8) + ' ' + circle(41, 5, 1.8), INK),
                        fill(circle(30, 17.4, 1.5) + ' ' + circle(34, 17.4, 1.5), W), line('M30,20.6 Q32,22.4 34,20.6', W, 1.2)],
+    'goal_wheel': [line('M32,30 L16,60 M32,30 L48,60', '#5B6B95', 4), line('M10,61 H54', '#5B6B95', 4),
+                   line(circle(32, 28, 21), BLUE, 3), line(circle(32, 28, 13), '#8FA8F0', 1.8),
+                   line(' '.join(f'M32,28 L{32 + 21 * math.cos(i * math.tau / 8):.1f},{28 + 21 * math.sin(i * math.tau / 8):.1f}' for i in range(8)), BLUE, 1.6)]
+                  + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
+                     for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
+                  + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
     'goal_croc': [box('M42,42 Q56,46 62,28 Q64,52 48,59 L38,59 Z', '#3FA563', '#1D6B3A', 2), box(ellipse(38, 47, 15, 13), '#3FA563', '#1D6B3A', 2),
                   fill('M42,15 l5,-4 l0,7 l6,-2 l-2,7 l6,0 l-4,7 Z', '#2F8F4E'),
                   fill('M36,32 L7,20 L9,45 L36,40 Z', '#B3344A'), fill('M33,37 Q22,33 13,41 L16,45 L34,42 Z', '#F08A9B'),
@@ -570,7 +606,8 @@ if '--welten' in sys.argv:
                                         ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran'),
                                         ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen'),
                                         ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil'),
-                                        ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling')]:
+                                        ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling'),
+                                        ('world_fair', 'goal_wheel', 'Teilen mit Rest: Jahrmarkt', 'Riesenrad')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
