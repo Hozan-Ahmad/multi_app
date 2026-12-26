@@ -19,6 +19,7 @@ object Worlds {
         World(Op.REMAINDER, R.drawable.world_fair, R.drawable.goal_wheel, "Riesenrad", "am Riesenrad"),
         World(Op.FRACTIONS, R.drawable.world_pizzeria, R.drawable.goal_oven, "Pizzaofen", "am Pizzaofen"),
         World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
+        World(Op.WRITTEN_TIMES, R.drawable.world_winter, R.drawable.goal_snowman, "Schneemann", "am Schneemann"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */

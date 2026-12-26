@@ -37,6 +37,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.TwoBars -> 92f
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
+        is Picture.WrittenTimes -> 112f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -83,6 +84,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.TwoGroups -> twoGroups(canvas, picture)
             is Picture.Shared -> shared(canvas, picture)
             is Picture.PlaceTable -> placeTable(canvas, picture)
+            is Picture.WrittenTimes -> writtenTimes(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -208,6 +210,18 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun writtenTimes(canvas: Canvas, t: Picture.WrittenTimes) {
+        val step = px(30f); val a = "${t.a}"; val result = "${t.a * t.b}"
+        val left = (width - (a.length + 2) * step) / 2f
+        fun x(i: Int) = left + (i + .5f) * step // Mitte der Spalte; Einer stehen unter Einern
+        t.carries().forEachIndexed { i, c -> if (c > 0) name(canvas, "$c", x(i), px(13f), color, 17f) }
+        a.forEachIndexed { i, d -> name(canvas, "$d", x(i), px(40f), sizeDp = 30f) }
+        name(canvas, "×", x(a.length), px(40f), sizeDp = 26f)
+        name(canvas, "${t.b}", x(a.length + 1), px(40f), sizeDp = 30f)
+        line(canvas, left - px(4f), px(62f), left + (a.length + 2) * step + px(4f), px(62f), Ui.INK, 3f)
+        result.forEachIndexed { i, d -> name(canvas, "$d", x(i + a.length - result.length), px(86f), color, 30f) }
+    }
+
     private fun placeTable(canvas: Canvas, t: Picture.PlaceTable) {
         val w = minOf(px(46f), (width - px(8f)) / 6f); val left = (width - 6 * w) / 2f
         val top = px(4f); val head = px(28f); val bottom = px(80f)

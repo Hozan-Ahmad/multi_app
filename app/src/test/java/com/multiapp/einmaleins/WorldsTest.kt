@@ -38,8 +38,8 @@ class WorldsTest {
         val all = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER, Worlds.album(Grade.VS3) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.FRACTIONS + Op.LARGE_NUMBERS, Worlds.album(Grade.VS4) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.FRACTIONS + Op.LARGE_NUMBERS, Worlds.album(Grade.MS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES, Worlds.album(Grade.VS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test
