@@ -387,6 +387,33 @@ object Explanations {
         tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
     )
 
+    val FRACTION_CALC = Explanation(
+        steps = listOf(
+            Step(
+                "Gleicher Wert, andere Zahlen",
+                Picture.TwoBars(2, 3, 4, 6),
+                listOf(c("2/3"), p(" = "), Piece("4/6", second = true)),
+                "**Erweitern:** Zähler und Nenner mal dieselbe Zahl. **Kürzen:** beide durch dieselbe Zahl. Der Wert bleibt gleich.",
+            ),
+            Step(
+                "Plus und Minus",
+                Picture.FractionShape(6, 3, 2),
+                listOf(c("1/2"), p(" + "), Piece("1/3", second = true), p(" = 5/6")),
+                "Zuerst brauchen beide den **gleichen Nenner**: 1/2 = 3/6 und 1/3 = 2/6. Dann rechnest du nur mit den **Zählern**.",
+                listOf("**Vergleichen:** auch zuerst auf den gleichen Nenner bringen"),
+            ),
+            Step(
+                "Mal und geteilt",
+                Picture.None,
+                listOf(c("2/3"), p(" · "), Piece("4/5", second = true), p(" = 8/15")),
+                "**Mal:** Zähler mal Zähler, Nenner mal Nenner. **Geteilt:** mal den **Kehrwert** nehmen, also den zweiten Bruch umdrehen.",
+                listOf("**Geteilt:** 2/3 : 4/5 = 2/3 · 5/4 = 10/12 = 5/6"),
+            ),
+        ),
+        merke = listOf("Plus, Minus und Vergleichen: zuerst gleicher Nenner.", "Mal: Zähler mal Zähler, Nenner mal Nenner.", "Geteilt: mal den Kehrwert."),
+        tryIt = TryIt("1/2 + 1/4 = ?", listOf(0, 1, 2), 1, "Richtig! 2/4 + 1/4 = 3/4", "Fast! 1/2 sind 2/4. Dann ist 2/4 + 1/4 = 3/4.", listOf("2/6", "3/4", "1/8")),
+    )
+
     val EVERYDAY = Explanation(
         steps = listOf(
             Step(

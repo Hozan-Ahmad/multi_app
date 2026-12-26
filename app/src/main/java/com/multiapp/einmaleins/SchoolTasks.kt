@@ -56,14 +56,33 @@ data class SchoolTask(
     /** Nur das Ergebnis, wenn darunter der Rechenweg steht; „<“ allein wäre nicht zu verstehen. */
     val shortSolution: String get() = if (choices?.contains("<") == true) solution else answer
 
-    /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig. */
+    /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig, 2/3 und 4/6 auch. */
     override fun isRight(input: String): Boolean =
-        if (choices != null) input == answer else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+        if (choices != null) input == answer else if (op.hasSlash) sameFraction(input, answer) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
 
     companion object {
         private val CLEAR = setOf(Op.COMPARE, Op.DOUBLES, Op.REMAINDER)
 
         fun number(s: String): BigDecimal? = s.replace(',', '.').replace('−', '-').trimEnd('.').toBigDecimalOrNull()
+
+        /** Zähler und Nenner von „5/6“ oder „5“; null, wenn der Bruch noch nicht fertig ist. */
+        fun fraction(s: String): Pair<Long, Long>? {
+            val parts = s.split("/").map { it.toLongOrNull() ?: return null }
+            return when {
+                parts.size == 1 -> parts[0] to 1L
+                parts.size == 2 && parts[1] > 0 -> parts[0] to parts[1]
+                else -> null
+            }
+        }
+
+        private fun sameFraction(a: String, b: String): Boolean {
+            val (n, d) = fraction(a) ?: return false
+            val (m, e) = fraction(b) ?: return false
+            return n * e == m * d
+        }
+
+        /** Die Bruchstrich-Taste: nur einmal und erst nach dem Zähler. */
+        fun addSlash(input: String): String = if (input.isEmpty() || '/' in input) input else "$input/"
 
         /** Die Minus-Taste: setzt das Minus vor die Zahl oder nimmt es wieder weg, egal wann man sie drückt. */
         fun toggleMinus(input: String): String = if (input.startsWith("−")) input.drop(1) else "−$input"
@@ -133,6 +152,7 @@ object SchoolTasks {
             Op.POWERS -> powers(level, r)
             Op.VOLUME -> volume(level, r)
             Op.EVERYDAY -> everyday(level, r)
+            Op.FRACTION_CALC -> fractionCalc(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -172,6 +192,7 @@ object SchoolTasks {
         Op.POWERS -> 31
         Op.VOLUME -> 32
         Op.EVERYDAY -> 33
+        Op.FRACTION_CALC -> 34
         else -> 16
     }
 
@@ -279,6 +300,136 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Rechnen mit Brüchen (Mittelschule) ---
+
+    private fun gcf(a: Int, b: Int): Int = if (b == 0) a else gcf(b, a % b)
+
+    /** Ganz gekürzt; ist der Nenner dann 1, bleibt nur die ganze Zahl. */
+    private fun reduced(n: Int, d: Int): String = gcf(n, d).let { if (d == it) "${n / it}" else "${n / it}/${d / it}" }
+
+    /** Ein ganz gekürzter Bruch kleiner als 1. */
+    private fun properFraction(r: Random, denominators: IntRange): Pair<Int, Int> {
+        val d = r.nextInt(denominators.first, denominators.last + 1)
+        return (1 until d).filter { gcf(it, d) == 1 }.let { it[r.nextInt(it.size)] } to d
+    }
+
+    /** Zwei Brüche mit verschiedenen Nennern, deren gemeinsamer Nenner höchstens 40 ist; der größere zuerst. */
+    private fun twoFractions(r: Random): Triple<Pair<Int, Int>, Pair<Int, Int>, Int> {
+        while (true) {
+            val a = properFraction(r, 2..12)
+            val b = properFraction(r, 2..12)
+            val common = a.second * b.second / gcf(a.second, b.second)
+            if (a.second != b.second && common <= 40) return if (a.first * b.second > b.first * a.second) Triple(a, b, common) else Triple(b, a, common)
+        }
+    }
+
+    private fun fractionCalc(level: Int, r: Random): Draft = when (level) {
+        1 -> expandOrReduce(r)
+        2 -> {
+            val (big, small, _) = twoFractions(r)
+            val (x, y) = when (r.nextInt(5)) {
+                0 -> properFraction(r, 2..8).let { (n, d) -> val k = r.nextInt(2, 5); (n to d) to (n * k to d * k) }
+                1, 2 -> big to small
+                else -> small to big
+            }
+            val (a, b) = x
+            val (c, d) = y
+            val common = b * d / gcf(b, d)
+            val left = a * common / b
+            val right = c * common / d
+            val s = sign(left, right)
+            Draft(
+                "$a/$b  ?  $c/$d", s, "Bring beide Brüche auf den gleichen Nenner. $common passt für $b und $d.",
+                "$a/$b $s $c/$d", SIGNS,
+            ).by(
+                "Gemeinsamer Nenner von $b und $d: $common",
+                listOf(Triple(a, b, left), Triple(c, d, right)).filter { it.second != common }.joinToString(" und ") { (n, e, m) -> "$n/$e = $m/$common" },
+                "$left/$common $s $right/$common, also $a/$b $s $c/$d",
+            )
+        }
+        3, 4 -> {
+            val (big, small, common) = twoFractions(r)
+            val plus = level == 3
+            val (x, y) = if (plus && r.nextBoolean()) small to big else big to small
+            val (a, b) = x
+            val (c, d) = y
+            val o = if (plus) "+" else "−"
+            val left = a * common / b
+            val right = c * common / d
+            val n = if (plus) left + right else left - right
+            Draft(
+                "$a/$b $o $c/$d = ?", reduced(n, common), "Bring beide Brüche auf den Nenner $common. Rechne dann nur mit den Zählern.",
+                "$a/$b $o $c/$d = " + result(n, common),
+            ).by(*listOfNotNull(
+                "Gemeinsamer Nenner von $b und $d: $common",
+                listOf(Triple(a, b, left), Triple(c, d, right)).filter { it.second != common }.joinToString(" und ") { (m, e, t) -> "$m/$e = $t/$common" },
+                "$left/$common $o $right/$common = $n/$common",
+                reduceStep(n, common),
+            ).toTypedArray())
+        }
+        5 -> if (r.nextInt(3) == 0) {
+            val (n, d) = properFraction(r, 2..10)
+            val k = r.nextInt(2, 10)
+            Draft(
+                (if (r.nextBoolean()) "$k · $n/$d" else "$n/$d · $k") + " = ?", reduced(k * n, d), "Nur der Zähler wird mal $k genommen. Der Nenner bleibt $d.",
+                "$k · $n/$d = " + result(k * n, d),
+            ).by(*listOfNotNull("Zähler mal $k: $n · $k = ${n * k}", "Der Nenner bleibt $d: ${n * k}/$d", reduceStep(n * k, d)).toTypedArray())
+        } else {
+            val (a, b) = properFraction(r, 2..9)
+            val (c, d) = properFraction(r, 2..9)
+            Draft(
+                "$a/$b · $c/$d = ?", reduced(a * c, b * d), "Rechne Zähler mal Zähler und Nenner mal Nenner. Kürze am Schluss.",
+                "$a/$b · $c/$d = " + result(a * c, b * d),
+            ).by(*listOfNotNull("Zähler mal Zähler: $a · $c = ${a * c}", "Nenner mal Nenner: $b · $d = ${b * d}, also ${a * c}/${b * d}", reduceStep(a * c, b * d)).toTypedArray())
+        }
+        else -> {
+            val whole = r.nextInt(2, 7) to 1
+            val kind = r.nextInt(4)
+            val x = if (kind == 0) whole else properFraction(r, 2..9)
+            val y = if (kind == 1) whole else properFraction(r, 2..9)
+            val (a, b) = x
+            val (c, d) = y
+            val left = if (b == 1) "$a" else "$a/$b"
+            val right = if (d == 1) "$c" else "$c/$d"
+            val turned = if (c == 1) "$d" else "$d/$c"
+            Draft(
+                "$left : $right = ?", reduced(a * d, b * c), "Nimm mal den Kehrwert. Der Kehrwert von $right ist $turned.",
+                "$left : $right = " + result(a * d, b * c),
+            ).by(*listOfNotNull(
+                "Kehrwert von $right: $turned",
+                "Mal statt geteilt: $left · $turned = " + if (b * c == 1) "${a * d}" else "${a * d}/${b * c}",
+                reduceStep(a * d, b * c),
+            ).toTypedArray())
+        }
+    }
+
+    /** „10/12 = 5/6“ oder nur „5/7“, wenn man nicht kürzen kann. */
+    private fun result(n: Int, d: Int): String = listOf(if (d == 1) "$n" else "$n/$d", reduced(n, d)).distinct().joinToString(" = ")
+
+    private fun reduceStep(n: Int, d: Int): String? =
+        gcf(n, d).takeIf { it > 1 && d > 1 }?.let { "Kürzen durch $it: $n/$d = ${reduced(n, d)}" }
+
+    private fun expandOrReduce(r: Random): Draft {
+        val (n, d) = properFraction(r, 2..9)
+        val k = r.nextInt(2, 8)
+        return when (r.nextInt(3)) {
+            0 -> Draft(
+                "$n/$d = ?/${d * k}", "${n * k}", "Von $d auf ${d * k}: mal wie viel? Nimm den Zähler genauso oft.", "$n/$d = ${n * k}/${d * k}",
+            ).by("Der Nenner wird mal $k genommen: $d · $k = ${d * k}", "Der Zähler auch: $n · $k = ${n * k}")
+            1 -> Draft(
+                "${n * k}/${d * k} = ?/$d", "$n", "Von ${d * k} auf $d: durch wie viel? Teile den Zähler genauso.", "${n * k}/${d * k} = $n/$d",
+            ).by("Der Nenner wird durch $k geteilt: ${d * k} : $k = $d", "Der Zähler auch: ${n * k} : $k = $n")
+            else -> {
+                val (much, part) = listOf(4 to 2, 6 to 2, 6 to 3, 8 to 2, 8 to 4, 9 to 3)[r.nextInt(6)] // nur zum Teil gekürzt bleibt [part]
+                val wrong = if (n + 1 < d && gcf(n + 1, d) == 1) "${n + 1}/$d" else "$n/${d + 1}"
+                Draft(
+                    "Kürze ${n * much}/${d * much} so weit wie möglich.", "$n/$d", "Such die größte Zahl, durch die du Zähler und Nenner teilen kannst.",
+                    "${n * much}/${d * much} = $n/$d", listOf("$n/$d", "${n * part}/${d * part}", wrong).shuffled(r),
+                ).by("Größte Zahl, die in ${n * much} und ${d * much} passt: $much", "${n * much} : $much = $n und ${d * much} : $much = $d, also $n/$d")
+            }
+        }
     }
 
     // --- Zahlen vergleichen ---
