@@ -23,6 +23,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
 - **🗺️ Abenteuer:** ein Spiel mit eigener Welt für jedes Thema der Volksschule (weitere folgen). Das eigene
   Tier läuft mit jeder richtigen Antwort weiter bis ans Ziel, ohne Uhr und ohne Verlieren. Am Ziel gibt es einen Sticker fürs Album.
+- **🃏 Memory:** Aufgabe und Ergebnis gehören zusammen, z. B. 3 × 4 und 12. Für Malnehmen, Teilen, Plus und Minus und
+  die Uhrzeit, mit eigenem Rekord. Ein falsches Paar zählt nicht als Rechenfehler.
 - **💪 „Das hast du geschafft“:** Nach der Runde steht dort, was besser geworden ist, z. B. „Diese Aufgaben kannst du jetzt: 7 × 8“.
 - **📊 Fortschritts-Tafel:** alle Aufgaben als 10×10-Tafel – grün = sitzt (3× hintereinander richtig), gelb = wackelt noch, rot = schwierig, grau = noch nicht geübt.
 - **🎯 Tagesziel & 🔥 Serie:** 2 Runden pro Tag; die Serie zählt die Tage, an denen das Ziel geschafft wurde.

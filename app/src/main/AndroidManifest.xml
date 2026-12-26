@@ -45,6 +45,10 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".MemoryActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".StickersActivity"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
