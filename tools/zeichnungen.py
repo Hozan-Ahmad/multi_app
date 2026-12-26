@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_calendar': ['M4,6 L20,6 L20,20 L4,20 Z M4,10.8 L20,10.8', 'M8.5,3.5 L8.5,7 M15.5,3.5 L15.5,7', 'M8.5,15.3 L8.5,15.31 M12,15.3 L12,15.31 M15.5,15.3 L15.5,15.31'],
     'ic_shapes': [circle(7.5, 16.5, 4), 'M14,12.5 L21,12.5 L21,20.5 L14,20.5 Z', 'M12,3 L17,9.5 L7,9.5 Z'],
     'ic_weight': ['M7,9 L17,9 L20,20 L4,20 Z', circle(12, 6, 2.8)],
     'ic_long_divide': ['M12,4.6 L12,4.61 M12,11 L12,11.01', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
@@ -454,6 +455,20 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_party': [fill(rect(0, 0, 360, 120), '#E4DBFB'), fill('M0,60 Q90,42 180,60 Q270,44 360,58 V120 H0 Z', '#BFE3A6'), fill(rect(0, 80, 360, 40), '#8CCB74')]
+                   + tree(16, 86, .85) + tree(270, 86, .8, '#7CCB72', '#5DBB6A')
+                   # Wimpelkette
+                   + [line('M0,8 Q90,34 180,12 Q270,34 360,8', '#5B6B95', 1.6)]
+                   + [fill(f'M{x - 6},{y} h12 l-6,12 Z', c) for x, y, c in ((24, 14, '#D6336C'), (50, 19.5, '#2C6FD1'), (78, 22, YEL), (106, 21, '#2B8A3E'), (134, 17.5, '#E07B00'), (160, 14, '#7C6BD6'),
+                                                                            (204, 15, '#2C6FD1'), (230, 19.5, '#D6336C'), (258, 21.5, '#2B8A3E'), (286, 21, YEL), (314, 17.5, '#7C6BD6'), (340, 12.5, '#E07B00'))]
+                   + balloon(56, 58, '#D6336C') + balloon(70, 50, '#2C6FD1') + balloon(82, 60, '#F2B632')
+                   # Tisch mit Geschenken
+                   + [line('M112,72 V88 M172,72 V88', '#8A5A33', 4), fill(rect(104, 66, 76, 9), W), fill(' '.join(f'M{x},75 h12.6 q-6.3,8 -12.6,0 Z' for x in (104, 116.7, 129.4, 142, 154.7, 167.4)), W),
+                      fill(rect(112, 48, 20, 18), '#7C6BD6'), fill(rect(120, 48, 4, 18), YEL), line('M122,48 q-7,-8 -8,-1 M122,48 q7,-8 8,-1', '#E0A100', 2),
+                      fill(rect(138, 54, 15, 12), '#D6336C'), fill(rect(144, 54, 3.4, 12), W), fill(rect(158, 50, 14, 16), '#2B8A3E'), fill(rect(158, 56, 14, 3.4), YEL)]
+                   # Limo und Hocker
+                   + [fill(rect(206, 72, 22, 4), '#A9764A'), line('M210,76 V88 M224,76 V88', '#8A5A33', 3), box('M211,58 H223 L221,72 H213 Z', '#FFD98A', '#E0A100', 1.4), line('M218,60 L221,50', '#D6336C', 2)]
+                   + way,
     'world_playroom': [fill(rect(0, 0, 360, 120), '#FFF0DA'), fill(' '.join(rect(x, 0, 12, 82) for x in range(0, 360, 24)), '#FFE7C7'), fill(rect(0, 82, 360, 38), '#D9A066'), line('M0,82 H360', W, 4)]
                       # Fenster
                       + [box(rect(96, 10, 46, 38), SKY, '#A9764A', 3), fill(circle(130, 20, 5), YEL), fill('M97.5,46.5 V38 Q108,30 119,38 Q130,32 140.5,38 V46.5 Z', '#9ED58A'), line('M119,10 V48 M96,29 H142', '#A9764A', 2)]
@@ -580,6 +595,10 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_cake': [line('M20,20 V12 M32,18 V10 M44,20 V12', '#2C6FD1', 3), fill(' '.join(f'M{x},{y} q3.6,4.4 0,7 q-3.6,-2.6 0,-7 Z' for x, y in ((20, 4.5), (32, 2.5), (44, 4.5))), '#F28C28'),
+                  box('M13,22 A3,3 0 0,1 16,19 H48 A3,3 0 0,1 51,22 V38 H13 Z', '#F9C6DA', '#A61E4D', 2), fill('M14,22 Q14,20 16,20 H48 Q50,20 50,22 V26 Q47,31 44,26 Q41,32 38,26 Q35,31 32,26 Q29,32 26,26 Q23,31 20,26 Q17,30 14,26 Z', W),
+                  box('M6,41 A3,3 0 0,1 9,38 H55 A3,3 0 0,1 58,41 V58 H6 Z', '#C58A4E', '#7B4F2C', 2), fill('M7,41 Q7,39 9,39 H55 Q57,39 57,41 V44 Q53.5,50 50,44 Q46.5,50 43,44 Q39.5,50 36,44 Q32.500,50 29,44 Q25.5,50 22,44 Q18.5,50 15,44 Q11,50 7,44 Z', '#F9C6DA'),
+                  fill(' '.join(circle(x, 53, 1.8) for x in (13, 22.5, 32, 41.5, 51)), YEL), line('M2,60 H62', '#8794B5', 3.4)],
     'goal_teddy': [box(' '.join(circle(x, 9, 6.5) for x in (18, 46)), '#C58A4E', '#7B4F2C', 2), fill(' '.join(circle(x, 9.5, 3.2) for x in (18, 46)), '#F3D3A6'),
                    box(ellipse(13, 42, 6, 9.5) + ' ' + ellipse(51, 42, 6, 9.5), '#C58A4E', '#7B4F2C', 2), box(ellipse(32, 46, 16, 15), '#C58A4E', '#7B4F2C', 2), fill(ellipse(32, 47, 9.5, 10), '#F3D3A6'),
                    box(circle(20, 57, 6.3) + ' ' + circle(44, 57, 6.3), '#C58A4E', '#7B4F2C', 2), fill(circle(20, 57, 3) + ' ' + circle(44, 57, 3), '#F3D3A6'),
@@ -714,7 +733,8 @@ if '--welten' in sys.argv:
                                         ('world_winter', 'goal_snowman', 'Schriftlich multiplizieren: Winterland', 'Schneemann'),
                                         ('world_knights', 'goal_castle', 'Schriftlich dividieren: Ritterland', 'Burg'),
                                         ('world_zoo', 'goal_elephant', 'Gewichte: Zoo', 'Elefant'),
-                                        ('world_playroom', 'goal_teddy', 'Formen: Kinderzimmer', 'Teddybär')]:
+                                        ('world_playroom', 'goal_teddy', 'Formen: Kinderzimmer', 'Teddybär'),
+                                        ('world_party', 'goal_cake', 'Kalender: Geburtstagsfest', 'Torte')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

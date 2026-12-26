@@ -28,7 +28,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     WRITTEN_TIMES("Schriftlich multiplizieren", "⛄", "×", "stars_wmul_", 6),
     WRITTEN_DIVIDE("Schriftlich dividieren", "🏰", ":", "stars_wdiv_", 6),
     WEIGHTS("Gewichte", "🐘", "kg", "stars_gewicht_", 6),
-    SHAPES("Formen", "🔺", "", "stars_formen_", 6);
+    SHAPES("Formen", "🔺", "", "stars_formen_", 6),
+    CALENDAR("Kalender", "📅", "", "stars_kalender_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -38,7 +39,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         this == FRACTIONS || this == PERCENT || this == CLOCK || this == MONEY ||
         this == AREA || this == METERS || this == NEGATIVES || this == PYTHAGORAS || this == COMPARE ||
         this == DOUBLES || this == REMAINDER || this == LARGE_NUMBERS || this == WRITTEN_TIMES || this == WRITTEN_DIVIDE ||
-        this == WEIGHTS || this == SHAPES
+        this == WEIGHTS || this == SHAPES || this == CALENDAR
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -68,6 +69,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         COMPARE -> COMPARE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DOUBLES -> DOUBLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        CALENDAR -> CALENDAR_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         SHAPES -> SHAPE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         WEIGHTS -> WEIGHT_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         WRITTEN_DIVIDE -> WRITTEN_DIVIDE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -97,6 +99,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val COMPARE_LEVELS = listOf("Wo sind mehr?", "Bis 10", "Bis 20", "Kleinste und größte Zahl", "Nachbarzahlen", "Erst rechnen")
         val DOUBLE_LEVELS = listOf("Verdoppeln mit Bild", "Halbieren mit Bild", "Verdoppeln", "Halbieren", "Gerade oder ungerade?", "Fast verdoppelt")
         val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
+        val CALENDAR_LEVELS = listOf("Wochentage", "Monate", "Der wievielte Monat?", "Wie viele Tage?", "Wochen und Tage", "Mit Datum rechnen")
         val SHAPE_LEVELS = listOf("Formen erkennen", "Ecken zählen", "Formen zählen", "Muster fortsetzen", "Was passt nicht?", "Formen im Alltag")
         val WEIGHT_LEVELS = listOf("Schätzen", "Kilogramm und Gramm", "Dekagramm", "Auf 1\u00A0kg ergänzen", "Vergleichen", "Textaufgaben")
         val WRITTEN_DIVIDE_LEVELS = listOf("Mit Nullen", "Zerlegen", "Stelle für Stelle", "Mit Übertrag", "Mit Rest", "Durch Zehnerzahl")

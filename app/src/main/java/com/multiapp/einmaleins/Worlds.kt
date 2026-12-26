@@ -16,6 +16,7 @@ object Worlds {
         World(Op.CLOCK, R.drawable.world_station, R.drawable.goal_train, "Zug", "am Zug"),
         World(Op.MONEY, R.drawable.world_market, R.drawable.goal_stand, "Marktstand", "am Marktstand"),
         World(Op.METERS, R.drawable.world_building, R.drawable.goal_crane, "Kran", "am Kran"),
+        World(Op.CALENDAR, R.drawable.world_party, R.drawable.goal_cake, "Torte", "bei der Torte"),
         World(Op.PLUS_MINUS_1000, R.drawable.world_space, R.drawable.goal_rocket, "Rakete", "an der Rakete"),
         World(Op.REMAINDER, R.drawable.world_fair, R.drawable.goal_wheel, "Riesenrad", "am Riesenrad"),
         World(Op.WEIGHTS, R.drawable.world_zoo, R.drawable.goal_elephant, "Elefant", "beim Elefanten"),
