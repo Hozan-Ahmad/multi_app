@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="270dp"
+    android:viewportWidth="360" android:viewportHeight="270">
+    <path
+        android:pathData="M28,22 h74 v66 h-74 Z"
+        android:fillColor="#BFE6FF"
+        android:strokeColor="#A9713F"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M76,40 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 Z"
+        android:fillColor="#FFC53D" />
+    <path
+        android:pathData="M38.4,48 a5.6000000000000005,5.6000000000000005 0 1,0 11.200000000000001,0 a5.6000000000000005,5.6000000000000005 0 1,0 -11.200000000000001,0 Z M44.0,44.8 a7.2,7.2 0 1,0 14.4,0 a7.2,7.2 0 1,0 -14.4,0 Z M53.6,48 a5.6000000000000005,5.6000000000000005 0 1,0 11.200000000000001,0 a5.6000000000000005,5.6000000000000005 0 1,0 -11.200000000000001,0 Z M44,48 v5.6000000000000005 h15.200000000000001 v-5.6000000000000005 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M31,85 V74 Q50,62 68,74 Q84,64 99,72 V85 Z"
+        android:fillColor="#8CCB8A" />
+    <path
+        android:pathData="M65,24 V86 M30,56 H100"
+        android:strokeColor="#A9713F"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M22,88 h86 v6 h-86 Z"
+        android:fillColor="#C98A4B"
+        android:strokeColor="#8A5A33"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M0,180 h360 v7 h-360 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M0,187 H360"
+        android:strokeColor="#B98A56"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

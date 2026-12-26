@@ -2,7 +2,7 @@
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
 Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
-mit --welten datei.html eine Seite mit den Welten der Abenteuer.
+mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers.
 """
 import math, os, sys
 
@@ -883,6 +883,68 @@ ANKER = {
 
 
 # --- Übersicht zum Prüfen ---
+# --- Zimmer des Tiers: 360 × 270, Wand bis 186. Plätze (x, y, Breite, Höhe) wie RoomSlot in Room.kt ---
+PLACES = {'wall': (0, 0, 360, 186), 'picture': (128, 18, 104, 74), 'shelf': (266, 64, 88, 140), 'bed': (6, 108, 136, 100), 'lamp': (226, 84, 36, 118),
+          'rug': (90, 208, 180, 54), 'plant': (8, 206, 48, 62), 'toy': (286, 204, 66, 58)}
+BOOKS = ['#D6336C', '#2C6FD1', '#F2B632', '#2FA08F', '#6C3FD1', '#F28C28']
+
+
+def books(x, y, heights, start=0):
+    return [fill(rect(x + 9 * i, y - h, 8, h), BOOKS[(start + i) % 6]) for i, h in enumerate(heights)]
+
+
+def bead(cx, cy, rx, ry, colors):  # ineinander liegende Ringe
+    return [fill(ellipse(cx, cy, rx * (1 - i / len(colors)), ry * (1 - i / len(colors))), c) for i, c in enumerate(colors)]
+
+
+room = {
+    'room_base': [fill(rect(0, 0, 360, 186), '#FFEFD9'), fill(rect(0, 186, 360, 84), '#D9A871'), line('M0,206 H360 M0,230 H360 M0,254 H360', '#C08F58', 1.6),
+                  line('M70,188 V206 M190,188 V206 M300,188 V206 M30,206 V230 M130,206 V230 M250,206 V230 M80,230 V254 M210,230 V254 M320,230 V254 M150,254 V270 M280,254 V270', '#C08F58', 1.6)],
+    'room_window': [box(rect(28, 22, 74, 66), '#BFE6FF', '#A9713F', 5), fill(circle(84, 40, 8), YEL), cloud(44, 48, .8), fill('M31,85 V74 Q50,62 68,74 Q84,64 99,72 V85 Z', '#8CCB8A'),
+                    line('M65,24 V86 M30,56 H100', '#A9713F', 3.4), box(rect(22, 88, 86, 6), '#C98A4B', '#8A5A33', 1.6), fill(rect(0, 180, 360, 7), '#FFFFFF'), line('M0,187 H360', '#B98A56', 2)],
+}
+furniture = {
+    'room_basket': ('bed', [box('M8,66 Q8,46 68,46 Q128,46 128,66 L120,92 Q68,102 16,92 Z', '#C98A4B', '#8A5A33', 2.4), box(ellipse(68, 66, 54, 14), '#F7B7CF', '#D6336C', 2),
+                            fill(ellipse(68, 64, 38, 7), '#FCDCE8'), line('M14,80 Q68,96 122,80 M34,86 V94 M56,89 V97 M80,89 V97 M102,86 V94', '#8A5A33', 2)]),
+    'room_bed': ('bed', [box(rect(6, 26, 11, 70), '#A9713F', '#6E4524', 2), box(rect(120, 48, 10, 48), '#A9713F', '#6E4524', 2), box(rect(16, 66, 105, 20), '#C98A4B', '#6E4524', 2),
+                         box(rect(17, 52, 104, 17), W, '#9FB0DC', 1.6), box('M20,54 Q18,40 32,41 H42 Q52,41 49,54 Z', '#EAF1FF', '#9FB0DC', 1.6), box('M50,48 H120 V78 Q86,84 50,78 Z', '#5B8DEF', '#1C3AA6', 2),
+                         fill(' '.join(small_star(x, y, 5) for x, y in ((64, 62), (84, 68), (104, 60))), YEL), fill(circle(11.5, 24, 6) + ' ' + circle(125, 46, 5.5), YEL)]),
+    'room_ship_bed': ('bed', [line('M70,68 V6', '#7B4F2C', 4), box('M74,10 Q104,24 100,54 H74 Z', W, '#9FB0DC', 1.8), fill('M74,24 Q90,24 98,30 L100,40 H74 Z', '#E0455A'), box('M66,16 Q46,28 44,54 H66 Z', W, '#9FB0DC', 1.8),
+                              fill('M70,4 H90 L84,9 L90,14 H70 Z', INK), box('M4,56 L22,64 H116 L132,54 Q128,90 106,96 H32 Q10,92 4,56 Z', '#B9713A', '#6E4524', 2.4), line('M12,74 H124 M20,86 H116', '#6E4524', 1.6),
+                              box(rect(26, 57, 86, 10), '#5B8DEF', '#1C3AA6', 1.8), fill(ellipse(38, 57, 11, 5), W), *[box(circle(x, 79, 5), '#BFE6FF', YEL2, 2) for x in (44, 68, 92)]]),
+    'room_round_rug': ('rug', bead(90, 27, 88, 25, ['#2C6FD1', '#EAF1FF', '#5B8DEF', '#EAF1FF'])),
+    'room_rainbow_rug': ('rug', bead(90, 27, 88, 25, ['#E0455A', '#F28C28', YEL, '#4FB477', '#3FA3DB', '#8A63D2'])),
+    'room_lamp': ('lamp', [fill('M6,34 L30,34 L36,112 H0 Z', '#33FFD966'), line('M18,34 V110', '#54678C', 3.4), box('M9,6 H27 L34,36 H2 Z', YEL, YEL2, 2), box(ellipse(18, 111, 13, 4.5), '#54678C', '#2F3D60', 1.6)]),
+    'room_moon_lamp': ('lamp', [fill(circle(18, 26, 17.5), '#44FFE9A3'), line('M18,40 V110', '#6A5BD0', 3.4), box('M23,8 A18,18 0 1,0 33,36 A15,15 0 0,1 23,8 Z', '#FFE9A3', YEL2, 1.8), box(ellipse(18, 111, 13, 4.5), '#6A5BD0', '#3D3192', 1.6),
+                                line('M28,18 V24', '#6A5BD0', 1.2), fill(small_star(28, 27, 4), YEL)]),
+    'room_bookshelf': ('shelf', [box(rect(4, 6, 80, 130), '#C98A4B', '#6E4524', 2.6), fill(rect(9, 11, 70, 34) + ' ' + rect(9, 51, 70, 34) + ' ' + rect(9, 91, 70, 40), '#8A5A33'),
+                                 *books(11, 45, [26, 30, 22, 28]), *books(28, 85, [28, 22, 30, 26, 24], 2), *books(11, 131, [30, 34, 28], 4),
+                                 fill(circle(64, 37, 8), '#3FA3DB'), fill('M58,33 q6,-5 9,0 q-1,6 -6,5 Z', '#4FB477'), fill(rect(60, 44, 8, 2), YEL2), box(rect(46, 108, 28, 23), '#F2B632', '#B97A00', 1.6), line('M46,117 H74', '#B97A00', 1.6)]),
+    'room_aquarium': ('shelf', [box(rect(6, 92, 76, 44), '#A9713F', '#6E4524', 2.4), line('M44,94 V134', '#6E4524', 2), fill(circle(38, 114, 2.4) + ' ' + circle(50, 114, 2.4), YEL), box(rect(4, 34, 80, 58), '#8FD8F2', '#3B6EA8', 2.8),
+                                fill(rect(6, 36, 76, 8), '#DDF4FC'), fill('M6,90 V82 Q24,76 44,82 Q64,86 82,80 V90 Z', '#F0D08A'), weed(16, 84, 28, '#3F9A6B'), weed(74, 84, 22, '#3F9A6B'),
+                                *fish(34, 60, .9, '#F28C28', '#A64B08'), *fish(58, 72, .7, '#D6336C', '#8C1656'), line(circle(54, 54, 2) + ' ' + circle(58, 48, 1.5) + ' ' + circle(24, 52, 1.8), W, 1.3)]),
+    'room_sun_picture': ('picture', [box(rect(5, 5, 94, 64), '#BFE6FF', YEL2, 6), fill('M8,66 V50 Q34,34 56,50 Q78,38 96,48 V66 Z', '#6FBF73'), fill(circle(72, 26, 10), YEL),
+                                     line('M72,11 V13 M58,26 H56 M88,26 H86 M62,16 l-1.5,-1.500 M83,16 l1.5,-1.500', YEL, 2.4), box(rect(24, 38, 18, 16), W, '#8A5A33', 1.4), fill('M21,39 L33,28 L45,39 Z', '#E0455A')]),
+    'room_map': ('picture', [box(rect(4, 6, 96, 62), '#9AD3F0', '#8A5A33', 4), fill('M12,18 Q26,10 38,18 L32,30 L26,34 L20,26 Z M30,38 Q40,38 40,46 L34,60 L29,48 Z', '#5DBB6A'),
+                             fill('M50,18 Q60,12 66,18 L62,28 H52 Z M52,32 Q64,30 68,38 L60,56 L54,44 Z', '#F2B632'), fill('M68,16 Q84,10 94,20 L88,34 L78,38 L70,28 Z M80,48 Q90,44 93,52 L86,58 Z', '#E9782A'),
+                             line('M36,24 Q48,10 60,40', '#E03A4E', 1.8), fill(circle(36, 24, 2.6) + ' ' + circle(60, 40, 2.6), '#E03A4E')]),
+    'room_stripes': ('wall', [fill(rect(0, 0, 360, 186), '#D6F1EC')] + [fill(' '.join(rect(x, 0, 18, 186) for x in range(0, 360, 36)), '#B8E3DA')]),
+    'room_stars': ('wall', [fill(rect(0, 0, 360, 186), '#3A3F8F'), fill(' '.join(small_star(12 + 40 * i + (20 if r % 2 else 0), 16 + 30 * r, 5 if (i + r) % 3 else 8) for r in range(6) for i in range(9)), '#FFE08A')]),
+    'room_flower': ('plant', [line('M24,42 V20', '#3F9A6B', 3), fill('M24,34 Q12,32 10,24 Q22,22 24,34 Z M24,38 Q36,36 38,28 Q26,26 24,38 Z', '#5DBB6A'),
+                              fill(' '.join(circle(24 + 8.5 * math.cos(k * math.pi / 3), 14 + 8.5 * math.sin(k * math.pi / 3), 5) for k in range(6)), '#F06A9B'), fill(circle(24, 14, 5.4), YEL), box('M10,40 H38 L34,60 H14 Z', '#E9782A', '#A64B08', 2)]),
+    'room_cactus': ('plant', [box('M17,44 V16 Q17,6 24,6 Q31,6 31,16 V44 Z', '#4FB477', '#23764A', 2), box('M17,32 H11 Q6,32 6,26 V22 Q6,18 9,18 Q12,18 12,22 V26 H17 Z M31,28 H36 V20 Q36,16 39,16 Q42,16 42,20 V28 Q42,34 36,34 H31 Z', '#4FB477', '#23764A', 1.8),
+                              line('M24,14 V17 M24,23 V26 M24,32 V35', W, 1.6), fill(circle(24, 5, 4), '#F06A9B'), box('M10,42 H38 L34,60 H14 Z', '#3FA3DB', '#1C5F8A', 2)]),
+    'room_ball': ('toy', [fill(ellipse(33, 53, 20, 4), '#33000000'), box(circle(33, 32, 21), W, '#8794B5', 2), fill('M33,32 L33,11 A21,21 0 0,1 51.2,21.500 Z M33,32 L51.2,42.500 A21,21 0 0,1 33,53 Z M33,32 L14.8,42.500 A21,21 0 0,1 14.8,21.500 Z', '#E03A4E'), fill(circle(33, 32, 4.500), YEL)]),
+    'room_train': ('toy', [box(rect(6, 26, 24, 20), '#2C6FD1', '#1C3AA6', 2), fill(rect(11, 31, 13, 8), '#DDF4FC'), box(rect(4, 20, 28, 6), YEL, YEL2, 1.6), box(rect(30, 32, 26, 14), '#E0455A', '#8C1F30', 2), box(rect(43, 20, 8, 12), INK, '#0D1433', 1),
+                           fill(circle(48, 12, 4) + ' ' + circle(56, 7, 3), '#C9D5EE'), *[box(circle(x, 49, 5.500), YEL, YEL2, 2) for x in (14, 30, 48)]]),
+}
+# Regenbogen, Wasserpflanzen und Fische kommen teils als Liste, teils einzeln zurück.
+furniture = {n: (p, [q for d in ds for q in (d if isinstance(d, list) else [d])]) for n, (p, ds) in furniture.items()}
+for name, parts in room.items(): write(name, 360, parts, height=270)
+for name, (place, parts) in furniture.items(): write(name, PLACES[place][2], parts, height=PLACES[place][3])
+write('coin', 24, [box(circle(12, 12, 10), YEL, YEL2, 2), fill(small_star(12, 12.3, 6), '#FFF0C7')])
+
+
 def svg_paths(parts):
     out = []
     for p in parts:
@@ -971,4 +1033,22 @@ if '--welten' in sys.argv:
         f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:20px;background:#EEF4FF;font:bold 16px sans-serif;color:#1B2559}h2{margin:14px 0 8px}'
                 '.reihe{display:flex;gap:14px;align-items:center}.welt{width:480px;border-radius:20px;display:block}.sticker{width:110px;text-align:center}</style>' + rows)
 
-print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests), 'Bilder')
+
+def furnished(names, animal, wear, color):
+    s = '<svg viewBox="0 0 360 270" class="zimmer">' + svg_paths(room['room_base'])
+    for place in PLACES:
+        for n in names:
+            if furniture[n][0] == place: s += f'<g transform="translate{PLACES[place][:2]}">{svg_paths(furniture[n][1])}</g>'
+        if place == 'wall': s += svg_paths(room['room_window'])
+    return s + f'<svg x="135" y="150" width="90" height="90">{dressed(animal, wear, color)}</svg></svg>'
+
+
+if '--zimmer' in sys.argv:
+    first = ['room_basket', 'room_round_rug', 'room_lamp', 'room_bookshelf', 'room_sun_picture', 'room_stripes', 'room_flower', 'room_ball']
+    second = ['room_ship_bed', 'room_rainbow_rug', 'room_moon_lamp', 'room_aquarium', 'room_map', 'room_stars', 'room_cactus', 'room_train']
+    third = ['room_bed', 'room_round_rug', 'room_aquarium']
+    rows = furnished([], 'animal_fox', [], '#FFE6D3') + furnished(first, 'animal_penguin', ['wear_party_hat'], '#DCE9F7') + furnished(second, 'animal_frog', ['wear_crown'], '#D6F5E3') + furnished(third, 'animal_panda', [], '#DCE6FB')
+    with open(sys.argv[sys.argv.index('--zimmer') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:12px;background:#EEF4FF}.zimmer{width:620px;border-radius:24px;margin:6px}</style>' + rows)
+
+print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 1, 'Bilder')

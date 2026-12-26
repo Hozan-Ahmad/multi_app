@@ -36,6 +36,23 @@ class Progress(context: Context) {
         return count
     }
 
+    // --- Zimmer des Tiers ---
+
+    fun room(): Room = Room(
+        // Beim ersten Mal gibt es Startgeld; fest wird es mit der ersten Runde oder dem ersten Kauf.
+        coins = if (prefs.contains("coins")) prefs.getInt("coins", 0) else Room.startCoins(totalStars()),
+        owned = Room.parse(prefs.getString("room_owned", null)),
+        placed = Room.parse(prefs.getString("room_placed", null)),
+    )
+
+    fun saveRoom(room: Room) {
+        prefs.edit()
+            .putInt("coins", room.coins)
+            .putString("room_owned", Room.format(room.owned))
+            .putString("room_placed", Room.format(room.placed))
+            .apply()
+    }
+
     // --- Memory ---
 
     /** Die wenigsten Versuche, mit denen das Kind das Memory dieses Themas geschafft hat; null = noch nie gespielt. */
@@ -114,15 +131,18 @@ class Progress(context: Context) {
         lastPauseDay = prefs.getLong("goal_pause", DailyGoal.NO_PAUSE),
     )
 
-    /** Zählt eine fertige Runde; gibt den neuen Stand zurück. */
+    /** Zählt eine fertige Runde und gibt Münzen dafür; gibt den neuen Stand zurück. */
     fun roundFinished(): DailyGoal {
-        val goal = dailyGoal().onRoundFinished(today())
+        val before = dailyGoal()
+        val goal = before.onRoundFinished(today())
+        val justReached = !before.goalReached(today()) && goal.goalReached(today())
         prefs.edit()
             .putLong("goal_day", goal.day)
             .putInt("goal_rounds", goal.roundsToday)
             .putLong("goal_last", goal.lastGoalDay)
             .putInt("goal_streak", goal.streak)
             .putLong("goal_pause", goal.lastPauseDay)
+            .putInt("coins", room().coins + Room.earned(justReached))
             .apply()
         return goal
     }

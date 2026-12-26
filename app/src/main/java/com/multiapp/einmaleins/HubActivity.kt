@@ -69,6 +69,7 @@ class HubActivity : Activity() {
         val album = Worlds.album(profile.grade) { progress.stickers(it) }
         val stickers = if (album.isEmpty()) null else stickerCard(album, album.count { progress.stickers(it.op) > 0 })
         if (!calm && stickers != null) root.addView(stickers, fullWidth(16))
+        if (!calm) root.addView(roomCard("Mein Zimmer", Room.coinsText(progress.room().coins)), fullWidth(16))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
         val (own, review) = Topics.forGrade(profile.grade)
