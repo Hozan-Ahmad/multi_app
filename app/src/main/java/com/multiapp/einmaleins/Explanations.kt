@@ -387,6 +387,33 @@ object Explanations {
         tryIt = TryIt("10 % von 200 € = ?", listOf(2, 20, 190), 20, "Richtig! 200 : 10 = 20, also 20 €.", "Fast! 10 % ist ein Zehntel: 200 : 10 = 20 €."),
     )
 
+    val EVERYDAY = Explanation(
+        steps = listOf(
+            Step(
+                "Zuerst für 1",
+                Picture.Cards(listOf("3" to "4,50", "1" to "1,50", "5" to "7,50")),
+                listOf(p("5 · 1,50 = "), c("7,50")),
+                "3 Hefte kosten 4,50\u00A0€. Was kosten 5? Rechne **zuerst den Preis für 1** aus: 4,50\u00A0:\u00A03\u00A0=\u00A01,50. Dann mal 5.",
+                listOf("**Rezepte:** zuerst für 1 Person", "**Angebote:** bei beiden den Preis für 1 vergleichen"),
+            ),
+            Step(
+                "Rabatt",
+                Picture.HundredGrid(20),
+                listOf(p("60 − 12 = "), c("48")),
+                "Eine Jacke kostet 60\u00A0€ und es gibt **20\u00A0% Rabatt**. 20\u00A0% von 60 sind 12. Du zahlst also 48\u00A0€.",
+            ),
+            Step(
+                "Fest und dazu",
+                Picture.Cards(listOf("A" to "13 €", "B" to "15 €")),
+                listOf(p("5 + 4 · 2 = "), c("13")),
+                "Tarif A kostet 5\u00A0€ im Monat und 2\u00A0€ pro GB. Bei 4\u00A0GB sind das 13\u00A0€. Tarif B kostet immer 15\u00A0€.",
+                listOf("**Fest:** zahlst du immer", "**Dazu:** hängt davon ab, wie viel du brauchst"),
+            ),
+        ),
+        merke = listOf("Rechne zuerst für 1, dann mal.", "Rabatt ausrechnen und vom Preis abziehen.", "Erst rechnen, dann vergleichen."),
+        tryIt = TryIt("4 Semmeln kosten 2 €. Wie viel Euro kosten 10 Semmeln?", listOf(5, 8, 20), 5, "Richtig! 1 Semmel kostet 0,50 €, 10 kosten 5 €.", "Fast! 1 Semmel kostet 0,50 €. 10 · 0,50 = 5 €."),
+    )
+
     val ANGLES = Explanation(
         steps = listOf(
             Step(
