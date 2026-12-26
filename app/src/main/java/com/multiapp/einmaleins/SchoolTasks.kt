@@ -40,9 +40,9 @@ data class SchoolTask(
     override val key: String get() = "t|${op.name}|$level|$seed"
     override fun hint(): String = tip
 
-    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen. */
+    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen; beim Vergleichen schon. */
     override val review: String get() = when {
-        picture != Picture.None -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
+        picture != Picture.None && op != Op.COMPARE -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
         op == Op.GEOMETRY -> "$question → $answer"
         op == Op.PYTHAGORAS && choices != null ->
             question.substringAfter("Seiten ").substringBefore(". Ist") + if (answer == "Ja") ": rechtwinklig" else ": nicht rechtwinklig"
@@ -107,6 +107,7 @@ object SchoolTasks {
             Op.METERS -> meters(level, r)
             Op.NEGATIVES -> negatives(level, r)
             Op.PYTHAGORAS -> pythagoras(level, r)
+            Op.COMPARE -> compare(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -127,6 +128,7 @@ object SchoolTasks {
         Op.AREA -> 13
         Op.METERS -> 14
         Op.NEGATIVES -> 15
+        Op.COMPARE -> 17
         else -> 16
     }
 
@@ -228,6 +230,77 @@ object SchoolTasks {
             "${a.first}/${a.second}  ?  ${b.first}/${b.second}", sign, tip,
             "${a.first}/${a.second} $sign ${b.first}/${b.second}", listOf("<", "=", ">"),
         )
+    }
+
+    // --- Zahlen vergleichen ---
+
+    private val SIGNS = listOf("<", "=", ">")
+    private fun sign(a: Int, b: Int) = SIGNS[a.compareTo(b) + 1]
+
+    private fun compare(level: Int, r: Random): Draft = when (level) {
+        1 -> {
+            val a = r.nextInt(1, 11)
+            val b = if (r.nextInt(5) == 0) a else r.nextInt(1, 11)
+            val answer = if (a > b) "Links" else if (a < b) "Rechts" else "Gleich viele"
+            Draft(
+                "Wo sind mehr Punkte?", answer, "Zähl die Punkte links. Zähl dann die Punkte rechts.",
+                if (a == b) "Gleich viele: links $a und rechts $b" else "$answer: ${maxOf(a, b)} ist mehr als ${minOf(a, b)}",
+                listOf("Links", "Gleich viele", "Rechts"), Picture.TwoGroups(a, b),
+            )
+        }
+        2, 3 -> {
+            val big = if (level == 2) r.nextInt(1, 11) else r.nextInt(11, 21)
+            val small = when {
+                r.nextInt(5) == 0 -> big
+                level == 3 && big > 11 && r.nextInt(3) > 0 -> r.nextInt(10, big)
+                else -> r.nextInt(0, minOf(big, 11))
+            }
+            val (a, b) = if (r.nextBoolean()) big to small else small to big
+            Draft("$a  ?  $b", sign(a, b), compareTip(small, big), "$a ${sign(a, b)} $b", SIGNS)
+        }
+        4 -> {
+            val n = (0..if (r.nextBoolean()) 10 else 20).shuffled(r).take(3)
+            val sorted = n.sorted()
+            val largest = r.nextBoolean()
+            Draft(
+                "Welche Zahl ist am ${if (largest) "größten" else "kleinsten"}?", "${if (largest) sorted[2] else sorted[0]}",
+                "Vergleiche zuerst ${n[0]} und ${n[1]}. Die ${if (largest) "größere" else "kleinere"} Zahl vergleichst du dann mit ${n[2]}.",
+                "${if (largest) sorted[2] else sorted[0]}, denn ${sorted.joinToString(" < ")}", n.map { "$it" },
+            )
+        }
+        5 -> {
+            val n = r.nextInt(1, 20)
+            when (r.nextInt(3)) {
+                0 -> Draft("Welche Zahl kommt zwischen ${n - 1} und ${n + 1}?", "$n", "Zähl von ${n - 1} um eins weiter.", "$n: ${n - 1}, $n, ${n + 1}")
+                1 -> Draft("Welche Zahl kommt gleich vor $n?", "${n - 1}", "Zähl von $n um eins zurück.", "${n - 1}: Zuerst kommt ${n - 1}, dann $n")
+                else -> Draft("Welche Zahl kommt gleich nach $n?", "${n + 1}", "Zähl von $n um eins weiter.", "${n + 1}: Zuerst kommt $n, dann ${n + 1}")
+            }
+        }
+        else -> {
+            val a = r.nextInt(1, 10)
+            val minus = a > 1 && r.nextBoolean()
+            val b = if (minus) r.nextInt(1, a) else r.nextInt(1, 11 - a)
+            val result = if (minus) a - b else a + b
+            val sum = "$a ${if (minus) "−" else "+"} $b"
+            val other = if (r.nextInt(4) == 0) result else generateSequence { result + r.nextInt(-3, 4) }.first { it != result && it in 0..10 }
+            val left = r.nextBoolean()
+            val s = if (left) sign(result, other) else sign(other, result)
+            Draft(
+                if (left) "$sum  ?  $other" else "$other  ?  $sum", s,
+                "Rechne zuerst: $sum = $result. Vergleiche dann ${if (left) "$result und $other" else "$other und $result"}.",
+                (if (left) "$sum $s $other" else "$other $s $sum") + ", denn " + "$sum = $result".replace(' ', '\u00A0'), SIGNS,
+            )
+        }
+    }
+
+    /** Hilft beim Vergleichen, ohne das Zeichen zu nennen. */
+    private fun compareTip(small: Int, big: Int): String = when {
+        small == big -> "Schau genau: Ist eine Zahl größer, oder sind beide gleich?"
+        big - small <= 4 -> "Zähl weiter: ${(small..big).joinToString(", ")}. Die $big kommt später, also ist sie größer."
+        big == 20 -> "20 hat zwei Zehner. Das ist mehr als $small."
+        small >= 10 -> "Beide haben einen Zehner. Schau auf die Einer: ${small % 10} und ${big % 10}."
+        big > 10 -> "$big hat einen Zehner, $small hat keinen."
+        else -> "Beim Zählen kommt die $small vor der $big. Was später kommt, ist größer."
     }
 
     // --- Satz des Pythagoras ---

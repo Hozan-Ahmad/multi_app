@@ -167,11 +167,12 @@ class TaskView(
     /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
     private fun showChoices(choices: List<String>) {
         choiceBox.removeAllViews()
-        val short = choices.all { it.length <= 4 || '/' in it || ':' in it }
+        // Beim Vergleichen stehen „Links“ und „Rechts“ so wie die Punkte im Bild.
+        val short = op == Op.COMPARE || choices.all { it.length <= 4 || '/' in it || ':' in it }
         val buttons = choices.map { choice ->
             context.pressable(Ui.WHITE, Ui.LINE, 20) { submit(choice) }.apply {
                 contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }
-                addView(context.text(fractions(choice), if (choices.all { it.length <= 2 || '/' in it }) 36f else if (short) 26f else 22f, Font.TITLE))
+                addView(context.text(fractions(choice), if (choices.all { it.length <= 2 || '/' in it }) 36f else if (short && op != Op.COMPARE) 26f else 22f, Font.TITLE))
             }
         }
         choiceBox.addView(context.grid(if (short) choices.size else 1, buttons, 12, 10, cellHeightDp = if (short) 88 else 70), context.fullWidth(0))

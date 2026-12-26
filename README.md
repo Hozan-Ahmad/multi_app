@@ -7,6 +7,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **👥 Profile für mehrere Kinder:** Beim Start „Wer übt heute?“ – jedes Kind hat Name, Tier-Bild und eigenen Fortschritt
   (Sterne, Fortschritts-Tafel, Tagesziel, Ton). Löschen: lange auf das Profil drücken.
 - **Hauptmenü:** Übungsart wählen – ✖️ Multiplizieren oder ➗ Dividieren; weitere Übungen folgen.
+- **🐊 Zahlen vergleichen (1. Klasse):** Punkte vergleichen, <, = und > bis 20, größte und kleinste Zahl, Nachbarzahlen.
+  Merksatz: Das Krokodil frisst die größere Zahl.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 

@@ -38,6 +38,12 @@ sealed interface Picture {
     /** Zwei gleich lange Balken untereinander: oben [n1] von [d1] Stücken, unten [n2] von [d2] in Pink. */
     data class TwoBars(val n1: Int, val d1: Int, val n2: Int, val d2: Int) : Picture
 
+    /**
+     * Zwei Gruppen mit [left] und [right] Punkten in Fünferreihen (höchstens 20), die rechte in Pink.
+     * Mit [mouth] steht dazwischen das Zeichen als Krokodilmaul, offen zur größeren Zahl.
+     */
+    data class TwoGroups(val left: Int, val right: Int, val mouth: Boolean = false) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -115,6 +121,7 @@ data class Topic(val id: String, val op: Op, val grade: Grade, val explanation: 
 object Topics {
     val ALL: List<Topic> = listOf(
         Topic("plus-minus", Op.PLUS_MINUS, Grade.VS1, Explanations.PLUS_MINUS),
+        Topic("vergleichen", Op.COMPARE, Grade.VS1, Explanations.COMPARE),
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),

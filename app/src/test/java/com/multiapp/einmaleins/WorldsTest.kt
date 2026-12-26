@@ -34,8 +34,8 @@ class WorldsTest {
 
     @Test
     fun albumShowsOwnAndEarlierTopics() {
-        assertEquals(listOf(Op.PLUS_MINUS), Worlds.album(Grade.VS1) { 0 }.map { it.op })
-        val all = listOf(Op.PLUS_MINUS, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
+        assertEquals(listOf(Op.PLUS_MINUS, Op.COMPARE), Worlds.album(Grade.VS1) { 0 }.map { it.op })
+        val all = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000, Worlds.album(Grade.VS3) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.FRACTIONS, Worlds.album(Grade.VS4) { 0 }.map { it.op })
@@ -44,7 +44,7 @@ class WorldsTest {
 
     @Test
     fun collectedStickersOfOtherGradesStayVisible() {
-        assertEquals(listOf(Op.PLUS_MINUS, Op.CLOCK), Worlds.album(Grade.VS1) { if (it == Op.CLOCK) 1 else 0 }.map { it.op })
+        assertEquals(listOf(Op.PLUS_MINUS, Op.COMPARE, Op.CLOCK), Worlds.album(Grade.VS1) { if (it == Op.CLOCK) 1 else 0 }.map { it.op })
     }
 
     @Test
