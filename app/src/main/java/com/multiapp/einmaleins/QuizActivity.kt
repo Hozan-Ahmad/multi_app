@@ -358,9 +358,8 @@ class QuizActivity : Activity() {
 
         Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
-        val streak = goal.currentStreak(today)
         val goalLine = when {
-            !goalBefore && goal.goalReached(today) -> "Tagesziel geschafft! $streak ${Ui.days(streak)} hintereinander"
+            !goalBefore && goal.goalReached(today) -> goal.line(today)
             !goal.goalReached(today) -> "Noch ${DailyGoal.GOAL - goal.roundsOn(today)} Runde bis zum Tagesziel!"
             else -> "Tagesziel heute schon geschafft – super fleißig!"
         }

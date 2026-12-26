@@ -61,13 +61,7 @@ class HubActivity : Activity() {
 
         val goal = progress.dailyGoal()
         val today = progress.today()
-        val streak = goal.currentStreak(today)
-        val streakLine = when {
-            goal.goalReached(today) -> "Tagesziel geschafft! " + if (streak > 1) "$streak ${Ui.days(streak)} hintereinander" else ""
-            streak > 0 -> "$streak ${Ui.days(streak)} hintereinander"
-            else -> "Schaffe dein Ziel heute und starte eine Serie!"
-        }
-        root.addView(goalCard(goal.roundsOn(today), streakLine.trim()), fullWidth(22))
+        root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(22))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
         val (own, review) = Topics.forGrade(profile.grade)
