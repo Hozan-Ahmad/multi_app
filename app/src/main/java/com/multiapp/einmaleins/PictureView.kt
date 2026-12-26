@@ -41,6 +41,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.WrittenDivide -> 126f
         is Picture.Scale -> 118f
         Picture.Week -> 56f
+        is Picture.Cuboid -> if (picture.cubes) 112f else 126f
         is Picture.Bars -> 124f
         is Picture.Balls -> (picture.colored + picture.pale + 7) / 8 * 34f + 2f
         is Picture.Angles -> if (picture.items.size == 1) 124f else 104f
@@ -100,6 +101,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Scale -> scale(canvas, picture)
             is Picture.Shapes -> shapes(canvas, picture)
             Picture.Week -> week(canvas)
+            is Picture.Cuboid -> cuboid(canvas, picture)
             is Picture.Bars -> bars(canvas, picture)
             is Picture.Balls -> balls(canvas, picture)
             is Picture.Angles -> angles(canvas, picture)
@@ -382,6 +384,39 @@ class PictureView(context: Context, private val picture: Picture, private val co
             stroke.color = if (i < b.colored) color else Ui.DASH; stroke.strokeWidth = px(2f)
             canvas.drawCircle(x, y, px(13f), stroke)
         }
+    }
+
+    private fun cuboid(canvas: Canvas, q: Picture.Cuboid) {
+        val room = if (q.cubes) 108f else 98f // für die Maße bleibt unten Platz
+        val unit = px(minOf(room / (q.height + q.depth * SLANT), 190f / (q.width + q.depth * SLANT), if (q.width == 1) 64f else 28f))
+        val w = q.width * unit; val h = q.height * unit; val s = q.depth * SLANT * unit
+        val left = (width - w - s) / 2f; val bottom = px(2f + room / 2) + (s + h) / 2; val top = bottom - h; val right = left + w
+        val path = Path()
+        fun face(c: Int, vararg p: Float) {
+            path.rewind(); path.moveTo(p[0], p[1])
+            for (i in 2 until p.size step 2) path.lineTo(p[i], p[i + 1])
+            path.close(); fill.color = c; canvas.drawPath(path, fill)
+            stroke.color = Ui.INK; stroke.strokeWidth = px(2f); canvas.drawPath(path, stroke)
+        }
+        face(mix(color, Ui.WHITE, .55f), left, top, left + s, top - s, right + s, top - s, right, top)
+        face(mix(color, Ui.INK, .3f), right, top, right + s, top - s, right + s, bottom - s, right, bottom)
+        face(mix(color, Ui.WHITE, .25f), left, top, right, top, right, bottom, left, bottom)
+        if (q.cubes) {
+            val step = SLANT * unit
+            for (i in 1 until q.width) { line(canvas, left + i * unit, top, left + i * unit, bottom, Ui.INK, 1.5f); line(canvas, left + i * unit, top, left + i * unit + s, top - s, Ui.INK, 1.5f) }
+            for (i in 1 until q.height) { line(canvas, left, top + i * unit, right, top + i * unit, Ui.INK, 1.5f); line(canvas, right, top + i * unit, right + s, top + i * unit - s, Ui.INK, 1.5f) }
+            for (i in 1 until q.depth) { line(canvas, left + i * step, top - i * step, right + i * step, top - i * step, Ui.INK, 1.5f); line(canvas, right + i * step, top - i * step, right + i * step, bottom - i * step, Ui.INK, 1.5f) }
+        } else {
+            name(canvas, "${q.width} cm", left + w / 2, bottom + px(14f), sizeDp = 17f)
+            name(canvas, "${q.height} cm", left - px(28f), (top + bottom) / 2, sizeDp = 17f)
+            name(canvas, "${q.depth} cm", right + s / 2 + px(30f), bottom - s / 2 + px(8f), sizeDp = 17f)
+        }
+    }
+
+    /** Mischt [part] von [b] in die Farbe [a]. */
+    private fun mix(a: Int, b: Int, part: Float): Int {
+        fun channel(shift: Int) = ((a shr shift and 255) * (1 - part) + (b shr shift and 255) * part).toInt() shl shift
+        return (255 shl 24) or channel(16) or channel(8) or channel(0)
     }
 
     private fun week(canvas: Canvas) {
@@ -801,6 +836,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         const val FRAME_GAP_DP = 8f
         const val GRID_DP = 23f
         const val GRID_ROWS = 7
+        /** Tiefe im Schrägbild: so viel kürzer als in echt. */
+        const val SLANT = .45f
     }
 
     /** Punkte-Block, waagrecht um [cx] zentriert. */

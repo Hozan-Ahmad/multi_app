@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_cuboid': ['M3.5,9 H15 V20 H3.5 Z M3.5,9 L8.5,4 H20.5 L15,9 M20.5,4 V15 L15,20'],
     'ic_power': ['M4.5,10 L13,20 M13,10 L4.5,20', 'M16,5.5 A2.300,2.300 0 0,1 20.300,6.600 L16,12 H20.800'],
     'ic_divisor': ['M12,3.5 L12,9 M12,9 L5.5,14 M12,9 L18.5,14 M5.5,14 L5.5,20 M18.5,14 L18.5,20'],
     'ic_data': ['M5,19.5 L5,13 M12,19.5 L12,5 M19,19.5 L19,9.5'],
@@ -547,6 +548,16 @@ worlds = {
                    # Obelisk mit Zeichen
                    + [box('M206,86 L208.500,42 L213,34 L217.500,42 L220,86 Z', '#F3DCA8', '#A97F3C', 1.6), line('M211,50 h4 M211,57 l2,-3 l2,3 M211,64 h4 M213,68 v5 M211,79 q2,-4 4,0', '#A97F3C', 1.5)]
                    + way,
+    'world_pool': [fill(rect(0, 0, 360, 120), '#CDEBFB'), fill(circle(152, 18, 11), YEL), cloud(34, 18, .9), cloud(228, 16, .8), fill('M0,60 Q40,44 92,58 Q150,40 210,58 Q280,44 360,58 V66 H0 Z', '#8CCB8A'),
+                  # Becken mit Bahnen
+                  fill(rect(0, 62, 360, 58), '#EAD9B8'), fill('M66,64 H262 L280,83 H48 Z', '#35A7DB'), line('M66,64 H262 L280,83 H48 Z', W, 3), line('M96,71 q5,-3 10,0 q5,3 10,0 M186,69 q5,-3 10,0 q5,3 10,0 M136,79 q5,-3 10,0 q5,3 10,0 M226,79 q5,-3 10,0 q5,3 10,0', '#BFE6F8', 1.7),
+                  line('M59,73.500 H271', '#F28C28', 1.8)]
+                 # Sprungturm
+                 + [line('M84,64 V24 M96,64 V24', '#54678C', 3), line(' '.join(f'M84,{y} H96' for y in range(32, 62, 7)), '#8794B5', 2), box(rect(80, 20, 40, 5), '#F2B632', '#B97A00', 1.4), box(rect(80, 42, 32, 4), '#5FD6A2', '#2FA08F', 1.4)]
+                 # Schwimmreifen, Ball, Schirm mit Liege
+                 + [line(ellipse(150, 73, 9, 4), '#D6336C', 4.6), line('M143,70.500 l2.400,1.800 M157,70.500 l-2.400,1.800 M150,77 v-3', W, 2), fill(circle(214, 72, 6), W), fill('M214,66 A6,6 0 0,1 220,72 L214,72 Z M214,78 A6,6 0 0,1 208,72 L214,72 Z', '#E03A4E')]
+                 + [line('M24,84 V38', '#8A5A33', 2.4), fill('M2,46 Q24,22 46,46 Z', '#D6336C'), fill('M16,46 Q18,34 24,34 Q30,34 32,46 Z', W), line('M28,82 H50 L56,72 M32,82 V87 M48,82 V87', '#2C6FD1', 2.8)]
+                 + [box(rect(270, 60, 12, 9), '#F28C28', '#A64B08', 1.4)] + way,
     'world_lab': [fill(rect(0, 0, 360, 120), '#E3F1F4'), line('M0,30 H360 M0,56 H360 M40,0 V82 M120,0 V82 M200,0 V82 M280,0 V82', '#D0E4E9', 1.6), fill(rect(0, 82, 360, 38), '#9FB8C4')]
                  # Tafel mit Kurve und Atom
                  + [box(rect(20, 10, 66, 34), '#2F6B57', '#8A5A33', 2.6), line('M28,36 V16 M28,36 H52 M28,34 Q42,34 50,18', '#DDF3E8', 1.7), line(ellipse(69, 27, 11, 4.4), '#FFD98A', 1.6), line('M63,17.500 Q73,22 75,36.500 Q65,32 63,17.500 Z', '#FFD98A', 1.6), fill(circle(69, 27, 2.2), '#F28C28')]
@@ -778,6 +789,9 @@ goals = {
     'goal_igloo': [box('M4,58 Q4,18 32,18 Q60,18 60,58 Z', '#EAF6FE', '#5B8DB8', 2.400), line('M8,40 H56 M14,28 H50 M4.500,50 H18 M46,50 H59.500 M32,18 V28 M21,28 V40 M43,28 V40 M12,40 V50 M52,40 V50 M32,28 V34', '#9CC3DE', 1.8), box('M18,58 V48 Q18,36 32,36 Q46,36 46,48 V58 Z', W, '#5B8DB8', 2.200), fill('M24,58 V49 Q24,42 32,42 Q40,42 40,49 V58 Z', '#27466E'),
                    line('M46,20 V6', '#8A5A33', 2), fill('M46,6 L58,10 L46,14 Z', '#D6336C')],
     'goal_pyramid': [box('M32,8 L62,59 H2 Z', '#F0C063', '#A97428', 2.200), fill('M32,8 L61,58 H40 Z', '#D9A145'), fill('M32,8 L39.100,20 H24.900 Z', '#FFE27A'), line('M20,29 H34 M14,39 H37 M8,49 H22 M27,20 V29 M22,29 V39 M30,29 V39 M17,39 V49', '#A97428', 1.4), fill('M24,59 L26,47 H36 L38,59 Z', '#5E3A1C')],
+    'goal_slide': [line('M10,58 V12 M22,58 V12', '#54678C', 3), line(' '.join(f'M10,{y} H22' for y in range(20, 56, 8)), '#8794B5', 2.4), box('M6,10 H28 V15 H6 Z', '#F2B632', '#B97A00', 1.6), fill('M4,7 L17,0.5 L30,7 Z', '#D6336C'), line('M8,7 V11 M26,7 V11', '#54678C', 1.8),
+                   line('M28,14 C46,14 44,28 34,31 C22,35 26,48 44,49 H54', '#1F6F8B', 10), line('M28,14 C46,14 44,28 34,31 C22,35 26,48 44,49 H54', '#4FC3E8', 7), line('M28,13 C44,13 42,27 33,30 C21,34 25,47 44,48 H54', '#C9EFFB', 2),
+                   fill('M30,60 Q34,52 40,55 Q46,49 51,54 Q58,50 62,60 Z', '#35A7DB'), fill(circle(58, 45, 1.8) + ' ' + circle(61, 50, 1.4) + ' ' + circle(53, 42, 1.3), '#35A7DB')],
     'goal_microscope': [box('M12,54 H52 V60 H12 Z', '#3F5790', '#27315E', 2), line('M40,53 Q57,42 47,24 L38,18', '#3F5790', 6), box('M16,43 H40 V47.500 H16 Z', '#6C86BD', '#27315E', 1.6), box('M22,40 H34 V43 H22 Z', '#5FD6A2', '#2FA08F', 1.2),
                         box('M31.500,5 L43,10.700 L32,33 L20.500,27.300 Z', W, '#27315E', 2.200), fill('M29,14 L39,19 L36.500,24 L26.500,19 Z', '#F2B632'), box('M34,1.500 L45.500,7.200 L43,11.700 L31.500,6 Z', '#27315E', '#141A38', 1.2), box('M23,29 L29.500,32.200 L26.500,38.500 L20,35.300 Z', '#8794B5', '#27315E', 1.6), fill(circle(48, 38, 4), '#D6336C')],
     'goal_racecar': [box('M2,24 H14 V29 H10 L12,38 H6 L5,29 H2 Z', '#1C3AA6', '#141A38', 1.6), box('M6,46 L8,36 Q20,30 26,33 L30,24 H37 L40,33 Q54,34 62,44 V49 H8 Z', '#E03A4E', '#8C1F1F', 2.2), fill(circle(33.5, 24, 6), YEL), fill('M33,22 h7 v4 h-7 Z', '#27315E'),
@@ -946,7 +960,8 @@ if '--welten' in sys.argv:
                                         ('world_camp', 'goal_tent', 'Umfang und Fläche: Zeltplatz', 'Zelt'), ('world_cinema', 'goal_popcorn', 'Prozentrechnen: Kino', 'Popcorn'),
                                         ('world_arctic', 'goal_igloo', 'Negative Zahlen: Arktis', 'Iglu'), ('world_egypt', 'goal_pyramid', 'Satz des Pythagoras: Ägypten', 'Pyramide'),
                                         ('world_race', 'goal_racecar', 'Teilbarkeit: Rennstrecke', 'Rennauto'),
-                                        ('world_lab', 'goal_microscope', 'Potenzen: Labor', 'Mikroskop')]:
+                                        ('world_lab', 'goal_microscope', 'Potenzen: Labor', 'Mikroskop'),
+                                        ('world_pool', 'goal_slide', 'Volumen: Schwimmbad', 'Wasserrutsche')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

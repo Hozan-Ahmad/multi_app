@@ -501,6 +501,33 @@ object Explanations {
         tryIt = TryIt("3x + 2 = 14. Wie groß ist x?", listOf(4, 5, 12), 4, "Richtig! 14 − 2 = 12 und 12 : 3 = 4", "Fast! Zuerst 14 − 2 = 12, dann 12 : 3 = 4."),
     )
 
+    val VOLUME = Explanation(
+        steps = listOf(
+            Step(
+                "Das Volumen",
+                Picture.Cuboid(4, 2, 3, cubes = true),
+                listOf(p("4 · 2 · 3 = "), c("24")),
+                "Das Volumen sagt, **wie viel hineinpasst**. In jeder Schicht liegen 4\u00A0·\u00A02\u00A0=\u00A08 kleine Würfel, und es gibt 3 Schichten.",
+                listOf("**Quader:** Länge mal Breite mal Höhe", "**cm³:** ein kleiner Würfel mit 1\u00A0cm langen Kanten"),
+            ),
+            Step(
+                "Die Oberfläche",
+                Picture.Cuboid(4, 2, 3),
+                listOf(p("2 · (8 + 12 + 6) = "), c("52")),
+                "Die Oberfläche sind **alle 6 Flächen zusammen**. Je zwei sind gleich groß. Das Ergebnis sind cm².",
+            ),
+            Step(
+                "Raummaße und Liter",
+                Picture.Cuboid(1, 1, 1, cubes = true),
+                listOf(p("1 dm³ = "), c("1 Liter")),
+                "Ein Würfel mit **10\u00A0cm** langen Kanten fasst genau **1\u00A0Liter**.",
+                listOf("**1\u00A0dm³** = 1000\u00A0cm³", "**1\u00A0m³** = 1000\u00A0dm³ = 1000\u00A0l", "**1\u00A0cm³** = 1\u00A0ml"),
+            ),
+        ),
+        merke = listOf("Volumen vom Quader: Länge mal Breite mal Höhe.", "Oberfläche: alle 6 Flächen zusammen.", "1 dm³ ist 1 Liter."),
+        tryIt = TryIt("Ein Quader ist 2 cm, 3 cm und 4 cm groß. Wie viele cm³ hat er?", listOf(9, 24, 52), 24, "Richtig! 2 · 3 · 4 = 24", "Fast! Rechne mal: 2 · 3 · 4 = 24."),
+    )
+
     val PYTHAGORAS = Explanation(
         steps = listOf(
             Step(

@@ -124,6 +124,7 @@ object SchoolTasks {
             Op.DATA -> data(level, r)
             Op.DIVISIBILITY -> divisibility(level, r)
             Op.POWERS -> powers(level, r)
+            Op.VOLUME -> volume(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -159,6 +160,7 @@ object SchoolTasks {
         Op.DATA -> 29
         Op.DIVISIBILITY -> 30
         Op.POWERS -> 31
+        Op.VOLUME -> 32
         else -> 16
     }
 
@@ -563,6 +565,66 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun volume(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        return when (level) {
+            1 -> {
+                val w = r.nextInt(2, 6); val d = r.nextInt(2, 4); val h = r.nextInt(1, 5)
+                Draft(
+                    "Aus wie vielen kleinen Würfeln besteht der Quader?", "${w * d * h}", "Eine Schicht hat ${nb("$w · $d")} Würfel. Es gibt $h ${if (h == 1) "Schicht" else "Schichten"}.",
+                    nb("$w · $d · $h = ${w * d * h}"), picture = Picture.Cuboid(w, d, h, cubes = true),
+                )
+            }
+            2 -> {
+                val w = r.nextInt(3, 11); val d = r.nextInt(2, 6); val h = r.nextInt(2, 7)
+                Draft(
+                    "Volumen in cm³?", "${w * d * h}", "Rechne Länge mal Breite mal Höhe.",
+                    nb("$w · $d · $h = ${w * d * h}") + nb(" cm³"), picture = Picture.Cuboid(w, d, h),
+                )
+            }
+            3 -> {
+                val a = r.nextInt(2, 11)
+                if (r.nextBoolean()) Draft(
+                    "Ein Würfel hat $a\u00A0cm lange Kanten. Wie viele cm³ hat er?", "${a * a * a}", "Alle Kanten sind gleich lang. Rechne ${nb("$a · $a · $a")}.",
+                    nb("$a · $a · $a = ${a * a * a} cm³"),
+                ) else Draft(
+                    "Ein Würfel hat $a\u00A0cm lange Kanten. Oberfläche in cm²?", "${6 * a * a}", "Der Würfel hat 6 gleiche Flächen. Eine hat ${nb("$a · $a")} cm².",
+                    nb("6 · $a · $a = ${6 * a * a} cm²"),
+                )
+            }
+            4 -> {
+                val w = r.nextInt(3, 9); val d = r.nextInt(2, 5); val h = r.nextInt(2, 7); val v = 2 * (w * d + w * h + d * h)
+                Draft(
+                    "Oberfläche in cm²?", "$v", "Je zwei Flächen sind gleich: ${nb("$w · $d")}, ${nb("$w · $h")} und ${nb("$d · $h")}.",
+                    nb("2 · (${w * d} + ${w * h} + ${d * h}) = $v cm²"), picture = Picture.Cuboid(w, d, h),
+                )
+            }
+            5 -> {
+                val (big, small, factor) = listOf(
+                    Triple("dm³", "cm³", 1000), Triple("m³", "dm³", 1000), Triple("l", "cm³", 1000), Triple("l", "ml", 1000), Triple("m³", "l", 1000), Triple("l", "dm³", 1), Triple("cm³", "ml", 1),
+                ).random(r)
+                val n = r.nextInt(2, 40)
+                val down = factor == 1 || r.nextBoolean()
+                val tip = "1\u00A0$big hat ${if (factor == 1) "genau 1" else "$factor"}\u00A0$small."
+                if (down) Draft(nb("$n $big = ? $small"), "${n * factor}", tip, nb("$n $big = ${n * factor} $small"))
+                else Draft(nb("${n * factor} $small = ? $big"), "$n", tip, nb("${n * factor} $small = $n $big"))
+            }
+            else -> if (r.nextBoolean()) {
+                val w = r.nextInt(4, 13); val d = r.nextInt(3, 7); val h = r.nextInt(3, 7)
+                Draft(
+                    "Ein Aquarium ist $w\u00A0dm lang, $d\u00A0dm breit und $h\u00A0dm hoch. Wie viele Liter passen hinein?", "${w * d * h}",
+                    "1\u00A0dm³ ist 1\u00A0Liter. Rechne Länge mal Breite mal Höhe.", nb("$w · $d · $h = ${w * d * h}") + nb(" l"),
+                )
+            } else {
+                val w = r.nextInt(5, 13); val d = r.nextInt(3, 7); val h = r.nextInt(2, 8)
+                Draft(
+                    "Eine Schachtel hat ${w * d * h}\u00A0cm³. Sie ist $w\u00A0cm lang und $d\u00A0cm breit. Wie viele cm ist sie hoch?", "$h",
+                    "Rechne zuerst ${nb("$w · $d")}. Teile dann das Volumen dadurch.", nb("${w * d * h} : (${w} · $d) = ${w * d * h} : ${w * d}") + nb(" = $h cm"),
+                )
             }
         }
     }
