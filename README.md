@@ -38,6 +38,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **Sterne:** 3 Sterne ohne Fehler, 2 Sterne bei höchstens 2 Fehlern. Die besten Sterne pro Reihe werden gespeichert.
 - **👒 Tier anziehen:** Sterne schalten Kleidung und ein Zuhause für das eigene Tier frei (die erste Brille ab 2 Sternen).
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
+- **🏺 Familien-Ziel:** Alle Kinder am Handy füllen zusammen ein Glas mit Murmeln; ist es voll, gibt es eine echte Belohnung.
 - **🛏️ Mein Zimmer (Volksschule):** jede Runde bringt Münzen; damit richtet das Kind das Zimmer seines Tiers ein.
 - **🗺️ Abenteuer:** ein Spiel mit eigener Welt für jedes Thema. Das eigene
   Tier läuft mit jeder richtigen Antwort weiter bis ans Ziel, ohne Uhr und ohne Verlieren. Am Ziel gibt es einen Sticker fürs Album.
