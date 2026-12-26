@@ -235,8 +235,12 @@ class QuizActivity : Activity() {
             handler.postDelayed({ showQuestion() }, TaskView.readingTime(task) + if (heart == null) 0 else 900)
         } else {
             taskView.mark(false)
-            taskView.showMessage("Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            val explain = calm && task is SchoolTask && task.steps.isNotEmpty()
+            val message = if (explain) "Fast! Richtig ist: ${(task as SchoolTask).shortSolution}.\nDie Aufgabe kommt nochmal." // kurz, darunter steht der Rechenweg
+            else "Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal."
+            taskView.showMessage(message, Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
             taskView.hideInput()
+            if (explain) taskView.showSteps(task.steps)
             nextButton.visibility = View.VISIBLE
         }
     }

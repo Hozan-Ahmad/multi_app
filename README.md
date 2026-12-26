@@ -40,6 +40,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **👒 Tier anziehen:** Sterne schalten Kleidung und ein Zuhause für das eigene Tier frei (die erste Brille ab 2 Sternen).
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
 - **🗣️ Vorlesen (Volksschule):** Der Lautsprecher neben dem Tipp liest Aufgabe, Antworten und Tipps vor; in den Einstellungen auch von selbst.
+- **🧩 Fehler verstehen (Mittelschule):** Nach einer falschen Antwort steht der Rechenweg Schritt für Schritt da.
 - **⚔️ Duell:** Zwei Kinder rechnen an einem Handy abwechselnd, gegeneinander oder zusammen, jedes auf seinem Niveau.
 - **📋 Wochenbericht für Eltern:** Für jedes Kind: an welchen Tagen es geübt hat, was gut klappt, wo es Hilfe braucht, und ein Tipp.
 - **🏺 Familien-Ziel:** Alle Kinder am Handy füllen zusammen ein Glas mit Murmeln; ist es voll, gibt es eine echte Belohnung.

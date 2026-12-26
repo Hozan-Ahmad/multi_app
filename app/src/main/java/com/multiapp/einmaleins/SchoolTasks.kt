@@ -20,6 +20,9 @@ interface Task {
     /** Antworten zum Antippen; null = Antwort wird eingetippt. */
     val choices: List<String>? get() = null
     val picture: Picture get() = Picture.None
+
+    /** Der Rechenweg, eine Zeile pro Schritt; am Ende steht die Lösung. Leer = es gibt keinen (die [solution] erklärt es schon). */
+    val steps: List<String> get() = emptyList()
     fun hint(): String
     fun isRight(input: String): Boolean
 }
@@ -35,6 +38,7 @@ data class SchoolTask(
     override val solution: String,
     override val choices: List<String>? = null,
     override val picture: Picture = Picture.None,
+    override val steps: List<String> = emptyList(),
 ) : Task {
     /** Aus Thema, Stufe und [seed] lässt sich genau diese Aufgabe wieder erzeugen. */
     override val key: String get() = "t|${op.name}|$level|$seed"
@@ -48,6 +52,9 @@ data class SchoolTask(
             question.substringAfter("Seiten ").substringBefore(". Ist") + if (answer == "Ja") ": rechtwinklig" else ": nicht rechtwinklig"
         else -> solution
     }
+
+    /** Nur das Ergebnis, wenn darunter der Rechenweg steht; „<“ allein wäre nicht zu verstehen. */
+    val shortSolution: String get() = if (choices?.contains("<") == true) solution else answer
 
     /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig. */
     override fun isRight(input: String): Boolean =
@@ -130,7 +137,9 @@ object SchoolTasks {
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
         fun keep(s: String) = s.replace(" €", "\u00A0€").replace(" %", "\u00A0%").replace(Regex("(\\d) c\\b"), "$1\u00A0c")
-        return SchoolTask(op, level, seed, d.question, d.answer, keep(d.tip), keep(d.solution), d.choices, d.picture)
+        // Im Rechenweg bleibt „8 · 4 = 32“ zusammen und das letzte Wort nie allein.
+        fun line(s: String) = s.replace(Regex("(\\S+) ([+−·:]) (\\S+) = "), "$1\u00A0$2\u00A0$3\u00A0=\u00A0").replace("= ", "=\u00A0").replace(Regex(" (?=\\S+$)"), "\u00A0")
+        return SchoolTask(op, level, seed, d.question, d.answer, keep(d.tip), keep(d.solution), d.choices, d.picture, d.steps.map { keep(line(it)) })
     }
 
     /** Feste Zahl pro Thema. Nicht ändern, sonst werden aus gemerkten schwierigen Aufgaben andere. */
@@ -173,7 +182,13 @@ object SchoolTasks {
         val solution: String,
         val choices: List<String>? = null,
         val picture: Picture = Picture.None,
-    )
+    ) {
+        var steps: List<String> = emptyList()
+            private set
+
+        /** Rechenweg für die Mittelschule. Hier nie [Random] benutzen, sonst ändern sich gemerkte Aufgaben. */
+        fun by(vararg lines: String): Draft = apply { steps = lines.toList() }
+    }
 
     fun show(n: BigDecimal): String =
         (if (n.signum() == 0) BigDecimal.ZERO else n.stripTrailingZeros()).toPlainString().replace('.', ',')
@@ -593,7 +608,7 @@ object SchoolTasks {
                     "$n ${ware.many} kosten ${money(n * one)}. Wie viel Euro kosten $wanted ${ware.many}?", euros(wanted * one),
                     "Rechne zuerst den Preis für 1: ${nb("${euros(n * one)} : $n = ${euros(one)}")}. Dann mal $wanted.",
                     "$wanted ${ware.many}: ${nb("$wanted · ${euros(one)} = ${euros(wanted * one)} €")}",
-                )
+                ).by("1 ${ware.one}: ${euros(n * one)} : $n = ${euros(one)} €", "$wanted ${ware.many}: $wanted · ${euros(one)} = ${euros(wanted * one)} €")
             }
             2 -> {
                 val ware = WARES.random(r)
@@ -607,7 +622,7 @@ object SchoolTasks {
                     "A: ${offer(a)}\nB: ${offer(b)}\nWo ist ${nb("1 ${ware.one}")} billiger?", best,
                     "Rechne bei beiden den Preis für 1 aus: ${nb("${euros(a.first * a.second)} : ${a.first}")} und ${nb("${euros(b.first * b.second)} : ${b.first}")}.",
                     "$best: 1 ${ware.one} um ${money(low)} statt ${money(high)}", listOf("Angebot A", "Angebot B"),
-                )
+                ).by("A: ${euros(a.first * a.second)} : ${a.first} = ${euros(a.second)} € für 1 ${ware.one}", "B: ${euros(b.first * b.second)} : ${b.first} = ${euros(b.second)} € für 1 ${ware.one}", "${euros(low)} € ist weniger, also $best")
             }
             3 -> {
                 val (unit, food, step) = listOf(Triple("g", "Mehl", 25), Triple("g", "Nudeln", 25), Triple("g", "Reis", 20), Triple("g", "Käse", 10), Triple("g", "Zucker", 10), Triple("ml", "Milch", 25)).random(r)
@@ -616,7 +631,7 @@ object SchoolTasks {
                     "Ein Rezept für $people Personen braucht ${nb("${people * each} $unit")} $food. Wie viel $unit brauchst du für $wanted ${if (wanted == 1) "Person" else "Personen"}?", "${wanted * each}",
                     "Rechne zuerst für 1 Person: ${nb("${people * each} : $people = $each")}." + if (wanted > 1) " Dann mal $wanted." else "",
                     "$food für $wanted: ${nb("$wanted · $each = ${wanted * each} $unit")}",
-                )
+                ).by(if (wanted == 1) "Das Rezept ist für $people, du brauchst es für 1" else "1 Person: ${people * each} : $people = $each $unit", if (wanted == 1) "${people * each} : $people = $each $unit" else "$wanted Personen: $wanted · $each = ${wanted * each} $unit")
             }
             4 -> {
                 val thing = listOf("Eine Jacke", "Ein Spiel", "Ein Rucksack", "Eine Hose", "Ein Ball", "Eine Tasche").random(r)
@@ -627,12 +642,12 @@ object SchoolTasks {
                         "$thing kostet ${nb("$price €")}. Es gibt ${pct(p)} Rabatt. Du hast ${nb("$have €")}. Wie viel Euro bleiben dir übrig?", "$rest",
                         "Rechne zuerst den neuen Preis aus: ${pct(p)} von $price sind $off, also ${nb("$price − $off")}.",
                         "Neuer Preis ${price - off} €, es bleiben ${nb("$have − ${price - off} = $rest €")}",
-                    )
+                    ).by("Rabatt: ${percentOf(p, price, "")[0]}", percentOf(p, price, " €")[1], "Neuer Preis: $price − $off = ${price - off} €", "Es bleiben $have − ${price - off} = $rest €")
                 } else Draft(
                     "$thing hat ${nb("$price €")} gekostet. Jetzt sind es ${nb("${price - off} €")}. Wie viel Prozent Rabatt sind das?", "$p",
                     "Du sparst ${nb("$price − ${price - off} = $off €")}. Teile das durch den alten Preis und rechne mal 100.",
                     "${nb("$off : $price")} = ${pct(p)} Rabatt",
-                )
+                ).by("Gespart: $price − ${price - off} = $off €", "Durch den alten Preis: $off : $price = ${show(BigDecimal.valueOf(p.toLong(), 2))}", "Mal 100: ${show(BigDecimal.valueOf(p.toLong(), 2))} · 100 = $p %")
             }
             5 -> {
                 val base = r.nextInt(3, 13); val perGb = r.nextInt(1, 4); val gb = r.nextInt(2, 11); val cost = base + perGb * gb
@@ -642,13 +657,13 @@ object SchoolTasks {
                     0 -> Draft(
                         "Dein Tarif kostet $plan. Du brauchst ${nb("$gb GB")}. Wie viel Euro zahlst du im Monat?", "$cost",
                         "Rechne zuerst die GB: ${nb("$gb · $perGb = ${gb * perGb}")}. Dann kommen die ${nb("$base €")} dazu.", "$sum = ${nb("$cost €")}",
-                    )
+                    ).by("Für die GB: $gb · $perGb = ${gb * perGb} €", "Mit dem Grundpreis: $base + ${gb * perGb} = $cost €")
                     1 -> {
                         val new = r.nextInt(6, 20); val old = new + r.nextInt(2, 11)
                         Draft(
                             "Dein Tarif kostet ${nb("$old €")} im Monat, ein neuer nur ${nb("$new €")}. Wie viel Euro sparst du in einem Jahr?", "${(old - new) * 12}",
                             "Im Monat sparst du ${nb("$old − $new = ${old - new} €")}. Ein Jahr hat zwölf Monate.", "Im Jahr: ${nb("12 · ${old - new} = ${(old - new) * 12} €")}",
-                        )
+                        ).by("In einem Monat: $old − $new = ${old - new} €", "In 12 Monaten: 12 · ${old - new} = ${(old - new) * 12} €")
                     }
                     else -> {
                         val flat = cost + listOf(-4, -3, -2, -1, 1, 2, 3, 4).filter { cost + it > base }.random(r)
@@ -656,7 +671,7 @@ object SchoolTasks {
                         Draft(
                             "Tarif A: $plan\nTarif B: ${nb("$flat €")} im Monat, alles dabei\nDu brauchst ${nb("$gb GB")}. Was ist billiger?", best,
                             "Rechne aus, was Tarif A kostet: $sum.", "$best: A kostet $cost €, B kostet $flat €", listOf("Tarif A", "Tarif B"),
-                        )
+                        ).by("Bei A für die GB: $gb · $perGb = ${gb * perGb} €", "A kostet $base + ${gb * perGb} = $cost €, B kostet $flat €", "${minOf(cost, flat)} € ist weniger, also $best")
                     }
                 }
             }
@@ -666,14 +681,14 @@ object SchoolTasks {
                 Draft(
                     "$thing kostet ${nb("$price €")}. Du hast schon ${nb("$have €")} und sparst jede Woche ${nb("$weekly €")}. Nach wie vielen Wochen reicht es?", "$weeks",
                     "Dir fehlen noch ${nb("$price − $have = ${price - have} €")}. Teile das durch $weekly.", "${nb("${price - have} : $weekly = $weeks")} Wochen",
-                )
+                ).by("Es fehlen noch $price − $have = ${price - have} €", "${price - have} : $weekly = $weeks Wochen")
             } else {
                 val (by, speed) = listOf("dem Rad" to 10, "dem Rad" to 12, "dem Rad" to 15, "dem Rad" to 20, "dem E-Scooter" to 20, "dem Bus" to 30).random(r)
                 val each = 60 / speed; val km = (2..speed * 3 / 2).filter { it != speed }.random(r)
                 Draft(
                     "Mit $by kommst du in ${nb("1 Stunde")} ${nb("$speed km")} weit. Wie viele Minuten brauchst du für ${nb("$km km")}?", "${km * each}",
                     "Eine Stunde hat 60 Minuten. Für ${nb("1 km")} brauchst du ${nb("60 : $speed = $each")} Minuten.", "$km km: ${nb("$km · $each = ${km * each}")} Minuten",
-                )
+                ).by("Für 1 km: 60 : $speed = $each Minuten", "Für $km km: $km · $each = ${km * each} Minuten")
             }
         }
     }
@@ -686,31 +701,31 @@ object SchoolTasks {
                 Draft(
                     "Aus wie vielen kleinen Würfeln besteht der Quader?", "${w * d * h}", "Eine Schicht hat ${nb("$w · $d")} Würfel. Es gibt $h ${if (h == 1) "Schicht" else "Schichten"}.",
                     nb("$w · $d · $h = ${w * d * h}"), picture = Picture.Cuboid(w, d, h, cubes = true),
-                )
+                ).by("Eine Schicht: $w · $d = ${w * d} Würfel", "$h ${if (h == 1) "Schicht" else "Schichten"}: $h · ${w * d} = ${w * d * h}")
             }
             2 -> {
                 val w = r.nextInt(3, 11); val d = r.nextInt(2, 6); val h = r.nextInt(2, 7)
                 Draft(
                     "Volumen in cm³?", "${w * d * h}", "Rechne Länge mal Breite mal Höhe.",
                     nb("$w · $d · $h = ${w * d * h}") + nb(" cm³"), picture = Picture.Cuboid(w, d, h),
-                )
+                ).by("Länge mal Breite: $w · $d = ${w * d}", "Mal Höhe: ${w * d} · $h = ${w * d * h} cm³")
             }
             3 -> {
                 val a = r.nextInt(2, 11)
                 if (r.nextBoolean()) Draft(
                     "Ein Würfel hat $a\u00A0cm lange Kanten. Wie viele cm³ hat er?", "${a * a * a}", "Alle Kanten sind gleich lang. Rechne ${nb("$a · $a · $a")}.",
                     nb("$a · $a · $a = ${a * a * a} cm³"),
-                ) else Draft(
+                ).by("$a · $a = ${a * a}", "${a * a} · $a = ${a * a * a} cm³") else Draft(
                     "Ein Würfel hat $a\u00A0cm lange Kanten. Oberfläche in cm²?", "${6 * a * a}", "Der Würfel hat 6 gleiche Flächen. Eine hat ${nb("$a · $a")} cm².",
                     nb("6 · $a · $a = ${6 * a * a} cm²"),
-                )
+                ).by("Eine Fläche: $a · $a = ${a * a} cm²", "Alle 6 Flächen: 6 · ${a * a} = ${6 * a * a} cm²")
             }
             4 -> {
                 val w = r.nextInt(3, 9); val d = r.nextInt(2, 5); val h = r.nextInt(2, 7); val v = 2 * (w * d + w * h + d * h)
                 Draft(
                     "Oberfläche in cm²?", "$v", "Je zwei Flächen sind gleich: ${nb("$w · $d")}, ${nb("$w · $h")} und ${nb("$d · $h")}.",
                     nb("2 · (${w * d} + ${w * h} + ${d * h}) = $v cm²"), picture = Picture.Cuboid(w, d, h),
-                )
+                ).by("Drei Flächen: $w · $d = ${w * d}, $w · $h = ${w * h}, $d · $h = ${d * h}", "${w * d} + ${w * h} + ${d * h} = ${w * d + w * h + d * h}", "Jede gibt es zweimal: 2 · ${w * d + w * h + d * h} = $v cm²")
             }
             5 -> {
                 val (big, small, factor) = listOf(
@@ -719,21 +734,21 @@ object SchoolTasks {
                 val n = r.nextInt(2, 40)
                 val down = factor == 1 || r.nextBoolean()
                 val tip = "1\u00A0$big hat ${if (factor == 1) "genau 1" else "$factor"}\u00A0$small."
-                if (down) Draft(nb("$n $big = ? $small"), "${n * factor}", tip, nb("$n $big = ${n * factor} $small"))
-                else Draft(nb("${n * factor} $small = ? $big"), "$n", tip, nb("${n * factor} $small = $n $big"))
+                if (down) Draft(nb("$n $big = ? $small"), "${n * factor}", tip, nb("$n $big = ${n * factor} $small")).by(tip.removeSuffix("."), "$n · $factor = ${n * factor} $small")
+                else Draft(nb("${n * factor} $small = ? $big"), "$n", tip, nb("${n * factor} $small = $n $big")).by(tip.removeSuffix("."), "${n * factor} : $factor = $n $big")
             }
             else -> if (r.nextBoolean()) {
                 val w = r.nextInt(4, 13); val d = r.nextInt(3, 7); val h = r.nextInt(3, 7)
                 Draft(
                     "Ein Aquarium ist $w\u00A0dm lang, $d\u00A0dm breit und $h\u00A0dm hoch. Wie viele Liter passen hinein?", "${w * d * h}",
                     "1\u00A0dm³ ist 1\u00A0Liter. Rechne Länge mal Breite mal Höhe.", nb("$w · $d · $h = ${w * d * h}") + nb(" l"),
-                )
+                ).by("Länge mal Breite: $w · $d = ${w * d}", "Mal Höhe: ${w * d} · $h = ${w * d * h} dm³", "1 dm³ ist 1 Liter, also ${w * d * h} l")
             } else {
                 val w = r.nextInt(5, 13); val d = r.nextInt(3, 7); val h = r.nextInt(2, 8)
                 Draft(
                     "Eine Schachtel hat ${w * d * h}\u00A0cm³. Sie ist $w\u00A0cm lang und $d\u00A0cm breit. Wie viele cm ist sie hoch?", "$h",
                     "Rechne zuerst ${nb("$w · $d")}. Teile dann das Volumen dadurch.", nb("${w * d * h} : (${w} · $d) = ${w * d * h} : ${w * d}") + nb(" = $h cm"),
-                )
+                ).by("Länge mal Breite: $w · $d = ${w * d}", "${w * d * h} : ${w * d} = $h cm")
             }
         }
     }
@@ -746,7 +761,7 @@ object SchoolTasks {
         return when (level) {
             1 -> {
                 val b = r.nextInt(2, 11); val e = (2..6).filter { pow(b, it) <= if (b == 10) 100_000 else 260 }.random(r)
-                Draft("$b${high(e)} = ?", "${pow(b, e)}", "Nimm die $b genau $e-mal: ${nb(product("$b", e))}.", nb("$b${high(e)} = ${product("$b", e)}") + nb(" = ${pow(b, e)}"))
+                Draft("$b${high(e)} = ?", "${pow(b, e)}", "Nimm die $b genau $e-mal: ${nb(product("$b", e))}.", nb("$b${high(e)} = ${product("$b", e)}") + nb(" = ${pow(b, e)}")).by("$b${high(e)} = ${product("$b", e)}", "${(2..e).joinToString(", ") { "${pow(b, it - 1)} · $b = ${pow(b, it)}" }}")
             }
             2 -> {
                 val (b, e) = generateSequence { r.nextInt(2, 10) to r.nextInt(2, 6) }
@@ -758,7 +773,7 @@ object SchoolTasks {
             }
             3 -> {
                 val a = r.nextInt(2, 10); val e = r.nextInt(2, 6)
-                Draft("$a · 10${high(e)} = ?", "${a * pow(10, e)}", "10${high(e)} ist eine 1 mit $e Nullen.", nb("$a · 10${high(e)} = $a · ${pow(10, e)}") + nb(" = ${a * pow(10, e)}"))
+                Draft("$a · 10${high(e)} = ?", "${a * pow(10, e)}", "10${high(e)} ist eine 1 mit $e Nullen.", nb("$a · 10${high(e)} = $a · ${pow(10, e)}") + nb(" = ${a * pow(10, e)}")).by("10${high(e)} = ${pow(10, e)}, eine 1 mit $e Nullen", "$a · ${pow(10, e)} = ${a * pow(10, e)}")
             }
             4 -> {
                 val (b, e) = generateSequence { r.nextInt(2, 7) to r.nextInt(2, 5) }.first { (b, e) -> pow(b, e) <= 130 && pow(b, e) != b * e }
@@ -767,7 +782,7 @@ object SchoolTasks {
                 Draft(
                     "(−$b)${high(e)} = ?", right, "Zähl die Minus: Es sind $e. Bei einer geraden Anzahl wird es plus, bei einer ungeraden minus.",
                     nb("(−$b)${high(e)} = ${product("(−$b)", e)}") + nb(" = $right"), listOf(right, if (even) "−$v" else "$v", "−${b * e}").shuffled(r),
-                )
+                ).by("Ohne Minus: ${product("$b", e)} = $v", "Es sind $e Minus, das ist eine ${if (even) "gerade" else "ungerade"} Anzahl", "Das Ergebnis ist ${if (even) "positiv" else "negativ"}: $right")
             }
             5 -> {
                 val b = r.nextInt(2, 10); val times = r.nextBoolean()
@@ -780,7 +795,7 @@ object SchoolTasks {
                     if (times) "Die Basis bleibt gleich. Rechne die Hochzahlen plus." else "Die Basis bleibt gleich. Rechne die Hochzahlen minus.",
                     nb("$b${high(x)} ${if (times) "·" else ":"} $b${high(y)} = $b${high(right)}") + ", denn " + nb("$x ${if (times) "+" else "−"} $y = $right"),
                     (wrong + right).shuffled(r).map { "$b${high(it)}" },
-                )
+                ).by("Die Basis $b bleibt gleich", "${if (times) "Bei mal die Hochzahlen plus" else "Bei geteilt die Hochzahlen minus"}: $x ${if (times) "+" else "−"} $y = $right", "Also $b${high(right)}")
             }
             else -> {
                 val a = r.nextInt(1, 10); val c = r.nextInt(1, 10); val e = r.nextInt(3, 7)
@@ -789,7 +804,7 @@ object SchoolTasks {
                 Draft(
                     "Wie schreibt man $n kurz?", short(e), "Setz das Komma nach der ersten Ziffer. Zähl, um wie viele Stellen es gerutscht ist.",
                     nb("$n = ") + short(e), listOf(e - 1, e, e + 1).map { short(it) },
-                )
+                ).by("Komma nach der ersten Ziffer: $a,$c", "Bis $n sind es $e Stellen", "Also ${short(e)}")
             }
         }
     }
@@ -809,6 +824,13 @@ object SchoolTasks {
             return a to (3..12).filter { it != a && a * it / gcd(a, it) <= 60 }.random(r)
         }
         val yesNo = listOf("Ja", "Nein")
+        fun divided(n: Int, d: Int) = "$n : $d = ${n / d}" + if (n % d == 0) "" else " Rest ${n % d}"
+        fun divisors(n: Int) = (1..n).filter { n % it == 0 }.joinToString(", ")
+        fun gcdSteps(a: Int, b: Int) = arrayOf("Teiler von $a: ${divisors(a)}", "Teiler von $b: ${divisors(b)}", "Der größte gemeinsame ist ${gcd(a, b)}")
+        fun lcmSteps(a: Int, b: Int): Array<String> {
+            val m = a * b / gcd(a, b); val big = maxOf(a, b)
+            return arrayOf("Die Reihe von $big: ${(1..m / big).joinToString(", ") { "${it * big}" }}", "Zuerst durch ${minOf(a, b)} teilbar ist $m")
+        }
         return when (level) {
             1 -> {
                 val d = listOf(2, 3, 4, 5, 9, 10).random(r); val yes = r.nextBoolean()
@@ -820,7 +842,16 @@ object SchoolTasks {
                     4 -> "Schau nur auf die letzten zwei Ziffern. Sind sie durch 4 teilbar?"
                     else -> "Rechne die Ziffernsumme: ${nb("$n".toList().joinToString(" + "))}. Ist sie durch $d teilbar?"
                 }
-                Draft("Ist $n durch $d teilbar?", if (yes) "Ja" else "Nein", tip, (if (yes) "Ja, " else "Nein, ") + nb("$n : $d = ${n / d}") + if (yes) "" else nb(" Rest ${n % d}"), yesNo)
+                val so = if (yes) "also Ja" else "also Nein"
+                val sum = "$n".sumOf { it - '0' }
+                val rule = when (d) {
+                    2 -> listOf("Die letzte Ziffer ist ${n % 10}", "Sie ist ${if (yes) "gerade" else "ungerade"}, $so")
+                    5 -> listOf("Die letzte Ziffer ist ${n % 10}", "Sie ist ${if (yes) "" else "nicht "}0 oder 5, $so")
+                    10 -> listOf("Die letzte Ziffer ist ${n % 10}", "Sie ist ${if (yes) "" else "nicht "}0, $so")
+                    4 -> listOf("Die letzten zwei Ziffern: ${"$n".takeLast(2)}", "${divided(n % 100, 4)}, $so")
+                    else -> listOf("Ziffernsumme: ${"$n".toList().joinToString(" + ")} = $sum", "${divided(sum, d)}, $so")
+                }
+                Draft("Ist $n durch $d teilbar?", if (yes) "Ja" else "Nein", tip, (if (yes) "Ja, " else "Nein, ") + nb("$n : $d = ${n / d}") + if (yes) "" else nb(" Rest ${n % d}"), yesNo).by(*rule.toTypedArray())
             }
             2 -> {
                 val n = listOf(12, 16, 18, 20, 24, 27, 28, 30, 32, 35, 36, 40, 42, 45, 48, 50, 54, 56, 60, 63, 64, 72).random(r)
@@ -829,7 +860,7 @@ object SchoolTasks {
                 Draft(
                     "Welche Zahl ist ein Teiler von $n?", "$right", "Teile $n durch jede Zahl. Bei einem Teiler bleibt kein Rest.",
                     "$right, denn " + nb("$n : $right = ${n / right}"), (wrong + right).sorted().map { "$it" },
-                )
+                ).by(divided(n, wrong[0]), divided(n, wrong[1]), "${divided(n, right)}, ohne Rest: $right ist ein Teiler")
             }
             3 -> {
                 val primes = (2..60).filter { n -> (2 until n).none { n % it == 0 } }
@@ -837,37 +868,38 @@ object SchoolTasks {
                 // Bei „Nein“ öfter ungerade Zahlen, sonst wäre es zu leicht.
                 val n = if (yes) primes.random(r) else (4..60).filter { it !in primes && (it % 2 == 1 || it % 6 == 4) }.random(r)
                 val d = (2..n).first { n % it == 0 }
+                val small = primes.filter { it * it <= n }.let { if (it.isEmpty()) "Zwischen 1 und $n gibt es keinen Teiler" else "Bei der Teilung durch ${it.joinToString(", ")} bleibt immer ein Rest" }
                 Draft(
                     "Ist $n eine Primzahl?", if (yes) "Ja" else "Nein", "Eine Primzahl ist nur durch 1 und sich selbst teilbar. Probier 2, 3, 5 und 7.",
                     if (yes) "Ja, $n ist nur durch 1 und $n teilbar" else "Nein, " + nb("$n = $d · ${n / d}"), yesNo,
-                )
+                ).by(*(if (!yes) arrayOf("$n : $d = ${n / d}, ohne Rest", "$n hat also noch andere Teiler als 1 und $n: Nein") else arrayOf(small, "$n ist nur durch 1 und $n teilbar, also Ja")))
             }
             4 -> {
                 val (a, b) = withDivisor(); val g = gcd(a, b)
                 Draft(
                     "Wie groß ist der ggT von $a und\u00A0$b?", "$g", "Schreib alle Teiler von ${minOf(a, b)} auf. Welcher ist der größte, der auch ${maxOf(a, b)} teilt?",
                     "$g, denn " + nb("$a : $g = ${a / g}") + " und " + nb("$b : $g = ${b / g}"),
-                )
+                ).by(*gcdSteps(a, b))
             }
             5 -> {
                 val (a, b) = withMultiple(); val m = a * b / gcd(a, b); val big = maxOf(a, b)
                 Draft(
                     "Wie groß ist das kgV von $a und\u00A0$b?", "$m", "Geh die Reihe von $big durch: $big, ${2 * big}, ${3 * big} … Welche Zahl ist zuerst durch ${minOf(a, b)} teilbar?",
                     "$m, denn " + nb("$m : $a = ${m / a}") + " und " + nb("$m : $b = ${m / b}"),
-                )
+                ).by(*lcmSteps(a, b))
             }
             else -> if (r.nextBoolean()) {
                 val (a, b) = withMultiple(); val m = a * b / gcd(a, b)
                 Draft(
                     "Bus\u00A0A fährt alle $a\u00A0min, Bus\u00A0B alle $b\u00A0min. Jetzt fahren beide. Nach wie vielen Minuten wieder beide?", "$m",
                     "Gesucht ist das kgV von $a und $b.", "$m, das kgV von $a und $b",
-                )
+                ).by("Gesucht ist das kleinste gemeinsame Vielfache", *lcmSteps(a, b))
             } else {
                 val (a, b) = withDivisor(); val g = gcd(a, b)
                 Draft(
                     "Aus $a roten und $b blauen Perlen machst du gleiche Ketten. Nichts bleibt übrig. Wie viele höchstens?", "$g",
                     "Gesucht ist der ggT von $a und $b.", "$g, der ggT von $a und $b",
-                )
+                ).by("Gesucht ist der größte gemeinsame Teiler", *gcdSteps(a, b))
             }
         }
     }
@@ -886,7 +918,7 @@ object SchoolTasks {
                 Draft(
                     "Wie groß ist der Mittelwert von ${list(n)}?", "$mean", "Zähl alle Zahlen zusammen. Teile dann durch $size, denn es sind $size Zahlen.",
                     nb("(${n.joinToString(" + ")}) : $size = ${n.sum()} : $size") + nb(" = $mean"),
-                )
+                ).by("${n.joinToString(" + ")} = ${n.sum()}", "Es sind $size Zahlen: ${n.sum()} : $size = $mean")
             }
             2 -> {
                 val sorted = (1..20).shuffled(r).take(5).sorted()
@@ -894,14 +926,14 @@ object SchoolTasks {
                 Draft(
                     "Wie groß ist der Median von ${list(n)}?", "${sorted[2]}", "Ordne die Zahlen zuerst nach der Größe. Der Median steht in der Mitte.",
                     "${sorted[2]}, die Mitte von " + nb(sorted.joinToString(", ")),
-                )
+                ).by("Der Größe nach: ${sorted.joinToString(", ")}", "In der Mitte steht ${sorted[2]}")
             }
             3 -> {
                 val n = (1..40).shuffled(r).take(4)
                 Draft(
                     "Wie groß ist die Spannweite von ${list(n)}?", "${n.max() - n.min()}", "Such die größte und die kleinste Zahl. Rechne größte minus kleinste.",
                     nb("${n.max()} − ${n.min()} = ${n.max() - n.min()}"),
-                )
+                ).by("Größte Zahl: ${n.max()}, kleinste Zahl: ${n.min()}", "${n.max()} − ${n.min()} = ${n.max() - n.min()}")
             }
             4 -> {
                 val k = r.nextInt(1, 7)
@@ -917,7 +949,7 @@ object SchoolTasks {
                 Draft(
                     "Wie wahrscheinlich würfelst du $what?", "$h/6", "Der Würfel hat 6 Zahlen. Wie viele davon passen?",
                     "$h/6, es ${if (h == 1) "passt" else "passen"} ${hits.joinToString(", ")}", (others + h).sorted().map { "$it/6" },
-                )
+                ).by("Der Würfel hat 6 Zahlen. Die 6 kommt nach unten", "Es ${if (h == 1) "passt ${hits[0]}. Das ist 1 Zahl" else "passen ${hits.joinToString(", ")}. Das sind $h Zahlen"}", "Die $h kommt nach oben: $h/6")
             }
             5 -> {
                 val a = r.nextInt(2, 9); val b = (2..8).filter { it != a }.random(r); val colored = r.nextBoolean()
@@ -925,7 +957,7 @@ object SchoolTasks {
                 Draft(
                     "Wie wahrscheinlich ziehst du eine ${if (colored) "farbige" else "helle"} Kugel?", "$hit/$all", "Unten stehen alle Kugeln, oben nur die ${if (colored) "farbigen" else "hellen"}.",
                     "$hit/$all, denn $hit von $all Kugeln sind ${if (colored) "farbig" else "hell"}", listOf("$hit/$all", "$miss/$all", "$hit/$miss").shuffled(r), Picture.Balls(a, b),
-                )
+                ).by("Alle Kugeln: $a + $b = $all. Die $all kommt nach unten", "$hit davon sind ${if (colored) "farbig" else "hell"}. Die $hit kommt nach oben: $hit/$all")
             }
             else -> {
                 val whole = listOf(4, 5, 10, 20, 25, 50).random(r); val part = r.nextInt(1, whole)
@@ -933,7 +965,7 @@ object SchoolTasks {
                 Draft(
                     "$part von $whole Kugeln ${if (part == 1) "ist" else "sind"} $c. Wie viel Prozent sind das?", "${part * 100 / whole}",
                     "Mach aus $whole die 100: Nimm beide Zahlen mal ${100 / whole}.", nb("$part/$whole = ${part * 100 / whole}/100") + nb(" = ${part * 100 / whole} %"),
-                )
+                ).by("100 : $whole = ${100 / whole}, also beide Zahlen mal ${100 / whole}", "$part · ${100 / whole} = ${part * 100 / whole}", "${part * 100 / whole}/100 = ${part * 100 / whole} %")
             }
         }
     }
@@ -941,23 +973,24 @@ object SchoolTasks {
     private fun equations(level: Int, r: Random): Draft {
         fun nb(s: String) = s.replace(' ', '\u00A0')
         /** Gleichung, darunter „x = ?“. Die Lösung zeigt x und die Probe. */
-        fun find(equation: String, x: Int, tip: String, check: String) = Draft(nb(equation) + "\n" + nb("x = ?"), "$x", tip, nb("x = $x") + ", denn " + nb(check))
+        fun find(equation: String, x: Int, tip: String, check: String, vararg way: String) =
+            Draft(nb(equation) + "\n" + nb("x = ?"), "$x", tip, nb("x = $x") + ", denn " + nb(check)).by(*way, "Probe: $check")
         return when (level) {
             1 -> {
                 val x = r.nextInt(3, 21); val a = r.nextInt(2, 16)
-                if (r.nextBoolean()) find("x + $a = ${x + a}", x, "Das Gegenteil von plus ist minus. Rechne ${nb("${x + a} − $a")}.", "$x + $a = ${x + a}")
-                else (x + a).let { find("x − $a = ${it - a}", it, "Das Gegenteil von minus ist plus. Rechne ${nb("${it - a} + $a")}.", "$it − $a = ${it - a}") }
+                if (r.nextBoolean()) find("x + $a = ${x + a}", x, "Das Gegenteil von plus ist minus. Rechne ${nb("${x + a} − $a")}.", "$x + $a = ${x + a}", "Beide Seiten minus $a", "x = ${x + a} − $a = $x")
+                else (x + a).let { find("x − $a = ${it - a}", it, "Das Gegenteil von minus ist plus. Rechne ${nb("${it - a} + $a")}.", "$it − $a = ${it - a}", "Beide Seiten plus $a", "x = ${it - a} + $a = $it") }
             }
             2 -> {
                 val x = r.nextInt(2, 13); val a = r.nextInt(2, 10)
-                if (r.nextInt(3) > 0) find("${a}x = ${a * x}", x, "${a}x heißt ${nb("$a mal x")}. Rechne ${nb("${a * x} : $a")}.", "$a · $x = ${a * x}")
-                else find("x : $a = $x", a * x, "Das Gegenteil von geteilt ist mal. Rechne ${nb("$x · $a")}.", "${a * x} : $a = $x")
+                if (r.nextInt(3) > 0) find("${a}x = ${a * x}", x, "${a}x heißt ${nb("$a mal x")}. Rechne ${nb("${a * x} : $a")}.", "$a · $x = ${a * x}", "Beide Seiten durch $a", "x = ${a * x} : $a = $x")
+                else find("x : $a = $x", a * x, "Das Gegenteil von geteilt ist mal. Rechne ${nb("$x · $a")}.", "${a * x} : $a = $x", "Beide Seiten mal $a", "x = $x · $a = ${a * x}")
             }
             3 -> {
                 val x = r.nextInt(2, 11); val a = r.nextInt(2, 8); val plus = r.nextBoolean()
                 val b = if (plus) r.nextInt(1, 16) else r.nextInt(1, minOf(a * x, 16))
                 val s = if (plus) "+" else "−"; val back = if (plus) "−" else "+"; val e = if (plus) a * x + b else a * x - b
-                find("${a}x $s $b = $e", x, "Rechne zuerst ${nb("$e $back $b")}. Teile dann durch $a.", "$a · $x $s $b = $e")
+                find("${a}x $s $b = $e", x, "Rechne zuerst ${nb("$e $back $b")}. Teile dann durch $a.", "$a · $x $s $b = $e", "${if (plus) "Beide Seiten minus $b" else "Beide Seiten plus $b"}: ${a}x = ${a * x}", "Beide Seiten durch $a: x = $x")
             }
             4 -> {
                 val a = r.nextInt(3, 10); val b = r.nextInt(2, 10)
@@ -965,37 +998,37 @@ object SchoolTasks {
                     0 -> Draft(
                         nb("${a}x + ${b}x = ?"), "${a + b}x", "Stell dir x als Apfel vor: $a Äpfel und $b Äpfel.",
                         nb("${a}x + ${b}x = ${a + b}x"), listOf("${a + b}x", "${a * b}x", "${a + b}x²").shuffled(r),
-                    )
+                    ).by("$a + $b = ${a + b}", "Das x bleibt, wie es ist: ${a + b}x")
                     1 -> (a + b).let {
                         Draft(
                             nb("${it}x − ${b}x = ?"), "${a}x", "Stell dir x als Apfel vor: $it Äpfel, $b davon kommen weg.",
                             nb("${it}x − ${b}x = ${a}x"), listOf("${a}x", "$a", "${it + b}x").shuffled(r),
-                        )
+                        ).by("$it − $b = $a", "Das x bleibt, wie es ist: ${a}x")
                     }
                     else -> {
                         val n = r.nextInt(2, 10)
                         Draft(
                             nb("${a}x + $n + ${b}x = ?"), nb("${a + b}x + $n"), "Zähl nur die x zusammen. Die Zahl ohne x bleibt allein.",
                             nb("${a}x + $n + ${b}x = ${a + b}x + $n"), listOf(nb("${a + b}x + $n"), "${a + b + n}x", nb("${a}x + ${b + n}")).shuffled(r),
-                        )
+                        ).by("Nur die x zusammenzählen: $a + $b = ${a + b}, also ${a + b}x", "Die $n hat kein x und bleibt allein: ${a + b}x + $n")
                     }
                 }
             }
             5 -> {
                 val x = r.nextInt(2, 11); val b = r.nextInt(2, 6); val d = r.nextInt(2, 6); val a = b + d
-                if (r.nextBoolean()) find("${a}x = ${b}x + ${d * x}", x, "Nimm auf beiden Seiten ${b}x weg. Dann bleibt ${nb("${d}x = ${d * x}")}.", "$a · $x = $b · $x + ${d * x}")
-                else find("${a}x − ${d * x} = ${b}x", x, "Nimm auf beiden Seiten ${b}x weg. Dann muss ${nb("${d}x = ${d * x}")} sein.", "$a · $x − ${d * x} = $b · $x")
+                if (r.nextBoolean()) find("${a}x = ${b}x + ${d * x}", x, "Nimm auf beiden Seiten ${b}x weg. Dann bleibt ${nb("${d}x = ${d * x}")}.", "$a · $x = $b · $x + ${d * x}", "Beide Seiten minus ${b}x: ${d}x = ${d * x}", "Beide Seiten durch $d: x = $x")
+                else find("${a}x − ${d * x} = ${b}x", x, "Nimm auf beiden Seiten ${b}x weg. Dann muss ${nb("${d}x = ${d * x}")} sein.", "$a · $x − ${d * x} = $b · $x", "Beide Seiten minus ${b}x: ${d}x − ${d * x} = 0", "Beide Seiten plus ${d * x}: ${d}x = ${d * x}", "Beide Seiten durch $d: x = $x")
             }
             else -> {
                 val x = r.nextInt(3, 13); val b = r.nextInt(2, 13)
-                fun riddle(text: String, x: Int, tip: String, check: String) = Draft("$text Wie heißt sie?", "$x", tip, "$x, denn " + nb(check))
+                fun riddle(text: String, x: Int, tip: String, check: String, vararg way: String) = Draft("$text Wie heißt sie?", "$x", tip, "$x, denn " + nb(check)).by(*way, "Probe: $check")
                 when (r.nextInt(4)) {
-                    0 -> riddle("Die Hälfte einer Zahl ist $x.", 2 * x, "Die Hälfte ist $x. Nimm das mal 2.", "${2 * x} : 2 = $x")
-                    1 -> riddle("Das Doppelte einer Zahl plus $b ergibt ${2 * x + b}.", x, "Schreib ${nb("2x + $b = ${2 * x + b}")}. Rechne zuerst ${nb("${2 * x + b} − $b")}.", "2 · $x + $b = ${2 * x + b}")
-                    2 -> riddle("Eine Zahl minus $b ergibt $x.", x + b, "Schreib ${nb("x − $b = $x")}. Rechne ${nb("$x + $b")}.", "${x + b} − $b = $x")
+                    0 -> riddle("Die Hälfte einer Zahl ist $x.", 2 * x, "Die Hälfte ist $x. Nimm das mal 2.", "${2 * x} : 2 = $x", "Als Gleichung: x : 2 = $x", "Beide Seiten mal 2: x = ${2 * x}")
+                    1 -> riddle("Das Doppelte einer Zahl plus $b ergibt ${2 * x + b}.", x, "Schreib ${nb("2x + $b = ${2 * x + b}")}. Rechne zuerst ${nb("${2 * x + b} − $b")}.", "2 · $x + $b = ${2 * x + b}", "Als Gleichung: 2x + $b = ${2 * x + b}", "Beide Seiten minus $b: 2x = ${2 * x}", "Beide Seiten durch 2: x = $x")
+                    2 -> riddle("Eine Zahl minus $b ergibt $x.", x + b, "Schreib ${nb("x − $b = $x")}. Rechne ${nb("$x + $b")}.", "${x + b} − $b = $x", "Als Gleichung: x − $b = $x", "Beide Seiten plus $b: x = ${x + b}")
                     else -> {
                         val a = r.nextInt(3, 7)
-                        riddle("Eine Zahl mal $a plus $b ergibt ${a * x + b}.", x, "Schreib ${nb("${a}x + $b = ${a * x + b}")}. Rechne zuerst ${nb("${a * x + b} − $b")}.", "$a · $x + $b = ${a * x + b}")
+                        riddle("Eine Zahl mal $a plus $b ergibt ${a * x + b}.", x, "Schreib ${nb("${a}x + $b = ${a * x + b}")}. Rechne zuerst ${nb("${a * x + b} − $b")}.", "$a · $x + $b = ${a * x + b}", "Als Gleichung: ${a}x + $b = ${a * x + b}", "Beide Seiten minus $b: ${a}x = ${a * x}", "Beide Seiten durch $a: x = $x")
                     }
                 }
             }
@@ -1041,40 +1074,40 @@ object SchoolTasks {
                 Draft(
                     "Wie viel Grad hat β?", "${180 - d}", "Beide Winkel haben zusammen 180°. Rechne ${nb("180 − $d")}.",
                     nb("180° − $d° = ${180 - d}°"), picture = Picture.SideAngles(d, "$d°", "β"),
-                )
+                ).by("Beide Winkel zusammen haben 180°", "180° − $d° = ${180 - d}°")
             }
             5 -> {
                 val a = r.nextInt(8, 15) * 5; val b = r.nextInt(8, 15) * 5; val c = 180 - a - b
                 Draft(
                     "Wie viel Grad hat γ?", "$c", "Alle drei Winkel im Dreieck ergeben 180°. Zähl zuerst ${nb("$a + $b")} zusammen.",
                     nb("180° − $a° − $b° = $c°"), picture = Picture.AngleTriangle(a, b, "$a°", "$b°", "γ"),
-                )
+                ).by("Die zwei bekannten Winkel: $a° + $b° = ${a + b}°", "Alle drei haben 180°: 180° − ${a + b}° = $c°")
             }
             else -> when (r.nextInt(10)) {
                 0 -> Draft(
                     "Drei gleich lange Seiten: Wie viel Grad hat γ?", "60", "Alle drei Winkel sind gleich groß. Teile 180 durch 3.",
                     nb("180° : 3 = 60°"), picture = Picture.AngleTriangle(60, 60, "", "", "γ", 3),
-                )
+                ).by("Alle drei Winkel sind gleich groß und haben zusammen 180°", "180° : 3 = 60°")
                 in 1..3 -> {
                     val b = r.nextInt(30, 61)
                     Draft(
                         "Rechtwinkliges Dreieck: Wie viel Grad hat γ?", "${90 - b}", "Der Punkt heißt 90°. Für die anderen zwei bleiben zusammen 90°.",
                         nb("180° − 90° − $b° = ${90 - b}°"), picture = Picture.AngleTriangle(90, b, "", "$b°", "γ"),
-                    )
+                    ).by("Der Punkt heißt 90°: 90° + $b° = ${90 + b}°", "Alle drei haben 180°: 180° − ${90 + b}° = ${90 - b}°")
                 }
                 in 4..6 -> {
                     val a = r.nextInt(40, 71)
                     Draft(
                         "Zwei gleich lange Seiten: Wie viel Grad hat γ?", "${180 - 2 * a}", "Die zwei Winkel unten sind gleich groß: beide haben $a°.",
                         nb("180° − $a° − $a° = ${180 - 2 * a}°"), picture = Picture.AngleTriangle(a, a, "$a°", "", "γ", 2),
-                    )
+                    ).by("Unten sind beide Winkel gleich: $a° + $a° = ${2 * a}°", "Alle drei haben 180°: 180° − ${2 * a}° = ${180 - 2 * a}°")
                 }
                 else -> {
                     val a = r.nextInt(40, 71); val c = 180 - 2 * a
                     Draft(
                         "Zwei gleich lange Seiten: Wie viel Grad hat α?", "$a", "Rechne ${nb("180 − $c")}. Teile dann durch 2, denn unten sind beide Winkel gleich.",
                         nb("180° − $c° = ${2 * a}°") + ", " + nb("${2 * a}° : 2 = $a°"), picture = Picture.AngleTriangle(a, a, "α", "", "$c°", 2),
-                    )
+                    ).by("Für beide Winkel unten: 180° − $c° = ${2 * a}°", "Beide sind gleich groß: ${2 * a}° : 2 = $a°")
                 }
             }
         }
@@ -1442,11 +1475,17 @@ object SchoolTasks {
             "${len(x, unit)}, denn ${nb("$c² − $known² = ${x * x}")} und ${nb("√${x * x} = $x")}"
         fun longTip(a: Int, b: Int) = "Gesucht ist die längste Seite. Rechne ${nb("$a² + $b²")} und zieh dann die Wurzel."
         fun shortTip(c: Int, known: Int) = "Die längste Seite kennst du schon. Rechne ${nb("$c² − $known²")} und zieh dann die Wurzel."
+        fun square(n: Int) = if (n <= 10 || n % 10 == 0) arrayOf("$n² heißt: $n mal sich selbst", "$n · $n = ${n * n}")
+        else arrayOf("$n² heißt $n · $n", "10 · $n = ${10 * n}", "${n - 10} · $n = ${(n - 10) * n}", "${10 * n} + ${(n - 10) * n} = ${n * n}")
+        fun longSteps(a: Int, b: Int, c: Int, unit: String) =
+            arrayOf("Gesucht ist die längste Seite, also plus: $a² + $b²", "$a² = ${a * a} und $b² = ${b * b}", "${a * a} + ${b * b} = ${c * c}", "√${c * c} = $c, also $c $unit")
+        fun shortSteps(c: Int, known: Int, x: Int, unit: String) =
+            arrayOf("Die längste Seite ist bekannt, also minus: $c² − $known²", "$c² = ${c * c} und $known² = ${known * known}", "${c * c} − ${known * known} = ${x * x}", "√${x * x} = $x, also $x $unit")
         return when (level) {
             1, 2 -> {
                 val n = if (r.nextInt(5) == 0) r.nextInt(3, 11) * 10 else r.nextInt(2, 21)
-                if (level == 1) Draft("$n²", "${n * n}", "$n² heißt ${nb("$n · $n")}.", "$n² = ${n * n}")
-                else Draft("√${n * n}", "$n", "Welche Zahl mal sich selbst ist ${n * n}?", "√${n * n} = $n")
+                if (level == 1) Draft("$n²", "${n * n}", "$n² heißt ${nb("$n · $n")}.", "$n² = ${n * n}").by(*square(n))
+                else Draft("√${n * n}", "$n", "Welche Zahl mal sich selbst ist ${n * n}?", "√${n * n} = $n").by("Gesucht ist die Zahl, die mal sich selbst ${n * n} ergibt", "$n · $n = ${n * n}, also √${n * n} = $n")
             }
             3, 4 -> {
                 val (p, q, c) = TRIPLES[r.nextInt(TRIPLES.size)]
@@ -1462,7 +1501,7 @@ object SchoolTasks {
                     if (level == 3) longTip(a, b) else shortTip(c, known),
                     if (level == 3) longSide(a, b, c, unit) else shortSide(c, known, sides[marked], unit),
                     picture = Picture.RightTriangle(b.toFloat(), a.toFloat(), name(0), name(1), name(2), marked),
-                )
+                ).by(*(if (level == 3) longSteps(a, b, c, unit) else shortSteps(c, known, sides[marked], unit)))
             }
             5 -> {
                 val (a, b, c) = TRIPLES[r.nextInt(TRIPLES.size)]
@@ -1473,7 +1512,7 @@ object SchoolTasks {
                     "Ein Dreieck hat die Seiten ${len(a, "cm")}, ${len(b, "cm")} und ${len(long, "cm")}. Ist es rechtwinklig?", if (yes) "Ja" else "Nein",
                     "Rechne ${nb("$a² + $b²")} und vergleiche mit ${nb("$long²")}. Ist es gleich, dann ist das Dreieck rechtwinklig.",
                     "${if (yes) "Ja" else "Nein"}, denn ${nb("$a² + $b² = ${c * c}")} und ${nb("$long² = ${long * long}")}", listOf("Ja", "Nein"),
-                )
+                ).by("$a² + $b² = ${a * a} + ${b * b} = ${c * c}", "$long² = ${long * long}", "${if (yes) "Beides ist gleich, also Ja" else "Das ist nicht gleich, also Nein"}")
             }
             else -> {
                 fun triple(count: Int) = TRIPLES[r.nextInt(count)]
@@ -1483,35 +1522,35 @@ object SchoolTasks {
                         Draft(
                             "Eine Leiter ist ${len(c, "m")} lang. Unten steht sie ${len(a, "m")} von der Wand weg. Wie viele Meter hoch reicht sie?",
                             "$b", shortTip(c, a), shortSide(c, a, b, "m"),
-                        )
+                        ).by(*shortSteps(c, a, b, "m"))
                     }
                     1 -> {
                         val (a, b, c) = triple(TRIPLES.size)
                         Draft(
                             "Ein Rechteck ist ${len(b, "cm")} lang und ${len(a, "cm")} breit. Wie viele cm lang ist die Diagonale?",
                             "$c", longTip(b, a), longSide(b, a, c, "cm"),
-                        )
+                        ).by(*longSteps(b, a, c, "cm"))
                     }
                     2 -> {
                         val (a, b, c) = triple(6).let { Triple(it.first * 10, it.second * 10, it.third * 10) }
                         Draft(
                             "Ein Feld ist ${len(b, "m")} lang und ${len(a, "m")} breit. Du gehst quer von Ecke zu Ecke. Wie viele Meter sind das?",
                             "$c", longTip(b, a), longSide(b, a, c, "m"),
-                        )
+                        ).by(*longSteps(b, a, c, "m"))
                     }
                     3 -> {
                         val (a, b, c) = TRIPLES[r.nextInt(7, TRIPLES.size)]
                         Draft(
                             "Eine gespannte Drachenschnur ist ${len(c, "m")} lang. Der Drachen fliegt über einem Baum, ${len(a, "m")} von dir weg. Wie viele Meter hoch ist er?",
                             "$b", shortTip(c, a), shortSide(c, a, b, "m"),
-                        )
+                        ).by(*shortSteps(c, a, b, "m"))
                     }
                     else -> {
                         val (a, b, c) = triple(6)
                         Draft(
                             "Du gehst ${len(a, "km")} nach Norden und dann ${len(b, "km")} nach Osten. Wie viele km bist du in gerader Linie vom Start entfernt?",
                             "$c", longTip(a, b), longSide(a, b, c, "km"),
-                        )
+                        ).by(*longSteps(a, b, c, "km"))
                     }
                 }
             }
@@ -1524,6 +1563,19 @@ object SchoolTasks {
         fun n(x: Int) = if (x < 0) "−${-x}" else "$x"
         fun p(x: Int) = if (x < 0) "(${n(x)})" else "$x" // hinter einem Rechenzeichen in Klammern
         fun deg(x: Int) = "${n(x)}\u00A0°C"
+        /** Rechenweg für [a] plus [d]: über die 0 oder auf einer Seite davon. */
+        fun walk(a: Int, d: Int): Array<String> {
+            val end = a + d; val sum = "${n(a)} ${if (d < 0) "−" else "+"} ${abs(d)} = ${n(end)}"
+            return when {
+                a >= 0 && end >= 0 -> arrayOf(sum)
+                a == 0 -> arrayOf("Von 0 geht es ${-d} nach links: ${n(end)}")
+                a < 0 && d < 0 -> arrayOf("Es geht noch weiter ins Minus: ${-a} + ${-d} = ${-end}", sum)
+                a > 0 -> arrayOf("Bis zur 0 sind es $a, übrig bleiben ${-d} − $a = ${-end}", "Die gehen ins Minus: $sum")
+                end > 0 -> arrayOf("Bis zur 0 sind es ${-a}, übrig bleiben $d − ${-a} = $end", "Die gehen ins Plus: $sum")
+                end == 0 -> arrayOf("Bis zur 0 sind es ${-a}, also genau $d", sum)
+                else -> arrayOf("Es reicht nicht bis zur 0: ${-a} − $d = ${-end} fehlen", sum)
+            }
+        }
         return when (level) {
             1 -> if (r.nextBoolean()) {
                 val d = if (r.nextInt(4) == 0) r.nextInt(1, 11) else -r.nextInt(1, 11)
@@ -1569,7 +1621,7 @@ object SchoolTasks {
                     "${n(a)} ${if (plus) "+" else "−"} $b", n(result),
                     "Starte am Zahlenstrahl bei ${n(a)} und geh $b nach ${if (plus) "rechts" else "links"}.",
                     "${n(a)} ${if (plus) "+" else "−"} $b = ${n(result)}",
-                )
+                ).by(*walk(a, if (plus) b else -b))
             }
             4 -> {
                 val a = r.nextInt(1, 16) * if (r.nextBoolean()) 1 else -1
@@ -1582,7 +1634,7 @@ object SchoolTasks {
                     "${n(a)} $sign ${p(-b)}", result,
                     if (plus) "Eine negative Zahl dazuzählen heißt wegnehmen. Rechne $short" else "Minus und minus wird plus. Rechne $short",
                     "${n(a)} $sign ${p(-b)} = $short = $result",
-                )
+                ).by(if (plus) "Plus eine negative Zahl heißt minus: $short" else "Minus und minus wird plus: $short", *walk(a, if (plus) -b else b))
             }
             5 -> {
                 val x = r.nextInt(2, 11)
@@ -1598,7 +1650,7 @@ object SchoolTasks {
                     "Rechne zuerst ohne Vorzeichen: ${abs(a)} $op ${abs(b)}. " +
                         if (signs == 2) "Zwei gleiche Vorzeichen: Das Ergebnis ist positiv." else "Verschiedene Vorzeichen: Das Ergebnis ist negativ.",
                     "${n(a)} $op ${p(b)} = ${n(result)}",
-                )
+                ).by("Ohne Vorzeichen: ${abs(a)} $op ${abs(b)} = ${abs(result)}", "${if (signs == 2) "Gleiche Vorzeichen, also positiv" else "Verschiedene Vorzeichen, also negativ"}: ${n(result)}")
             }
             else -> when (r.nextInt(6)) {
                 0 -> {
@@ -1607,7 +1659,7 @@ object SchoolTasks {
                     Draft(
                         "Am Nachmittag hat es ${deg(a)}. In der Nacht wird es um $b Grad kälter. Wie viel °C hat es dann?", n(a - b),
                         "Kälter heißt minus. Rechne ${n(a)} − $b", "${deg(a - b)}, denn ${n(a)} − $b = ${n(a - b)}",
-                    )
+                    ).by("Kälter heißt minus: ${n(a)} − $b", *walk(a, -b))
                 }
                 1 -> {
                     val a = -r.nextInt(2, 13)
@@ -1615,7 +1667,7 @@ object SchoolTasks {
                     Draft(
                         "In der Früh hat es ${deg(a)}. Zu Mittag ist es um $b Grad wärmer. Wie viel °C hat es dann?", n(a + b),
                         "Wärmer heißt plus. Rechne ${n(a)} + $b", "${deg(a + b)}, denn ${n(a)} + $b = ${n(a + b)}",
-                    )
+                    ).by("Wärmer heißt plus: ${n(a)} + $b", *walk(a, b))
                 }
                 2 -> {
                     val a = -r.nextInt(2, 16)
@@ -1623,7 +1675,7 @@ object SchoolTasks {
                     Draft(
                         "Am Berg hat es ${deg(a)}, im Tal ${deg(b)}. Wie viel Grad Unterschied sind das?", "${b - a}",
                         "Von ${n(a)} bis 0 sind es ${-a} Grad. Dann noch $b Grad bis $b.", "${b - a} Grad, denn ${-a} + $b = ${b - a}",
-                    )
+                    ).by("Von ${n(a)} bis 0 sind es ${-a} Grad, von 0 bis $b sind es $b Grad", "${-a} + $b = ${b - a} Grad")
                 }
                 3 -> {
                     val a = -r.nextInt(1, 5)
@@ -1631,7 +1683,7 @@ object SchoolTasks {
                     Draft(
                         "Der Lift steht im Stock ${n(a)}. Du fährst $b Stockwerke hinauf. In welchem Stock bist du dann?", n(a + b),
                         "Hinauf heißt plus. Stock 0 ist das Erdgeschoß. Rechne ${n(a)} + $b", "${n(a + b)}, denn ${n(a)} + $b = ${n(a + b)}",
-                    )
+                    ).by("Hinauf heißt plus: ${n(a)} + $b", *walk(a, b))
                 }
                 4 -> {
                     val a = r.nextInt(1, 7)
@@ -1639,7 +1691,7 @@ object SchoolTasks {
                     Draft(
                         "Der Lift steht im Stock $a. Du fährst $b Stockwerke hinunter. In welchem Stock bist du dann?", n(a - b),
                         "Hinunter heißt minus. Stock 0 ist das Erdgeschoß. Rechne $a − $b", "${n(a - b)}, denn $a − $b = ${n(a - b)}",
-                    )
+                    ).by("Hinunter heißt minus: $a − $b", *walk(a, -b))
                 }
                 else -> {
                     val a = r.nextInt(1, 13) * 5
@@ -1647,7 +1699,7 @@ object SchoolTasks {
                     Draft(
                         "Auf dem Konto sind $a\u00A0€. Du bezahlst $b\u00A0€ mit der Karte. Wie viel Euro zeigt das Konto dann?", n(a - b),
                         "Du bezahlst mehr, als da ist. Das Konto geht ins Minus: $a − $b", "${n(a - b)} €, denn $a − $b = ${n(a - b)}",
-                    )
+                    ).by("Bezahlen heißt minus: $a − $b", *walk(a, -b))
                 }
             }
         }
@@ -1786,11 +1838,11 @@ object SchoolTasks {
                 if (r.nextBoolean()) Draft(
                     "1 Kästchen = 1\u00A0cm². Wie viele cm² hat die Fläche?", "${a * b}",
                     "In einer Reihe sind $a Kästchen. Es gibt $b Reihen.", "$b · $a = ${u(a * b, "cm²")}", picture = Picture.AreaGrid(a, b, area = true),
-                ) else Draft(
+                ).by("In einer Reihe sind $a Kästchen, es gibt $b Reihen", "$b · $a = ${a * b} cm²") else Draft(
                     "1 Kästchen ist 1\u00A0cm breit. Wie viele cm hat der Umfang?", "${2 * (a + b)}",
                     "Geh einmal außen herum und zähl alle vier Seiten zusammen: $a + $b + $a + $b.",
                     "$a + $b + $a + $b = ${u(2 * (a + b), "cm")}", picture = Picture.AreaGrid(a, b, area = false),
-                )
+                ).by("Länge plus Breite: $a + $b = ${a + b}", "Alles zweimal: 2 · ${a + b} = ${2 * (a + b)} cm")
             }
             2, 3 -> {
                 val perimeter = level == 2
@@ -1808,14 +1860,14 @@ object SchoolTasks {
                         "Wie lang ist der Umfang vom $shape in $unit?", answer,
                         if (square) "Alle 4 Seiten sind gleich lang: 4 · ${show(a)}" else "Zähl Länge und Breite zusammen: ${show(a)} + $b. Nimm das mal 2.",
                         if (square) "U = 4 · ${show(a)} = ${u(answer, unit)}" else "U = 2 · (${show(a)} + $b) = ${u(answer, unit)}", picture = picture,
-                    )
+                    ).by(*(if (square) arrayOf("Alle 4 Seiten sind gleich lang", "4 · ${show(a)} = $answer $unit") else arrayOf("Länge plus Breite: ${show(a)} + $b = ${show(a + bb)}", "Alles zweimal: 2 · ${show(a + bb)} = $answer $unit")))
                 } else {
                     val answer = show(a * bb)
                     Draft(
                         "Wie groß ist die Fläche vom $shape in $unit²?", answer,
                         if (square) "Seite mal Seite: ${show(a)} · ${show(a)}" else "Länge mal Breite: ${show(a)} · $b",
                         "A = ${show(a)} · ${show(bb)} = ${u(answer, "$unit²")}", picture = picture,
-                    )
+                    ).by("${if (square) "Fläche heißt Seite mal Seite" else "Fläche heißt Länge mal Breite"}", "${show(a)} · ${show(bb)} = $answer $unit²")
                 }
             }
             4 -> {
@@ -1826,15 +1878,16 @@ object SchoolTasks {
                 val places = r.nextInt(3)
                 val big = BigDecimal.valueOf(r.nextLong(1, if (steps == 2) 20 else 60) * listOf(1, 10, 100)[places] + if (places == 0) 0 else r.nextLong(1, 10), places)
                 val little = big.movePointRight(2 * steps)
+                val times = if (steps == 2) 10_000 else 100
                 val factor = if (steps == 2) "mal 100 und noch einmal mal 100" else "mal 100"
                 if (r.nextBoolean()) Draft(
                     "${u(show(big), upper)} = ?\u00A0$lower", show(little),
                     "In die kleinere Einheit: $factor. Das Komma rutscht ${2 * steps} Stellen nach rechts.", "${u(show(big), upper)} = ${u(show(little), lower)}",
-                ) else Draft(
+                ).by("1 $upper = $times $lower, also mal $times", "${show(big)} · $times = ${show(little)} $lower") else Draft(
                     "${u(show(little), lower)} = ?\u00A0$upper", show(big),
                     "In die größere Einheit: ${factor.replace("mal 100", "durch 100")}. Das Komma rutscht ${2 * steps} Stellen nach links.",
                     "${u(show(little), lower)} = ${u(show(big), upper)}",
-                )
+                ).by("$times $lower = 1 $upper, also durch $times", "${show(little)} : $times = ${show(big)} $upper")
             }
             5 -> {
                 val a = r.nextInt(2, 13)
@@ -1843,29 +1896,29 @@ object SchoolTasks {
                     0 -> Draft(
                         "Ein Rechteck hat ${u(a * b, "$unit²")} Fläche. Eine Seite ist ${u(a, unit)} lang. Wie lang ist die andere in $unit?", "$b",
                         "Fläche = Seite mal Seite. Rechne also ${a * b} : $a.", "${a * b} : $a = ${u(b, unit)}",
-                    )
+                    ).by("Die Fläche ist Seite mal Seite", "${a * b} : $a = $b $unit")
                     1 -> (a * 2 + r.nextInt(2)).let {
                         Draft(
                             "Ein Quadrat hat ${u(4 * it, unit)} Umfang. Wie lang ist eine Seite in $unit?", "$it",
                             "Ein Quadrat hat 4 gleich lange Seiten. Rechne ${4 * it} : 4.", "${4 * it} : 4 = ${u(it, unit)}",
-                        )
+                        ).by("Der Umfang ist 4 mal die Seite", "${4 * it} : 4 = $it $unit")
                     }
                     else -> Draft(
                         "Ein Rechteck hat ${u(2 * (a + b), unit)} Umfang. Eine Seite ist ${u(a, unit)} lang. Wie lang ist die andere in $unit?", "$b",
                         "Der halbe Umfang ist Länge plus Breite: ${2 * (a + b)} : 2 = ${a + b}. Zieh dann $a ab.",
                         "${2 * (a + b)} : 2 = ${a + b} und ${a + b} − $a = ${u(b, unit)}",
-                    )
+                    ).by("Länge plus Breite: ${2 * (a + b)} : 2 = ${a + b}", "${a + b} − $a = $b $unit")
                 }
             }
             else -> {
                 fun around(a: Int, b: Int, unit: String, thing: String, ask: String) = Draft(
                     "$thing ist ${u(a, unit)} lang und ${u(b, unit)} breit. $ask", "${2 * (a + b)}",
                     "Es geht einmal rundherum. Du brauchst also den Umfang: 2 · ($a + $b)", "Umfang: 2 · ($a + $b) = ${u(2 * (a + b), unit)}",
-                )
+                ).by("Einmal rundherum ist der Umfang", "Länge plus Breite: $a + $b = ${a + b}", "Alles zweimal: 2 · ${a + b} = ${2 * (a + b)} $unit")
                 fun inside(a: Int, b: Int, thing: String, side: String, ask: String) = Draft(
                     "$thing ist ${u(a, "m")} lang und ${u(b, "m")} $side. $ask", "${a * b}",
                     "Es geht um alles, was innen ist. Du brauchst also die Fläche: $a · $b", "Fläche: $a · $b = ${u(a * b, "m²")}",
-                )
+                ).by("Alles innen ist die Fläche: Länge mal ${if (side == "hoch") "Höhe" else "Breite"}", "$a · $b = ${a * b} m²")
                 val b = r.nextInt(3, 9)
                 val a = r.nextInt(b + 1, 13)
                 when (r.nextInt(6)) {
@@ -1879,7 +1932,7 @@ object SchoolTasks {
                         Draft(
                             "Ein Boden ist ${u(a, "m")} lang und ${u(b, "m")} breit. 1\u00A0m² Holz kostet ${u(price, "€")}. Wie viel Euro kostet der Boden?", "${a * b * price}",
                             "Rechne zuerst die Fläche aus: $a · $b. Nimm sie dann mal $price.", "$a · $b = ${u(a * b, "m²")} und ${a * b} · $price = ${a * b * price} €",
-                        )
+                        ).by("Fläche: $a · $b = ${a * b} m²", "Preis: ${a * b} · $price = ${a * b * price} €")
                     }
                 }
             }
@@ -2027,6 +2080,15 @@ object SchoolTasks {
         return step * r.nextInt((10 + step - 1) / step, minOf(max / step, 40) + 1)
     }
 
+    /** Rechenweg für „[p] % von [all]“: einfache Prozente über den Bruch, sonst über 1 %. */
+    private fun percentOf(p: Int, all: Int, unit: String): Array<String> {
+        val part = all * p / 100
+        val easy = mapOf(1 to ("ein Hundertstel" to 100), 10 to ("ein Zehntel" to 10), 25 to ("ein Viertel" to 4), 50 to ("die Hälfte" to 2))[p]
+        if (easy != null) return arrayOf("$p % ist ${easy.first}, also durch ${easy.second}", "$all : ${easy.second} = $part$unit")
+        val one = show(BigDecimal.valueOf(all.toLong(), 2))
+        return arrayOf("1 % sind $all : 100 = $one", "$p % sind $p · $one = $part$unit")
+    }
+
     private fun percent(level: Int, r: Random): Draft = when (level) {
         1 -> {
             val p = if (r.nextBoolean()) r.nextInt(1, 20) * 5 else r.nextInt(1, 100)
@@ -2044,10 +2106,10 @@ object SchoolTasks {
                 0 -> Draft(
                     "${pct(fp)} als Bruch?", fraction, "${pct(fp)} = $fp/100. Diesen Bruch kannst du kürzen.", "${pct(fp)} = $fraction",
                     (PERCENT_FRACTIONS.filter { it.first != fp }.shuffled(r).take(2).map { it.second } + fraction).shuffled(r),
-                )
-                1 -> Draft("$fraction = ? %", "$fp", "Erweitere den Bruch auf Hundertstel: $fraction = ?/100", "$fraction = ${pct(fp)}")
-                2 -> Draft("${pct(p)} als Kommazahl?", decimal, "Prozent heißt Hundertstel: Teile $p durch 100. Das Komma rutscht 2 Stellen nach links.", "${pct(p)} = $decimal")
-                else -> Draft("$decimal = ? %", "$p", "Rechne mal 100: Das Komma rutscht 2 Stellen nach rechts.", "$decimal = ${pct(p)}")
+                ).by("$fp % = $fp/100", "Kürzen durch ${100 / fraction.substringAfter('/').toInt()}: $fp/100 = $fraction")
+                1 -> Draft("$fraction = ? %", "$fp", "Erweitere den Bruch auf Hundertstel: $fraction = ?/100", "$fraction = ${pct(fp)}").by("Nenner auf 100: 100 : ${fraction.substringAfter('/')} = ${100 / fraction.substringAfter('/').toInt()}, also beide Zahlen mal ${100 / fraction.substringAfter('/').toInt()}", "$fraction = $fp/100 = $fp %")
+                2 -> Draft("${pct(p)} als Kommazahl?", decimal, "Prozent heißt Hundertstel: Teile $p durch 100. Das Komma rutscht 2 Stellen nach links.", "${pct(p)} = $decimal").by("$p % heißt $p/100", "$p : 100 = $decimal")
+                else -> Draft("$decimal = ? %", "$p", "Rechne mal 100: Das Komma rutscht 2 Stellen nach rechts.", "$decimal = ${pct(p)}").by("Von der Kommazahl zu Prozent: mal 100", "$decimal · 100 = $p, also $p %")
             }
         }
         6 -> {
@@ -2059,7 +2121,7 @@ object SchoolTasks {
                 "$thing kostet $price\u00A0€. Es gibt ${pct(p)} Rabatt. Wie viel Euro kostet $it jetzt?", "${price - off}",
                 "Rechne zuerst den Rabatt aus: ${pct(p)} von $price €. Zieh ihn dann vom Preis ab.",
                 "${pct(p)} Rabatt auf $price €: $price − $off = ${price - off} €",
-            )
+            ).by("Rabatt: ${percentOf(p, price, "")[0]}", percentOf(p, price, " €")[1], "Neuer Preis: $price − $off = ${price - off} €")
         }
         else -> {
             val p = listOf(1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90)[r.nextInt(13)]
@@ -2078,16 +2140,16 @@ object SchoolTasks {
                         else -> "Zuerst 1 %: $all : 100 = $one. Dann mal $p."
                     },
                     "${pct(p)} von $all$unit = $part$unit",
-                )
+                ).by(*percentOf(p, all, unit))
                 4 -> Draft(
                     "$part$unit von $all$unit = ? %", "$p", "Teile den Anteil durch das Ganze: $part : $all. Rechne dann mal 100.",
                     "$part$unit von $all$unit = ${pct(p)}",
-                )
+                ).by("Anteil durch Ganzes: $part : $all = ${show(BigDecimal.valueOf(p.toLong(), 2))}", "Mal 100: ${show(BigDecimal.valueOf(p.toLong(), 2))} · 100 = $p %")
                 else -> Draft(
                     "${pct(p)} sind $part$unit.\nWie viel$unit sind ${pct(100)}?", "$all",
                     if (p == 1) "100 % sind 100-mal so viel wie 1 %." else "Zuerst 1 %: $part : $p = $one. Dann mal 100.",
                     "${pct(100)} = $all$unit, wenn ${pct(p)} = $part$unit",
-                )
+                ).by(if (p == 1) "100 % sind 100-mal so viel wie 1 %" else "1 % sind $part : $p = $one$unit", "100 % sind 100 · $one = $all$unit")
             }
         }
     }
@@ -2113,17 +2175,17 @@ object SchoolTasks {
             0 -> Draft(
                 "Welche Ziffer steht in $number bei den ${PLACES[i]}n?", "${digits[i]}", order,
                 "${digits[i]}: In $number steht die ${digits[i]} bei den ${PLACES[i]}n",
-            )
+            ).by("Nach dem Komma: ${(1..3).joinToString(", ") { "${digits[it]} ${PLACES[it]}" }}", "Bei den ${PLACES[i]}n steht ${digits[i]}")
             1 -> Draft(
                 "Welchen Stellenwert hat die ${digits[i]} in $number?", PLACES[i], order,
                 "${PLACES[i]}: Die ${digits[i]} steht an der $i. Stelle nach dem Komma", PLACES.drop(1),
-            )
+            ).by("Nach dem Komma: ${(1..3).joinToString(", ") { "${digits[it]} ${PLACES[it]}" }}", "Die ${digits[i]} steht an der $i. Stelle: ${PLACES[i]}")
             else -> {
                 // Eine Stelle fehlt oft – dort muss eine 0 hin.
                 val used = listOf(0) + (1..3).shuffled(r).take(2).sorted()
                 val value = used.fold(BigDecimal.ZERO) { sum, p -> sum + BigDecimal.valueOf(digits[p].toLong(), p) }
                 val words = used.joinToString(" + ") { "${digits[it]} ${PLACES[it]}" }
-                Draft("$words = ?", show(value), "Fehlt eine Stelle, schreibst du dort eine 0.", "$words = ${show(value)}")
+                Draft("$words = ?", show(value), "Fehlt eine Stelle, schreibst du dort eine 0.", "$words = ${show(value)}").by("Vor dem Komma: ${digits[0]}", "Nach dem Komma: ${(1..used.last()).joinToString(", ") { "${if (it in used) digits[it] else 0} ${PLACES[it]}" }}", "Also ${show(value)}")
             }
         }
     }
@@ -2139,7 +2201,7 @@ object SchoolTasks {
             "Zwischen ${show(from)} und ${show(from + step * BigDecimal.TEN)} sind 10 Schritte. Ein Schritt ist ${show(step)}.",
             "${show(value)}: $mark Schritte zu ${show(step)} nach ${show(from)}",
             picture = Picture.NumberLine(show(from), show(from + step * BigDecimal.TEN), mark),
-        )
+        ).by("Von ${show(from)} bis ${show(from + step * BigDecimal.TEN)} sind es 10 Schritte: 1 Schritt ist ${show(step)}", "$mark · ${show(step)} = ${show(step * BigDecimal(mark))}", "${show(from)} + ${show(step * BigDecimal(mark))} = ${show(value)}")
     }
 
     private fun compare(r: Random): Draft {
@@ -2159,7 +2221,7 @@ object SchoolTasks {
         return Draft(
             "$x  ?  $y", sign, "Mach beide gleich lang: ${fill(x)} und ${fill(y)}. Vergleiche von links nach rechts.",
             "$x $sign $y", listOf("<", "=", ">"),
-        )
+        ).by("Gleich lang machen: ${fill(x)} und ${fill(y)}", "Von links nach rechts vergleichen: ${fill(x)} $sign ${fill(y)}")
     }
 
     private fun order(r: Random): Draft {
@@ -2175,6 +2237,9 @@ object SchoolTasks {
             if (up) "Ordne: die kleinste Zahl zuerst." else "Ordne: die größte Zahl zuerst.", line(sorted),
             "Vergleiche zuerst die Zehntel, dann die Hundertstel. Mehr Ziffern heißt nicht größer!",
             line(sorted), (wrong + listOf(sorted)).shuffled(r).map { line(it) },
+        ).by(
+            "Gleich lang machen: ${numbers.joinToString(" und ") { it.setScale(numbers.maxOf { n -> n.scale() }).toPlainString().replace('.', ',') }}",
+            "Der Größe nach: ${line(sorted)}",
         )
     }
 
@@ -2187,12 +2252,14 @@ object SchoolTasks {
             "Runde ${show(n)} auf ${PLACES[to]}.", result,
             "Schau auf die Ziffer rechts daneben: $next. Bei 0 bis 4 abrunden, bei 5 bis 9 aufrunden.",
             "${show(n)} ≈ $result",
-        )
+        ).by("Rechts neben den ${PLACES[to]}n steht die $next", "${if (next < '5') "$next ist kleiner als 5, also abrunden" else "$next ist 5 oder mehr, also aufrunden"}", "${show(n)} ≈ $result")
     }
 
     // --- Rechnen mit Dezimalzahlen ---
 
     private fun calc(level: Int, r: Random): Draft {
+        /** „21,50 = 21,5“: Nullen am Ende fallen weg. */
+        fun short(long: String, n: BigDecimal) = if (long == show(n)) long else "$long = ${show(n)}"
         when (level) {
             1, 2 -> {
                 var a = decimal(r, 1..40, r.nextInt(1, 4))
@@ -2205,6 +2272,7 @@ object SchoolTasks {
                 fun fill(n: BigDecimal) = n.setScale(places).toPlainString().replace('.', ',')
                 val q = "${show(a)} $sign ${show(b)}"
                 return Draft(q, show(result), "Schreib Komma unter Komma und fülle mit Nullen auf: ${fill(a)} $sign ${fill(b)}", "$q = ${show(result)}")
+                    .by("Komma unter Komma, mit Nullen auffüllen: ${fill(a)} und ${fill(b)}", "${fill(a)} $sign ${fill(b)} = ${short(fill(result), result)}")
             }
             3 -> {
                 val a = decimal(r, 0..20, r.nextInt(1, 4))
@@ -2214,7 +2282,7 @@ object SchoolTasks {
                 return Draft(
                     q, show(a * factor), "Das Komma rutscht $zeros ${if (zeros == 1) "Stelle" else "Stellen"} nach rechts. Fehlt eine Ziffer, kommt eine 0 dazu.",
                     "$q = ${show(a * factor)}",
-                )
+                ).by("Mal ${factor.toPlainString()}: Das Komma rutscht $zeros ${if (zeros == 1) "Stelle" else "Stellen"} nach rechts", "$q = ${show(a * factor)}")
             }
             else -> {
                 val a = decimal(r, 0..9, if (level == 4) r.nextInt(1, 3) else 1)
@@ -2225,7 +2293,7 @@ object SchoolTasks {
                     q, show(a * b),
                     "Rechne zuerst ohne Komma: ${a.unscaledValue()} · ${b.unscaledValue()}. Das Ergebnis bekommt $places ${if (places == 1) "Nachkommastelle" else "Nachkommastellen"}.",
                     "$q = ${show(a * b)}",
-                )
+                ).by("Ohne Komma: ${a.unscaledValue()} · ${b.unscaledValue()} = ${a.unscaledValue() * b.unscaledValue()}", "Mit $places ${if (places == 1) "Nachkommastelle" else "Nachkommastellen"}: ${short((a * b).toPlainString().replace('.', ','), a * b)}")
             }
         }
     }
@@ -2246,11 +2314,11 @@ object SchoolTasks {
         fun toSmall(n: BigDecimal) = Draft(
             "${show(n)} ${u.big} = ? ${u.small}", show(n * f), "$rule In die kleinere Einheit rechnest du mal ${u.factor}.",
             "${show(n)} ${u.big} = ${show(n * f)} ${u.small}",
-        )
+        ).by("1 ${u.big} = ${u.factor} ${u.small}, also mal ${u.factor}", "${show(n)} · ${u.factor} = ${show(n * f)} ${u.small}")
         fun toBig(n: BigDecimal) = Draft(
             "${show(n * f)} ${u.small} = ? ${u.big}", show(n), "$rule In die größere Einheit rechnest du durch ${u.factor}.",
             "${show(n * f)} ${u.small} = ${show(n)} ${u.big}",
-        )
+        ).by("${u.factor} ${u.small} = 1 ${u.big}, also durch ${u.factor}", "${show(n * f)} : ${u.factor} = ${show(n)} ${u.big}")
         return when (level) {
             1 -> toSmall(BigDecimal(r.nextInt(2, 40)))
             2 -> toBig(BigDecimal(r.nextInt(2, 40)))
@@ -2263,10 +2331,10 @@ object SchoolTasks {
                 val small = r.nextInt(1, u.factor)
                 val total = big * u.factor + small
                 val left = "$big ${u.big} $small ${u.small}"
-                if (r.nextBoolean()) Draft("$left = ? ${u.small}", "$total", "$rule Also $big ${u.big} = ${big * u.factor} ${u.small}, dann noch $small ${u.small} dazu.", "$left = $total ${u.small}")
+                if (r.nextBoolean()) Draft("$left = ? ${u.small}", "$total", "$rule Also $big ${u.big} = ${big * u.factor} ${u.small}, dann noch $small ${u.small} dazu.", "$left = $total ${u.small}").by("$big ${u.big} = ${big * u.factor} ${u.small}", "${big * u.factor} + $small = $total ${u.small}")
                 else {
                     val n = show(BigDecimal(total).divide(f))
-                    Draft("$left = ? ${u.big}", n, "$rule Rechne zuerst alles in ${u.small}: $total ${u.small}. Dann durch ${u.factor}.", "$left = $n ${u.big}")
+                    Draft("$left = ? ${u.big}", n, "$rule Rechne zuerst alles in ${u.small}: $total ${u.small}. Dann durch ${u.factor}.", "$left = $n ${u.big}").by("$big ${u.big} = ${big * u.factor} ${u.small}", "${big * u.factor} + $small = $total ${u.small}", "$total : ${u.factor} = $n ${u.big}")
                 }
             }
         }
