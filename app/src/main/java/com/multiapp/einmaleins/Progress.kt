@@ -36,6 +36,18 @@ class Progress(context: Context) {
         return count
     }
 
+    // --- Memory ---
+
+    /** Die wenigsten Versuche, mit denen das Kind das Memory dieses Themas geschafft hat; null = noch nie gespielt. */
+    fun memoryRecord(op: Op): Int? = prefs.getInt("memory_rekord_${op.name}", 0).takeIf { it > 0 }
+
+    /** Merkt sich [attempts], wenn es ein Rekord ist; gibt den Rekord davor zurück. */
+    fun saveMemoryRecord(op: Op, attempts: Int): Int? {
+        val before = memoryRecord(op)
+        if (before == null || attempts < before) prefs.edit().putInt("memory_rekord_${op.name}", attempts).apply()
+        return before
+    }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */

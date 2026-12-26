@@ -9,8 +9,8 @@ import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.typeface
 
 /** Zeichnet das Bild eines Erklär-Schritts: Punkte, getauschte Punkte, Äpfel auf Tellern, ein Zwanzigerfeld, Zehner und Einer (auch mit Hundertern), Brüche, Hunderterfeld, Uhr, Geld, Rechtecke, Lineal, Thermometer, rechtwinkliges Dreieck, Zahlenstrahl oder Geraden. */
-class PictureView(context: Context, private val picture: Picture, private val color: Int) : View(context) {
-    private val density = resources.displayMetrics.density
+class PictureView(context: Context, private val picture: Picture, private val color: Int, scale: Float = 1f) : View(context) {
+    private val density = resources.displayMetrics.density * scale
     private fun px(dp: Float) = dp * density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }

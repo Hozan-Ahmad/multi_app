@@ -3,6 +3,7 @@ package com.multiapp.einmaleins
 import android.app.Activity
 import android.content.Intent
 import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bar
@@ -46,6 +47,7 @@ class PracticeActivity : Activity() {
             addView(text("$total von ${op.maxStars}", 17f, Font.BODY_BOLD), wrap().apply { marginStart = dp(6) })
         }, fullWidth(22))
         Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
+        if (op in MemoryTasks.OPS) root.addView(memoryCard(op, progress.memoryRecord(op)), fullWidth(14))
         root.addView(
             text(
                 when (op) {
@@ -142,19 +144,36 @@ class PracticeActivity : Activity() {
     }
 
     /** Bunte Karte „Abenteuer spielen“ mit dem Ziel der Welt. */
-    private fun adventureCard(world: World) = pressable(Ui.GREEN, Ui.GREEN_EDGE, 26) {
-        startActivity(Intent(this, AdventureActivity::class.java).withOp(world.op))
-    }.apply {
-        setPadding(dp(18), dp(14), dp(18), dp(20))
-        contentDescription = "Abenteuer spielen. Ziel: ${world.sticker}"
-        addView(sticker(world, 56))
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(text("Abenteuer spielen", 21f, Font.TITLE, Ui.WHITE, center = false))
-            addView(text("Ziel: ${world.sticker}", 16f, Font.BODY_BOLD, Ui.WHITE, center = false), wrap(2))
-        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
-        addView(icon(R.drawable.ic_chevron, 26, Ui.WHITE))
+    private fun adventureCard(world: World) =
+        gameCard("Abenteuer spielen", "Ziel: ${world.sticker}", sticker(world, 56), Ui.GREEN, Ui.GREEN_EDGE) {
+            startActivity(Intent(this, AdventureActivity::class.java).withOp(world.op))
+        }
+
+    private fun memoryCard(op: Op, record: Int?): LinearLayout {
+        val picture = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Ui.WHITE, 28)
+            addView(icon(R.drawable.ic_memory, 36, Ui.INDIGO))
+            layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
+        }
+        val line = if (record == null) "Finde ${Memory.PAIRS} Paare" else "Dein Rekord: $record Versuche"
+        return gameCard("Memory spielen", line, picture, Ui.INDIGO, Ui.INDIGO_EDGE) {
+            startActivity(Intent(this, MemoryActivity::class.java).withOp(op))
+        }
     }
+
+    private fun gameCard(title: String, line: String, picture: View, face: Int, edge: Int, open: () -> Unit) =
+        pressable(face, edge, 26) { open() }.apply {
+            setPadding(dp(18), dp(14), dp(18), dp(20))
+            contentDescription = "$title. $line"
+            addView(picture)
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(title, 21f, Font.TITLE, Ui.WHITE, center = false))
+                addView(text(line, 16f, Font.BODY_BOLD, Ui.WHITE, center = false), wrap(2))
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
+            addView(icon(R.drawable.ic_chevron, 26, Ui.WHITE))
+        }
 
     private fun openTable(op: Op, n: Int) {
         startActivity(Intent(this, TableActivity::class.java).withOp(op).putExtra(TableActivity.EXTRA_TABLE, n))
