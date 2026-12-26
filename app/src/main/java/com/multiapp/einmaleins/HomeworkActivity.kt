@@ -155,7 +155,7 @@ class HomeworkActivity : Activity() {
 
     /** Das Tier mit Sprechblase. */
     private fun speech(line: String) = row().apply {
-        addView(avatar(profile.avatar, 84, profile.outfit).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS })
+        addView(avatar(profile, 84).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS })
         addView(text(line, 18f, Font.BODY_BOLD, center = false).apply {
             background = rounded(Ui.WHITE, 20)
             setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -193,10 +193,11 @@ class HomeworkActivity : Activity() {
         val today = progress.today()
         val root = column()
         root.gravity = Gravity.CENTER_HORIZONTAL
-        root.addView(avatar(profile.avatar, 144, profile.outfit))
+        root.addView(avatar(profile, 144))
         root.addView(text("Danke für deine Hilfe!", 32f, Font.TITLE_BOLD, Ui.color(op)), fullWidth(18))
         root.addView(text(h.resultText(), 22f, Font.TITLE), fullWidth(8))
         root.addView(text("Richtig geprüft: ${h.judgedWell} von ${h.items.size}", 18f, Font.BODY_BOLD), fullWidth(6))
+        grownCard(progress)?.let { root.addView(it, fullWidth(20)) }
         treasureStepCard(progress)?.let { root.addView(it, fullWidth(20)) }
         coinCard(progress, goalBefore)?.let { root.addView(it, fullWidth(20)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(20)) }

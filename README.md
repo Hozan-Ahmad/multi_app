@@ -43,6 +43,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🧩 Fehler verstehen (Mittelschule):** Nach einer falschen Antwort steht der Rechenweg Schritt für Schritt da.
 - **⚔️ Duell:** Zwei Kinder rechnen an einem Handy abwechselnd, gegeneinander oder zusammen, jedes auf seinem Niveau.
 - **📋 Wochenbericht für Eltern:** Für jedes Kind: an welchen Tagen es geübt hat, was gut klappt, wo es Hilfe braucht, und ein Tipp.
+- **🐣 Tier wächst mit (Volksschule):** Mit jeder fertigen Runde wächst das Tier vom Baby bis zum Helden; kleiner wird es nie.
 - **🗺️ Schatzkarte der Woche (Volksschule):** Jeder Tag mit einer Runde bringt das Tier ein Feld weiter; nach 5 Tagen öffnet sich die Truhe.
 - **🏺 Familien-Ziel:** Alle Kinder am Handy füllen zusammen ein Glas mit Murmeln; ist es voll, gibt es eine echte Belohnung.
 - **🛏️ Mein Zimmer (Volksschule):** jede Runde bringt Münzen; damit richtet das Kind das Zimmer seines Tiers ein.

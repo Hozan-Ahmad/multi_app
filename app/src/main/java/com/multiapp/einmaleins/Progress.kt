@@ -69,6 +69,11 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
             .apply()
     }
 
+    // --- Das Tier wächst ---
+
+    /** Alle fertigen Runden; vor der ersten gezählten geschätzt aus den Sternen. */
+    fun rounds(): Int = if (prefs.contains("runden")) prefs.getInt("runden", 0) else Growth.startRounds(totalStars())
+
     // --- Memory ---
 
     /** Die wenigsten Versuche, mit denen das Kind das Memory dieses Themas geschafft hat; null = noch nie gespielt. */
@@ -187,6 +192,7 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
             .putInt("goal_streak", goal.streak)
             .putLong("goal_pause", goal.lastPauseDay)
             .putInt("coins", room().coins + Room.earned(justReached) + TreasureMap(week, today).found)
+            .putInt("runden", rounds() + 1)
             .putString("woche_tage", week.format())
             .apply()
         family.roundFinished()

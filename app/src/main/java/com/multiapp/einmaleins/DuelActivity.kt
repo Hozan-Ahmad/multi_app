@@ -134,7 +134,7 @@ class DuelActivity : Activity() {
             setPadding(dp(4), dp(8), dp(4), dp(14))
             isSelected = on
             contentDescription = p.name
-            addView(avatar(p.avatar, 68, p.outfit).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS })
+            addView(avatar(p, 68).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS })
             addView(text(p.name, 16f, Font.TITLE).apply { maxLines = 1 }, wrap(6))
         }
     }
@@ -212,7 +212,7 @@ class DuelActivity : Activity() {
         val root = column()
         root.addView(scoreRow(g, i), fullWidth(0))
         root.addView(bar(g.duel.turn / g.duel.total.toFloat(), Ui.GREEN), fullWidth(16))
-        root.addView(avatar(p.avatar, 170, p.outfit), LinearLayout.LayoutParams(dp(170), dp(170)).apply { topMargin = dp(44) })
+        root.addView(avatar(p, 170), LinearLayout.LayoutParams(dp(170), dp(170)).apply { topMargin = dp(44) })
         root.addView(text("${p.name} ist dran", 32f, Font.TITLE_BOLD, color(i)), fullWidth(20))
         root.addView(text(if (g.duel.turn == 0) "${p.name} fängt an." else "Gib das Handy an ${p.name}.", 19f, Font.BODY_BOLD), fullWidth(8))
         root.addView(text("Aufgabe ${g.duel.turn / 2 + 1} von ${g.duel.perPlayer}", 17f, color = Ui.MUTED), fullWidth(6))
@@ -272,6 +272,7 @@ class DuelActivity : Activity() {
             if (p.grade.isMiddleSchool) null else "+${Room.earned(!before && reached)} Münzen",
             if (reached) "Tagesziel geschafft" else "Tagesziel: ${goal.roundsOn(progress.today())} von ${DailyGoal.GOAL} Runden",
             if (!p.grade.isMiddleSchool && map.justMoved) map.movedText() else null,
+            if (p.grade.isMiddleSchool) null else Growth.reachedWith(progress.rounds())?.news,
         ).joinToString(" · ")
     }.also { g.rewards = it }
 
@@ -286,7 +287,7 @@ class DuelActivity : Activity() {
             g.players.forEachIndexed { i, p ->
                 if (inFront == null || inFront == i) {
                     val size = if (inFront == null) 120 else 160
-                    addView(avatar(p.avatar, size, p.outfit), LinearLayout.LayoutParams(dp(size), dp(size)).apply { marginStart = dp(8); marginEnd = dp(8) })
+                    addView(avatar(p, size), LinearLayout.LayoutParams(dp(size), dp(size)).apply { marginStart = dp(8); marginEnd = dp(8) })
                 }
             }
         }, fullWidth(12))

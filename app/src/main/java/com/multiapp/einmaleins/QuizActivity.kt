@@ -342,6 +342,7 @@ class QuizActivity : Activity() {
 
         if (!calm) Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
+        grownCard(progress)?.let { root.addView(it, fullWidth(18)) }
         treasureStepCard(progress)?.let { root.addView(it, fullWidth(18)) }
         coinCard(progress, goalBefore)?.let { root.addView(it, fullWidth(18)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(18)) }

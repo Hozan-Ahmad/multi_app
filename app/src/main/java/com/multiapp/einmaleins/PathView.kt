@@ -42,7 +42,7 @@ class PathView(context: Context, world: World, profile: Profile) : FrameLayout(c
 
     private val animal = FrameLayout(context).apply {
         background = context.rounded(Ui.WHITE, ANIMAL_DP / 2)
-        addView(context.avatar(profile.avatar, ANIMAL_DP - 4, profile.outfit), LayoutParams(dp(ANIMAL_DP - 4), dp(ANIMAL_DP - 4), Gravity.CENTER))
+        addView(context.avatar(profile, ANIMAL_DP - 4), LayoutParams(dp(ANIMAL_DP - 4), dp(ANIMAL_DP - 4), Gravity.CENTER))
         pivotX = 0f
         pivotY = 0f
     }

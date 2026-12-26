@@ -62,7 +62,7 @@ class WardrobeActivity : Activity() {
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(20), dp(28), dp(20), dp(8))
                 addView(header("Kleider\u00ADschrank", Ui.INK) { finish() }, fullWidth(0))
-                addView(avatar(profile.avatar, animal, profile.outfit), LinearLayout.LayoutParams(dp(animal), dp(animal)).apply { topMargin = dp(12) })
+                addView(avatar(profile, animal), LinearLayout.LayoutParams(dp(animal), dp(animal)).apply { topMargin = dp(12) })
                 addView(text(Outfits.goalText(total, reachable), 17f, Font.BODY_BOLD), fullWidth(10))
             })
             addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))

@@ -2,7 +2,7 @@
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
 Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
-mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster, mit --raenge datei.html die Ränge, mit --karten datei.html die Schatzkarten.
+mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster, mit --raenge datei.html die Ränge, mit --karten datei.html die Schatzkarten, mit --wachsen datei.html die Stufen des Tiers.
 """
 import math, os, sys
 
@@ -1186,4 +1186,34 @@ if '--karten' in sys.argv:
     with open(sys.argv[sys.argv.index('--karten') + 1], 'w') as f:
         f.write('<!DOCTYPE html><style>body{margin:8px;background:#fff}svg{width:440px;margin:4px}</style>' + ''.join(map_scene(p, st) for p in treasure_maps.values() for st in (0, 4, 5)))
 
-print('geschrieben:', len(treasure_maps) + 1 + len(ranks) + 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')
+# --- Das Tier wächst: Decke, Medaille und Kranz über dem Kreis (96 × 96) ---
+def leaf(a, r, k, c, edge):  # Blatt auf dem Kreis um (48, 48), Winkel in Grad ab unten
+    t = math.radians(a)
+    x, y = 48 + r * math.sin(t), 48 + r * math.cos(t)
+    ux, uy = (math.cos(t), -math.sin(t)) if a > 0 else (-math.cos(t), math.sin(t))
+    nx, ny = -uy * k * 3.6, ux * k * 3.6
+    at = lambda q: (x + ux * k * q, y + uy * k * q)
+    (x1, y1), (x2, y2) = at(-7), at(7)
+    return box(f'M{x1:.1f},{y1:.1f} Q{x + nx * 1.5:.1f},{y + ny * 1.5:.1f} {x2:.1f},{y2:.1f} Q{x - nx * 1.5:.1f},{y - ny * 1.5:.1f} {x1:.1f},{y1:.1f} Z', c, edge, 1.4)
+
+
+growth = {
+    'growth_baby': [box('M5,68 Q26,60 48,70 Q70,60 91,68 Q82,95 48,95 Q14,95 5,68 Z', '#BFEBE2', '#2FA08F', 2.4), line('M48,71 Q44,82 47,93', '#2FA08F', 2),
+                    fill(' '.join(small_star(x, y, 4) for x, y in ((22, 75), (34, 86), (64, 84), (76, 74))), W)],
+    'growth_strong': [box('M66,60 L74,60 L80,74 L72,76 Z M90,60 L82,60 L76,74 L84,76 Z', '#D92D3A', '#8C1F30', 1.4), box(circle(78, 81, 12.500), YEL, '#8F5D00', 2.2), fill(small_star(78, 81.400, 8), W)],
+    'growth_hero': [leaf(s * a, 43, 1.15, '#F9BE2E', '#8F5D00') for a in (102, 84, 66, 48, 30) for s in (-1, 1)] + [dict(d=small_star(48, 87, 10), fill='#D92D3A', stroke=W, w=2)],
+}
+for name, parts in growth.items(): write(name, 96, parts)
+
+if '--wachsen' in sys.argv:
+    sizes = (.54, .65, .75, .75, .75)
+    fronts = ('growth_baby', None, None, 'growth_strong', 'growth_hero')
+    html = '<!DOCTYPE html><style>body{margin:8px;background:#EEF4FF}svg{width:112px;margin:4px;overflow:visible}</style>'
+    for animal in animals:
+        for px in (112, 48):
+            for k, front in zip(sizes, fronts):
+                html += f'<svg style="width:{px}px" viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#DCE9F7"/><g transform="translate({48 - 48 * k} {48 - 48 * k}) scale({k * 1.5})">{svg_paths(animals[animal])}</g>{svg_paths(growth[front]) if front else ""}</svg>'
+        if list(animals).index(animal) % 2: html += '<br>'
+    with open(sys.argv[sys.argv.index('--wachsen') + 1], 'w') as f: f.write(html)
+
+print('geschrieben:', len(growth) + len(treasure_maps) + 1 + len(ranks) + 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')

@@ -34,7 +34,7 @@ class SettingsActivity : Activity() {
 
         root.addView(header("Einstellungen", Ui.INK) { finish() }, fullWidth(0))
         root.addView(card(vertical = false).apply {
-            addView(avatar(profile.avatar, 72, profile.outfit))
+            addView(avatar(profile, 72))
             addView(text(profile.name, 25f, Font.TITLE, center = false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         }, fullWidth(24))
 
