@@ -110,6 +110,33 @@ object Explanations {
         tryIt = TryIt("17 : 5", listOf(0, 1, 2), 1, "Richtig! 3 × 5 = 15, dann fehlen noch 2 bis 17.", "Fast! 3 × 5 = 15 passt in die 17. Es bleiben 2 übrig: 3 Rest 2.", labels = listOf("2 Rest 7", "3 Rest 2", "3 Rest 1")),
     )
 
+    val LARGE_NUMBERS = Explanation(
+        steps = listOf(
+            Step(
+                "Jede Stelle hat einen Namen",
+                Picture.PlaceTable(345678),
+                listOf(p("345\u00A0678")),
+                "**HT** heißt Hunderttausender, **ZT** Zehntausender und **T** Tausender. Dann kommen Hunderter, Zehner und Einer.",
+                listOf("Nach je **drei Ziffern** ist ein kleiner Abstand. So liest man die Zahl leichter."),
+            ),
+            Step(
+                "Vergleichen: von links nach rechts",
+                Picture.PlaceTable(345678, marked = 3),
+                listOf(p("345\u00A0"), c("6"), p("78 < 345\u00A0"), c("8"), p("76")),
+                "Vergleiche Ziffer für Ziffer. Der **erste Unterschied** zählt: 6 ist kleiner als 8.",
+            ),
+            Step(
+                "Runden",
+                Picture.PlaceTable(345678, marked = 3),
+                listOf(p("345\u00A0"), c("6"), p("78 ≈ 346\u00A0000")),
+                "Runde auf Tausender: Schau auf die Ziffer **rechts daneben**. Das ist die 6, also aufrunden.",
+                listOf("**0 bis 4:** abrunden", "**5 bis 9:** aufrunden"),
+            ),
+        ),
+        merke = listOf("Mehr Ziffern heißt größere Zahl.", "Beim Runden entscheidet die Ziffer rechts daneben.", "Mal 10: eine Null anhängen. Durch 10: eine Null weg."),
+        tryIt = TryIt("Runde 72\u00A0400 auf Tausender", listOf(0, 1, 2), 0, "Richtig! Rechts daneben steht eine 4, also abrunden.", "Fast! Rechts neben den Tausendern steht die 4. Also abrunden: 72\u00A0000.", labels = listOf("72\u00A0000", "73\u00A0000", "70\u00A0000")),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

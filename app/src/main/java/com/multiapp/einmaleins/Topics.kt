@@ -47,6 +47,9 @@ sealed interface Picture {
     /** [groups] Kästchen mit je [perGroup] Punkten (höchstens 6), daneben [rest] übrige Punkte in Pink. */
     data class Shared(val groups: Int, val perGroup: Int, val rest: Int) : Picture
 
+    /** Stellenwerttafel für eine sechsstellige Zahl; Spalte [marked] (0 = HT … 5 = E) ist farbig, -1 = keine. */
+    data class PlaceTable(val number: Int, val marked: Int = -1) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -135,6 +138,7 @@ object Topics {
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("teilen-rest", Op.REMAINDER, Grade.VS3, Explanations.REMAINDER),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
+        Topic("grosse-zahlen", Op.LARGE_NUMBERS, Grade.VS4, Explanations.LARGE_NUMBERS),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),

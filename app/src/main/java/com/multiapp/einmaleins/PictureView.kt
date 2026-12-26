@@ -36,6 +36,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
         is Picture.Shared -> 82f
+        is Picture.PlaceTable -> 86f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -81,6 +82,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             }
             is Picture.TwoGroups -> twoGroups(canvas, picture)
             is Picture.Shared -> shared(canvas, picture)
+            is Picture.PlaceTable -> placeTable(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -206,6 +208,22 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun placeTable(canvas: Canvas, t: Picture.PlaceTable) {
+        val w = minOf(px(46f), (width - px(8f)) / 6f); val left = (width - 6 * w) / 2f
+        val top = px(4f); val head = px(28f); val bottom = px(80f)
+        val digits = "${t.number}".padStart(6)
+        val units = listOf("HT", "ZT", "T", "H", "Z", "E")
+        for (i in units.indices.sortedBy { it == t.marked }) { // die farbige Spalte zuletzt, damit ihr Rand ganz bleibt
+            val x = left + i * w; val on = i == t.marked
+            fill.color = if (on) color else Ui.TRACK
+            canvas.drawRect(x, top, x + w, top + head, fill)
+            stroke.color = if (on) color else Ui.DASH; stroke.strokeWidth = px(if (on) 3.5f else 2f)
+            canvas.drawRect(x, top, x + w, bottom, stroke)
+            name(canvas, units[i], x + w / 2f, top + head / 2f, if (on) Ui.WHITE else Ui.INK, 16f)
+            name(canvas, "${digits[i]}", x + w / 2f, (top + head + bottom) / 2f, if (on) color else Ui.INK, 28f)
+        }
+    }
+
     private fun shared(canvas: Canvas, s: Picture.Shared) {
         val d = px(16f); val step = px(21f); val pad = px(9f); val gap = px(8f)
         val box = step + d + 2 * pad; val high = px(76f)
