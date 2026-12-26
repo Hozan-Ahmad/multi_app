@@ -53,6 +53,7 @@ class TaskView(
     private val messageView = context.text("", 18f, Font.BODY_BOLD).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
     private val keypad: View = buildKeypad()
     private val choiceBox = LinearLayout(context).apply { orientation = VERTICAL }
+    private val stepsBox = context.card().apply { visibility = GONE }
 
     init {
         orientation = VERTICAL
@@ -72,6 +73,7 @@ class TaskView(
         addView(if (reader == null) tipBox else withSpeaker(tipBox), context.fullWidth(if (compact) 8 else 12))
         addView(keypad, context.fullWidth(if (compact) 8 else 12))
         addView(choiceBox, context.fullWidth(if (compact) 8 else 12))
+        addView(stepsBox, context.fullWidth(8))
     }
 
     private fun withSpeaker(tipBox: View) = LinearLayout(context).apply {
@@ -151,6 +153,7 @@ class TaskView(
         answerView.visibility = if (choices != null) View.GONE else View.VISIBLE
         tipButton.visibility = View.VISIBLE
         messageView.visibility = View.GONE
+        stepsBox.visibility = View.GONE
         retry()
         if (readAloud) reader?.read(Speech.question(task), asked = false) else reader?.stop()
     }
@@ -182,6 +185,19 @@ class TaskView(
         messageView.text = fractions(message)
         messageView.setTextColor(fg)
         messageView.background = context.rounded(bg, 20)
+    }
+
+    /** Der Rechenweg nach einer falschen Antwort, Schritt für Schritt untereinander. */
+    fun showSteps(steps: List<String>) {
+        stepsBox.removeAllViews()
+        stepsBox.visibility = View.VISIBLE
+        stepsBox.addView(context.text("So geht es", 18f, Font.TITLE), context.fullWidth(0))
+        steps.forEachIndexed { i, step ->
+            stepsBox.addView(LinearLayout(context).apply {
+                addView(context.text("${i + 1}", 16f, Font.TITLE, Ui.WHITE).apply { background = context.rounded(Ui.color(op), 14) }, LayoutParams(dp(28), dp(28)))
+                addView(context.text(fractions(step), 18f, Font.BODY_BOLD).apply { gravity = Gravity.START }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+            }, context.fullWidth(8))
+        }
     }
 
     fun hideInput() {
