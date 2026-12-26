@@ -13,6 +13,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🎡 Teilen mit Rest (3. Klasse):** z. B. `14 : 4 = 3 Rest 2`, mit Bild, Probe und Textaufgaben.
 - **🦕 Zahlen bis 1 Million (4. Klasse):** Stellenwerte, Zahlen bauen, Vergleichen, Nachbarzahlen, Runden und mal oder geteilt durch 10, 100, 1000.
 - **⛄ Schriftlich multiplizieren (4. Klasse):** mit Nullen, Zerlegen, ohne und mit Übertrag, mal Zehnerzahl und zwei Stellen.
+- **🏰 Schriftlich dividieren (4. Klasse):** mit Nullen, Zerlegen, Stelle für Stelle, mit Übertrag, mit Rest und durch Zehnerzahl.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 

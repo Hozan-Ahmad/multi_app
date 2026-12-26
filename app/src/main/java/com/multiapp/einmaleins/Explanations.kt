@@ -165,6 +165,34 @@ object Explanations {
         tryIt = TryIt("128 × 2", listOf(246, 256, 2416), 256, "Richtig! 8 × 2 = 16: schreib 6, merk dir 1. Dann 2 × 2 + 1 = 5.", "Fast! 8 × 2 = 16: schreib 6, merk dir 1. Dann 2 × 2 + 1 = 5 und 1 × 2 = 2: 256."),
     )
 
+    val WRITTEN_DIVIDE = Explanation(
+        steps = listOf(
+            Step(
+                "Von links nach rechts",
+                Picture.WrittenDivide(639, 3),
+                listOf(p("639 : 3 = "), c("213")),
+                "Beim Dividieren fängst du **links** an. Hol dann immer die nächste Ziffer herunter.",
+                listOf("6 : 3 = **2**", "3 : 3 = **1**", "9 : 3 = **3**"),
+            ),
+            Step(
+                "Der Rest geht mit",
+                Picture.WrittenDivide(741, 3),
+                listOf(p("741 : 3 = "), c("247")),
+                "Bleibt ein Rest, schreib ihn auf. Hol die nächste Ziffer **daneben** herunter.",
+                listOf("7 : 3 = **2** Rest 1, mit der 4 wird daraus 14", "14 : 3 = **4** Rest 2, mit der 1 wird daraus 21", "21 : 3 = **7**"),
+            ),
+            Step(
+                "Am Ende bleibt ein Rest",
+                Picture.WrittenDivide(745, 3),
+                listOf(p("745 : 3 = "), c("248 Rest 1")),
+                "Gibt es keine Ziffer mehr, bleibt der **Rest** stehen. Er ist immer kleiner als die Zahl, durch die du teilst.",
+                listOf("Probe: 248 × 3 = 744, plus 1 ist **745**"),
+            ),
+        ),
+        merke = listOf("Rechne von links nach rechts.", "Passt es nicht hinein, schreib eine 0 ins Ergebnis.", "Mach die Probe mit Malnehmen."),
+        tryIt = TryIt("378 : 3", listOf(122, 126, 162), 126, "Richtig! 7 : 3 = 2 Rest 1. Mit der 8 wird daraus 18, und 18 : 3 = 6.", "Fast! 3 : 3 = 1. Dann 7 : 3 = 2 Rest 1. Mit der 8 wird daraus 18, und 18 : 3 = 6: 126."),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

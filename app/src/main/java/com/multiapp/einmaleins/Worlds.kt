@@ -20,6 +20,7 @@ object Worlds {
         World(Op.FRACTIONS, R.drawable.world_pizzeria, R.drawable.goal_oven, "Pizzaofen", "am Pizzaofen"),
         World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
         World(Op.WRITTEN_TIMES, R.drawable.world_winter, R.drawable.goal_snowman, "Schneemann", "am Schneemann"),
+        World(Op.WRITTEN_DIVIDE, R.drawable.world_knights, R.drawable.goal_castle, "Burg", "an der Burg"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */
