@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bigButton
@@ -43,6 +44,7 @@ class AdventureActivity : Activity() {
     private lateinit var pathView: PathView
     private lateinit var taskView: TaskView
     private lateinit var nextButton: View
+    private lateinit var scroller: ScrollView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,7 +94,16 @@ class AdventureActivity : Activity() {
         root.addView(taskView, fullWidth(0))
         nextButton = bigButton("Weiter", Ui.color(world.op), Ui.edge(world.op), heightDp = 72, sizeSp = 24f) { showTask() }
         root.addView(nextButton, fullWidth(12))
-        setContentView(screen(root))
+        scroller = screen(root)
+        setContentView(scroller)
+    }
+
+    /**
+     * Passt nicht alles auf den Bildschirm (Zeichnung, lange Frage oder Tipp), rutscht er bis zur Tastatur,
+     * sonst wäre „Fertig“ verdeckt. Nach einer richtigen Antwort geht es zurück zum Weg.
+     */
+    private fun scrollTo(input: Boolean) {
+        scroller.post { scroller.smoothScrollTo(0, if (input) scroller.getChildAt(0).height else 0) }
     }
 
     private fun showTask() {
@@ -101,10 +112,13 @@ class AdventureActivity : Activity() {
         counterView.text = PathView.label(g.adventure.field)
         taskView.show(g.adventure.current)
         nextButton.visibility = View.GONE
+        scrollTo(input = true)
     }
 
-    private fun showHint(task: Task) =
+    private fun showHint(task: Task) {
         taskView.showMessage("Fast! Versuch es nochmal.\n${task.hint()}", Ui.HINT_BG, Ui.INK)
+        scrollTo(input = true)
+    }
 
     private fun check(answer: String) {
         val g = game ?: return
@@ -118,6 +132,7 @@ class AdventureActivity : Activity() {
                 taskView.showMessage("Richtig ist ${task.solution}.\nDiese Aufgabe kommt später nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 taskView.hideInput()
                 nextButton.visibility = View.VISIBLE
+                scrollTo(input = true)
             } else {
                 taskView.retry(afterMistake = true)
                 taskView.mark(false)
@@ -133,6 +148,7 @@ class AdventureActivity : Activity() {
         taskView.showMessage("${if (move.jump) "Super-Sprung!" else TaskView.praise()} ${task.solution}$chest", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
         counterView.text = PathView.label(move.to)
         pathView.move(move)
+        scrollTo(input = false)
         handler.postDelayed({ showTask() }, TaskView.readingTime(task) + if (move.chest || move.jump) 700 else 0)
     }
 

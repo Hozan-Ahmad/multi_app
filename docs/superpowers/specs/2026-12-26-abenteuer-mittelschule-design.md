@@ -17,3 +17,7 @@ Acht Themen hatten noch kein Abenteuer. Jetzt hat jedes Thema eine eigene Welt, 
 | Satz des Pythagoras | Ägypten | Pyramide |
 
 Die Regeln des Abenteuers bleiben gleich. Gespeichert wird wie bisher unter `sticker_abenteuer_<Thema>`; alle bisherigen Einträge bleiben gleich.
+
+## Platz am Bildschirm
+Mit Zeichnung, langer Frage oder Tipp passt nicht immer alles auf den Bildschirm. Dann rutscht er von selbst bis zur
+Tastatur, damit „Fertig“ immer zu sehen ist. Nach einer richtigen Antwort geht es zurück zum Weg.
