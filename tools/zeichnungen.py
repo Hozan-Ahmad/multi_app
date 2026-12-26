@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_shapes': [circle(7.5, 16.5, 4), 'M14,12.5 L21,12.5 L21,20.5 L14,20.5 Z', 'M12,3 L17,9.5 L7,9.5 Z'],
     'ic_weight': ['M7,9 L17,9 L20,20 L4,20 Z', circle(12, 6, 2.8)],
     'ic_long_divide': ['M12,4.6 L12,4.61 M12,11 L12,11.01', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
     'ic_written': ['M7,4 L15,12 M15,4 L7,12', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
@@ -453,6 +454,20 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_playroom': [fill(rect(0, 0, 360, 120), '#FFF0DA'), fill(' '.join(rect(x, 0, 12, 82) for x in range(0, 360, 24)), '#FFE7C7'), fill(rect(0, 82, 360, 38), '#D9A066'), line('M0,82 H360', W, 4)]
+                      # Fenster
+                      + [box(rect(96, 10, 46, 38), SKY, '#A9764A', 3), fill(circle(130, 20, 5), YEL), fill('M97.5,46.5 V38 Q108,30 119,38 Q130,32 140.5,38 V46.5 Z', '#9ED58A'), line('M119,10 V48 M96,29 H142', '#A9764A', 2)]
+                      # Regal mit Büchern
+                      + [line('M196,38 H254', '#8A5A33', 4), fill(rect(200, 18, 6, 18), '#D6336C'), fill(rect(207, 22, 6, 14), '#2C6FD1'), fill(rect(214, 16, 7, 20), '#2B8A3E'), fill(rect(222, 21, 5, 15), '#E07B00'),
+                         fill('M230,36 L236,20 L241,22 L236,36 Z', '#7C6BD6'), box(circle(247, 30, 5.5), '#8FD0EE', '#2C6FD1', 1.4)]
+                      # Turm aus Bausteinen
+                      + [fill(rect(40, 70, 16, 16), '#2C6FD1'), fill(rect(58, 70, 16, 16), '#E07B00'), fill(rect(46, 56, 22, 13), '#2B8A3E'), fill('M46,55 L57,38 L68,55 Z', '#D6336C'), fill(circle(83, 78.5, 7.5), YEL)]
+                      # Ball und Kreisel
+                      + [box(circle(160, 75, 11), W, '#C93A4B', 1.6), fill('M160,64 Q152,75 160,86 Q168,75 160,64 Z', '#C93A4B'), fill('M149,75 Q152,66 157,64.4 Q150,74 157,85.6 Q151,83 149,75 Z', '#2C6FD1')]
+                      + [fill('M204,70 H232 L218,87 Z', '#7C6BD6'), fill(rect(207, 66, 22, 5), YEL), line('M218,66 V58', '#8A5A33', 3)]
+                      # Bausteine rechts
+                      + [fill(rect(256, 72, 14, 14), '#D6336C'), fill('M271,86 L279,70 L287,86 Z', '#2B8A3E')]
+                      + way,
     'world_zoo': [fill(rect(0, 0, 360, 120), '#D5F0F7'), fill(circle(330, 18, 10), YEL), cloud(38, 18, .9), cloud(228, 16, .8),
                   fill('M0,62 Q80,42 170,60 Q260,44 360,58 V120 H0 Z', '#C4E5A3'), fill(rect(0, 80, 360, 40), '#93CC6E')]
                  + tree(18, 85, .8) + tree(172, 84, .7, '#7CCB72', '#5DBB6A') + tree(276, 85, .75)
@@ -565,6 +580,12 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_teddy': [box(' '.join(circle(x, 9, 6.5) for x in (18, 46)), '#C58A4E', '#7B4F2C', 2), fill(' '.join(circle(x, 9.5, 3.2) for x in (18, 46)), '#F3D3A6'),
+                   box(ellipse(13, 42, 6, 9.5) + ' ' + ellipse(51, 42, 6, 9.5), '#C58A4E', '#7B4F2C', 2), box(ellipse(32, 46, 16, 15), '#C58A4E', '#7B4F2C', 2), fill(ellipse(32, 47, 9.5, 10), '#F3D3A6'),
+                   box(circle(20, 57, 6.3) + ' ' + circle(44, 57, 6.3), '#C58A4E', '#7B4F2C', 2), fill(circle(20, 57, 3) + ' ' + circle(44, 57, 3), '#F3D3A6'),
+                   box(ellipse(32, 20, 17, 14.5), '#C58A4E', '#7B4F2C', 2), fill(ellipse(32, 25.5, 7.5, 6), '#F3D3A6'),
+                   fill(circle(25, 17.5, 2) + ' ' + circle(39, 17.5, 2), INK), fill(ellipse(32, 22.5, 2.8, 2), INK), line('M32,24.5 V26.5 M28.5,27 Q32,30 35.5,27', INK, 1.5),
+                   fill('M32,36.5 L22,32 V41 Z M32,36.5 L42,32 V41 Z', '#D6336C'), fill(circle(32, 36.5, 2.6), '#A61E4D')],
     'goal_elephant': [line('M58,30 Q63,36 60,44', '#5F6F8C', 2.4), box('M24,38 V61 H33 V50 H45 V61 H54 V46 Q60,40 59,31 Q56,15 38,15 Q24,15 22,28 Z', '#9DB0CC', '#5F6F8C', 2),
                       box('M24,12 Q10,10 7,22 Q5,30 6,40 Q7,52 2.5,54 Q3,60 9,59 Q15,57 14.5,42 Q24,44 29,36 Q34,20 24,12 Z', '#9DB0CC', '#5F6F8C', 2),
                       box('M27,13 Q42,10 43,25 Q43,38 33,38 Q25,36 26,26 Z', '#C3D1E6', '#5F6F8C', 2), fill('M14,41 Q14,48 20,49 Q18,44 19,41 Z', W),
@@ -692,7 +713,8 @@ if '--welten' in sys.argv:
                                         ('world_dino', 'goal_dino', 'Zahlen bis 1 Million: Dinosaurierland', 'Dinosaurier'),
                                         ('world_winter', 'goal_snowman', 'Schriftlich multiplizieren: Winterland', 'Schneemann'),
                                         ('world_knights', 'goal_castle', 'Schriftlich dividieren: Ritterland', 'Burg'),
-                                        ('world_zoo', 'goal_elephant', 'Gewichte: Zoo', 'Elefant')]:
+                                        ('world_zoo', 'goal_elephant', 'Gewichte: Zoo', 'Elefant'),
+                                        ('world_playroom', 'goal_teddy', 'Formen: Kinderzimmer', 'Teddybär')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

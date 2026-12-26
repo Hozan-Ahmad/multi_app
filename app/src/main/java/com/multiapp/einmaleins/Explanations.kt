@@ -83,6 +83,33 @@ object Explanations {
         tryIt = TryIt("Das Doppelte von 8", listOf(10, 16, 18), 16, "Richtig! 8 + 8 = 16.", "Fast! Nimm die 8 zweimal: 8 + 8 = 16."),
     )
 
+    val SHAPES = Explanation(
+        steps = listOf(
+            Step(
+                "Vier Formen",
+                Picture.Shapes(listOf(Mark(Shape.CIRCLE, 0), Mark(Shape.TRIANGLE, 1), Mark(Shape.SQUARE, 2), Mark(Shape.RECTANGLE, 3)), numbered = true),
+                emptyList(),
+                "Jede Form hat einen Namen. Die Farbe ist dabei egal.",
+                listOf("**1:** Kreis", "**2:** Dreieck", "**3:** Quadrat, alle Seiten sind gleich lang", "**4:** Rechteck, 2 lange und 2 kurze Seiten"),
+            ),
+            Step(
+                "Ecken zählen",
+                Picture.Shapes(listOf(Mark(Shape.TRIANGLE, 1))),
+                listOf(c("3"), p(" Ecken")),
+                "Ein **Drei**eck hat **3** Ecken. Der Name verrät es dir!",
+                listOf("**Fünfeck:** 5 Ecken", "**Kreis:** keine Ecke"),
+            ),
+            Step(
+                "Muster",
+                Picture.Shapes(listOf(Mark(Shape.CIRCLE, 0), Mark(Shape.SQUARE, 2), Mark(Shape.CIRCLE, 0)), next = true),
+                emptyList(),
+                "Ein Muster kommt **immer wieder**. Sag es laut: Kreis, Quadrat, Kreis … Jetzt kommt das **Quadrat**.",
+            ),
+        ),
+        merke = listOf("Zähl zuerst die Ecken.", "Beim Quadrat sind alle Seiten gleich lang.", "Farbe und Drehung sind egal."),
+        tryIt = TryIt("Wie viele Ecken hat ein Dreieck?", listOf(0, 3, 4), 3, "Richtig! Ein Dreieck hat 3 Ecken.", "Fast! Der Name verrät es: Ein Dreieck hat 3 Ecken."),
+    )
+
     val REMAINDER = Explanation(
         steps = listOf(
             Step(

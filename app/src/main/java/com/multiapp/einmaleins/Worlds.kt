@@ -9,6 +9,7 @@ object Worlds {
         World(Op.PLUS_MINUS, R.drawable.world_farm, R.drawable.goal_tractor, "Traktor", "am Traktor"),
         World(Op.COMPARE, R.drawable.world_jungle, R.drawable.goal_croc, "Krokodil", "am Krokodil"),
         World(Op.DOUBLES, R.drawable.world_garden, R.drawable.goal_butterfly, "Schmetterling", "am Schmetterling"),
+        World(Op.SHAPES, R.drawable.world_playroom, R.drawable.goal_teddy, "Teddybär", "beim Teddybären"),
         World(Op.MULTIPLY, R.drawable.world_forest, R.drawable.goal_treehouse, "Baumhaus", "am Baumhaus"),
         World(Op.DIVIDE, R.drawable.world_island, R.drawable.goal_ship, "Schatzschiff", "am Schatzschiff"),
         World(Op.PLUS_MINUS_100, R.drawable.world_ocean, R.drawable.goal_submarine, "U-Boot", "am U-Boot"),

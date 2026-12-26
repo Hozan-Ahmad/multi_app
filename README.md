@@ -10,6 +10,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🐊 Zahlen vergleichen (1. Klasse):** Punkte vergleichen, <, = und > bis 20, größte und kleinste Zahl, Nachbarzahlen.
   Merksatz: Das Krokodil frisst die größere Zahl.
 - **🦋 Verdoppeln und Halbieren (1. Klasse):** mit und ohne Bild bis 20, gerade und ungerade Zahlen und „fast verdoppelt“ (6 + 7).
+- **🔺 Formen (1. Klasse):** Formen erkennen, Ecken zählen, Formen zählen, Muster fortsetzen, „Was passt nicht?“ und Formen im Alltag.
 - **🎡 Teilen mit Rest (3. Klasse):** z. B. `14 : 4 = 3 Rest 2`, mit Bild, Probe und Textaufgaben.
 - **🐘 Gewichte (3. Klasse):** Schätzen, Gramm, Dekagramm und Kilogramm umwandeln, auf 1 kg ergänzen, Vergleichen und Textaufgaben.
 - **🦕 Zahlen bis 1 Million (4. Klasse):** Stellenwerte, Zahlen bauen, Vergleichen, Nachbarzahlen, Runden und mal oder geteilt durch 10, 100, 1000.
