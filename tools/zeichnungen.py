@@ -226,6 +226,36 @@ def awning(x, y, w, n, a, b, h=9):
     return [fill(f'M{x + i * s:.1f},{y} h{s:.1f} v{h} a{s / 2:.1f},{s / 2:.1f} 0 0,1 {-s:.1f},0 Z', a if i % 2 == 0 else b) for i in range(n)]
 
 
+def sheep(x, y, k=1.0):
+    return [line(f'M{x - 5 * k},{y - 6 * k} v{6 * k} M{x + 5 * k},{y - 6 * k} v{6 * k}', INK, 2 * k),
+            fill(' '.join(circle(x + a * k, y - b * k, c * k) for a, b, c in ((-7, 10, 5), (0, 12, 6.5), (7, 10, 5), (0, 8, 5.5))), W),
+            fill(ellipse(x - 12 * k, y - 11 * k, 3.6 * k, 4.6 * k), INK), fill(circle(x - 13 * k, y - 12 * k, 1 * k), W)]
+
+
+def palm(x, y, k=1.0):
+    tx, ty = x + 7 * k, y - 40 * k
+    leaves = [(24, 2, 13, -13, 11, -4), (-22, 2, -11, -13, -10, -4), (19, 15, 17, -3, 9, 4), (-17, 15, -16, -3, -8, 4), (5, -15, -3, -9, 6, -5)]
+    return [line(f'M{x},{y} Q{x + 1 * k},{y - 22 * k} {tx},{ty}', '#A9764A', 5 * k),
+            fill(' '.join(f'M{tx},{ty} Q{tx + a * k},{ty + b * k} {tx + ex * k},{ty + ey * k} Q{tx + c * k},{ty + d * k} {tx},{ty} Z' for ex, ey, a, b, c, d in leaves), '#3FA563'),
+            fill(circle(tx - 2 * k, ty + 3 * k, 2.6 * k) + ' ' + circle(tx + 3 * k, ty + 3.5 * k, 2.6 * k), '#7B4F2C')]
+
+
+def fish(x, y, k, c, dark):  # schwimmt nach rechts
+    return [fill(f'M{x - 8 * k},{y} L{x - 17 * k},{y - 6 * k} L{x - 17 * k},{y + 6 * k} Z', dark), fill(ellipse(x, y, 11 * k, 7 * k), c),
+            line(f'M{x - 1 * k},{y - 5 * k} Q{x + 2 * k},{y} {x - 1 * k},{y + 5 * k}', W, 1.8 * k), fill(circle(x + 6 * k, y - 1.5 * k, 1.5 * k), INK)]
+
+
+def weed(x, y, h, c):
+    return line(' '.join(f'M{x + a},{y} q{-5 * v},{-h * f / 4:.1f} 0,{-h * f / 2:.1f} t0,{-h * f / 2:.1f}' for a, f, v in ((0, 1, 1), (7, .7, -1), (-7, .6, -1))), c, 4)
+
+
+def coral(x, y, k, c):
+    return line(f'M{x},{y} v{-24 * k} M{x},{y - 8 * k} q{-10 * k},0 {-10 * k},{-12 * k} M{x},{y - 12 * k} q{10 * k},0 {10 * k},{-14 * k}', c, 5 * k)
+
+
+def cone(x, y): return [fill(f'M{x - 5},{y} L{x - 1.5},{y - 13} h3 L{x + 5},{y} Z', '#F26B21'), line(f'M{x - 2.4},{y - 6} h4.8', W, 2.6), line(f'M{x - 6.5},{y} h13', '#C9510F', 2.4)]
+
+
 SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
 way = [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', PATH), line('M0,111 Q180,113 360,111', PATH2, 2)]
 worlds = {
@@ -249,6 +279,51 @@ worlds = {
                        [line(f'M{x + 3},50 L{x + 3},82 M{x + 39},50 L{x + 39},82', '#9A6A41', 2.6), fill(rect(x, 66, 42, 16), '#C98F5B'),
                         fill(' '.join(circle(x + 7 + 7 * i, 65, 3.8) for i in range(5)), '#F28C28' if x == 94 else '#5DBB6A')] + awning(x - 3, 42, 48, 6, a, W)]
                     + way,
+    'world_farm': [fill(rect(0, 0, 360, 120), SKY), fill(circle(30, 20, 10), YEL), cloud(66, 18), cloud(238, 18, .9),
+                   fill('M0,60 Q70,40 150,58 Q230,42 360,56 L360,120 L0,120 Z', '#B9E3A6'),
+                   fill('M222,78 Q240,54 360,52 L360,90 L222,90 Z', '#F4D67A'),
+                   line('M250,80 Q262,64 290,56 M276,80 Q290,66 318,56 M304,80 Q316,68 344,56', '#DDB84A', 2)]
+                  + [fill('M136,78 v-40 a9,9 0 0,1 18,0 v40 Z', '#C9D3E3'), line('M136,48 h18 M136,60 h18', '#A3B1C9', 1.6),
+                     fill(rect(80, 44, 54, 36), '#D9483B'), fill('M74,46 L82,30 L107,18 L132,30 L140,46 Z', '#8E2B24'), fill('M82,46 L88,34 L107,25 L126,34 L132,46 Z', '#D9483B'),
+                     box(rect(96, 56, 22, 24), '#F6E3D3', W, 2), line('M97,57 L117,79 M117,57 L97,79', '#C2705F', 2), box(rect(101, 33, 12, 10), '#5B2A22', W, 1.8)]
+                  + tree(48, 82, .85) + [fill(' '.join(circle(48 + a, 82 - b, 2.4) for a, b in ((-9, 22), (3, 33), (9, 20), (-3, 26))), '#D9483B')]
+                  + [fill('M0,82 Q180,74 360,82 L360,120 L0,120 Z', '#7CCB84'),
+                     line('M164,70 V85 M182,70 V85 M200,70 V85 M218,70 V85 M160,74 H222 M160,80 H222', '#B98A56', 2.6)]
+                  + sheep(192, 87, .95) + way + flower(24, 85, W) + flower(66, 84, PINK) + flower(238, 84, W),
+    'world_island': [fill(rect(0, 0, 360, 120), SKY), fill(circle(326, 18, 10), YEL), cloud(26, 20), cloud(206, 16, .9),
+                     fill(rect(0, 60, 360, 60), '#4FB3D9'), fill(rect(0, 60, 360, 5), '#7CCBE6'),
+                     fill('M176,62 Q206,42 236,62 Z', '#8CCB7A'), fill('M168,64 Q206,56 244,64 Z', PATH),
+                     line('M20,72 q4,-3 8,0 t8,0 M262,72 q4,-3 8,0 t8,0 M330,68 q4,-3 8,0 t8,0 M226,76 q4,-3 8,0 t8,0', W, 1.8)]
+                    + palm(204, 60, .5)
+                    + [fill('M0,82 Q50,70 120,76 Q220,76 268,86 Q292,92 288,104 Q282,116 256,120 L0,120 Z', '#FBEBC8')]
+                    + palm(52, 84, 1.15) + palm(136, 84, .95)
+                    + [box(rect(82, 64, 20, 19), '#B9793F', '#7B4F2C'), line('M82,69.5 h20 M82,77.5 h20', '#5B6B95', 2.2),
+                       line('M240,86 V48', '#7B4F2C', 3), fill('M241,48 L264,55 L241,63 Z', PINK), fill(small_star(248, 55.5, 4.5), YEL)]
+                    + [fill('M0,89 Q150,85 262,90 Q283,94 280,101 Q274,111 256,111 Q130,113 0,111 Z', PATH),
+                       line('M0,111 Q130,113 256,111 Q274,111 280,101', PATH2, 2),
+                       line('M306,110 q4,-3 8,0 t8,0 M334,115 q4,-3 8,0 t8,0', W, 1.8)],
+    'world_ocean': [fill(rect(0, 0, 360, 120), '#A9DEF2'), fill('M40,0 L70,0 L30,90 L-20,90 Z M130,0 L172,0 L156,90 L96,90 Z M250,0 L282,0 L290,90 L236,90 Z', '#BDE8F7'),
+                    fill('M0,70 Q40,44 86,68 Q130,50 176,70 Q230,42 282,66 Q320,52 360,64 L360,120 L0,120 Z', '#7CC3DD'),
+                    fill('M0,82 Q180,74 360,82 L360,120 L0,120 Z', '#E9D3A2'),
+                    weed(24, 84, 44, '#2F9E6E'), weed(168, 82, 36, '#2F9E6E'), weed(268, 84, 46, '#3FA563'),
+                    coral(70, 84, 1.15, '#F0708A'), coral(206, 83, 1.0, '#F28C28'), coral(120, 82, .8, '#9B6BD3')]
+                   + fish(104, 34, 1.1, '#F28C28', '#D96F10') + fish(224, 26, .9, '#F0708A', '#CF4F6B') + fish(166, 20, .65, YEL, YEL2) + fish(48, 22, .7, '#7D67C0', '#5E4A9E')
+                   + [dict(d=' '.join(circle(*b) for b in ((140, 44, 3), (146, 34, 2), (138, 26, 2.4), (258, 40, 3), (264, 30, 2), (20, 32, 2.6), (14, 22, 1.8), (330, 18, 3), (338, 10, 2))), fill='#E4F6FD', stroke=W, w=1)]
+                   + way + [fill(small_star(92, 84, 5), '#F2703F'), fill(small_star(238, 84, 4.5), '#F2703F')],
+    'world_building': [fill(rect(0, 0, 360, 120), '#DDEBFB'), fill(circle(172, 19, 10), YEL), cloud(204, 20, .9), cloud(262, 15, .7)]
+                      + house(236, 38, 34, '#C9D8F2', '#6C86BD')
+                      + [fill(rect(58, 30, 74, 50), '#E08A5E'),
+                         line(' '.join(f'M58,{y} h74' for y in (38, 46, 54, 62, 70)) + ' ' + ' '.join(f'M{x + (4 if (y // 8) % 2 else 10)},{y} v8' for y in (30, 38, 46, 54, 62, 70) for x in range(58, 122, 13)), '#F3C2A2', 1.3),
+                         fill(rect(68, 40, 14, 14) + ' ' + rect(108, 40, 14, 14) + ' ' + rect(88, 58, 14, 22), '#8FB7E8'),
+                         line('M50,82 V24 M140,82 V24 M46,56 H58 M132,56 H144 M46,30 H144', '#8794B5', 2.6), line('M46,30 H144', '#B98A56', 4),
+                         line('M50,56 L58,30 M140,56 L132,30', '#8794B5', 1.8)]
+                      + [box(rect(12, 26, 14, 56), '#FFE08A', YEL2, 1.6), line(' '.join(f'M12.8,{76 - 5 * i} h{8 if i % 2 == 0 else 5}' for i in range(10)), INK, 1.5)]
+                      + [fill('M150,82 Q166,54 184,82 Z', '#D9B36C'),
+                         fill(rect(0, 78, 360, 42), '#D8CBB4')]
+                      + [box('M204,64 L208,50 h13 v14 Z', '#D8ECFF', '#B97A00', 2), box(rect(196, 62, 30, 11), YEL, '#B97A00', 1.8),
+                         line('M197,64 L184,46 L175,62', '#B97A00', 4), box('M170,61 h11 l-2,9 h-8 Z', '#8794B5', INK, 1.4),
+                         box('M198,74 h25 a4.5,4.5 0 0,1 0,9 h-25 a4.5,4.5 0 0,1 0,-9 Z', '#5B6B95', INK, 1.6), fill(' '.join(circle(x, 78.5, 1.8) for x in (200, 210.5, 221)), W)]
+                      + cone(40, 85) + cone(240, 86) + way,
 }
 goals = {
     'goal_treehouse': [fill('M27,62 L29,30 L37,30 L40,62 Z', '#9A6A41'),
@@ -269,6 +344,23 @@ goals = {
                    box(rect(5, 42, 54, 20), '#C98F5B', '#7B4F2C'), box(circle(32, 52, 7), YEL, YEL2, 1.8),
                    line('M35,49.2 A4,4 0 1,0 35,54.8 M27,51 L32.5,51 M27,53.4 L32.5,53.4', '#7A5200', 1.5)]
                   + awning(3, 6, 58, 6, '#17915B', W, 12) + [fill(rect(3, 4, 58, 4), '#0F6E44')],
+    'goal_tractor': [line('M17,30 V15', INK, 4), box('M31,30 L34,11 H56 L58,30 Z', '#D8ECFF', '#1D6B3A', 2.4), fill(rect(29, 6, 32, 6), '#1D6B3A'),
+                     box('M7,46 V34 a4,4 0 0,1 4,-4 H60 V46 Z', '#2F9E4F', '#1D6B3A'), line('M12,36 h13 M12,41 h13', '#1D6B3A', 2), fill(circle(8, 34, 2.8), '#FFF3C4'),
+                     box(circle(45, 46, 14.5), '#3A4468', INK, 2.4), box(circle(45, 46, 7), YEL, YEL2, 2), box(circle(14, 53, 7.8), '#3A4468', INK, 2.4), fill(circle(14, 53, 3.4), YEL)],
+    'goal_ship': [line('M32,46 V4', '#7B4F2C', 3), fill('M33,3 L46,7 L33,11 Z', PINK), box('M12,14 H50 Q57,25 50,37 H12 Q19,25 12,14 Z', W, '#C9B78F', 1.6),
+                  fill('M14.6,19 H53 Q54,22 54,25 H16 Q15.8,22 14.6,19 Z M15.6,29 H53.5 Q52.6,33 51,36 H13.2 Q14.8,33 15.6,29 Z', '#D9483B'),
+                  fill(' '.join(circle(x, y, 3.6) for x, y in ((22, 42), (28, 40), (34, 39), (40, 40), (46, 42))), YEL),
+                  box('M3,38 L10,43 H50 L61,34 L54,59 H12 Z', '#A9683A', '#6E4323', 2), line('M8,50 H56', '#6E4323', 1.8),
+                  fill(' '.join(circle(x, 47, 2.4) for x in (20, 32, 44)), '#FFE08A'),
+                  fill('M0,57 q5,-5 10.7,0 t10.7,0 t10.7,0 t10.7,0 t10.7,0 t10.5,0 V63 H0 Z', '#4FB3D9')],
+    'goal_submarine': [line('M34,22 V8 H42', '#B97A00', 4), fill(rect(41, 5, 4, 6), '#8FD0EE'), box('M23,30 L26,18 H42 L45,30 Z', YEL, '#B97A00', 2),
+                       fill('M54,41 L61,32 V50 Z', '#D9483B'), box(ellipse(30, 41, 26, 15), YEL, '#B97A00', 2.4),
+                       box(' '.join(circle(x, 39, 5.2) for x in (15, 30, 45)), '#BDE8F7', '#D9483B', 2.6), fill(' '.join(circle(x - 1.6, 37.4, 1.4) for x in (15, 30, 45)), W),
+                       line('M18,55 V61 M44,55 V61 M10,61 H52', '#B97A00', 3)],
+    'goal_crane': [line('M22,60 V15 M34,60 V15 M22,60 L34,51 L22,42 L34,33 L22,24 L34,15', '#E0A100', 2.8), line('M28,3 L8,12 M28,3 L58,12 M28,3 V12', '#8794B5', 1.8),
+                   line('M4,12 H61 M12,18 H58 M12,18 L18,12 L24,18 L30,12 L36,18 L42,12 L48,18 L54,12 L58,18', '#E0A100', 2.6), fill(rect(3, 11, 9, 11), '#5B6B95'),
+                   box(rect(20, 18, 16, 12), '#D8ECFF', BLUE, 2.2), line('M52,18 V34', INK, 1.8), line('M46,40 L52,34 L58,40', INK, 1.8),
+                   box(rect(43, 40, 18, 12), '#E08A5E', '#A9552E', 2), line('M43,46 H61 M52,40 V46 M48,46 V52 M57,46 V52', '#A9552E', 1.4), fill(rect(14, 57, 28, 5), '#5B6B95')],
 }
 chests = {
     'chest_closed': [box('M8,36 v-4 a14,14 0 0,1 14,-14 h20 a14,14 0 0,1 14,14 v4 Z', '#C9853F', '#7B4F2C', 3), box(rect(8, 36, 48, 25), '#B06F30', '#7B4F2C', 3),
@@ -352,7 +444,9 @@ def scene(world, goal, field, animal, wear, color):
 if '--welten' in sys.argv:
     rows = ''
     for world, goal, title, sticker in [('world_forest', 'goal_treehouse', 'Multiplizieren: Wald', 'Baumhaus'),
-                                        ('world_station', 'goal_train', 'Uhrzeit: Bahnhof', 'Zug'), ('world_market', 'goal_stand', 'Euro und Cent: Markt', 'Marktstand')]:
+                                        ('world_station', 'goal_train', 'Uhrzeit: Bahnhof', 'Zug'), ('world_market', 'goal_stand', 'Euro und Cent: Markt', 'Marktstand'),
+                                        ('world_farm', 'goal_tractor', 'Plus und Minus bis 20: Bauernhof', 'Traktor'), ('world_island', 'goal_ship', 'Dividieren: Pirateninsel', 'Schatzschiff'),
+                                        ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
