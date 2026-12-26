@@ -60,6 +60,7 @@ class QuizActivity : Activity() {
 
     /** Mittelschule: sachliche Texte, keine Figur und keine Kleidung. */
     private var calm = false
+    private var reader: Reader? = null
     private var resumedAt = 0L
     private val handler = Handler(Looper.getMainLooper())
 
@@ -78,6 +79,7 @@ class QuizActivity : Activity() {
         progress = Progress(this)
         calm = Profiles.current(this)?.grade?.isMiddleSchool == true
         sounds = Sounds(progress)
+        reader = Reader.of(this, Profiles.current(this)?.grade)
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_TABLE
         table = intent.getIntExtra(EXTRA_TABLE, 1)
         op = intent.op
@@ -96,6 +98,7 @@ class QuizActivity : Activity() {
     }
 
     override fun onPause() {
+        reader?.stop()
         round?.let { it.activeMs += SystemClock.elapsedRealtime() - resumedAt }
         super.onPause()
     }
@@ -103,6 +106,7 @@ class QuizActivity : Activity() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         sounds.release()
+        reader?.close()
         super.onDestroy()
     }
 
@@ -168,7 +172,7 @@ class QuizActivity : Activity() {
         monsterView = row().apply { gravity = Gravity.CENTER; minimumHeight = dp(60) }
         root.addView(if (taming) monsterView else text(title, 22f, Font.TITLE, accent()), fullWidth(if (taming) 8 else 14))
 
-        taskView = TaskView(this, op) { check(it) }
+        taskView = TaskView(this, op, reader = reader, readAloud = progress.readAloud && progress.soundOn) { check(it) }
         root.addView(taskView, fullWidth(0))
 
         nextButton = bigButton("Weiter", accent(), accentEdge(), heightDp = 72, sizeSp = 24f) { showQuestion() }

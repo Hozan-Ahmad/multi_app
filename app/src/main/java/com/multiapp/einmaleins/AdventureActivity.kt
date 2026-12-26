@@ -38,6 +38,7 @@ class AdventureActivity : Activity() {
     private lateinit var profile: Profile
     private lateinit var progress: Progress
     private lateinit var sounds: Sounds
+    private var reader: Reader? = null
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var counterView: TextView
@@ -50,6 +51,7 @@ class AdventureActivity : Activity() {
         super.onCreate(savedInstanceState)
         progress = Progress(this)
         sounds = Sounds(progress)
+        reader = Reader.of(this, Profiles.current(this)?.grade)
         world = Worlds.forOp(intent.op) ?: return finish()
         profile = Profiles.current(this) ?: return finish()
         @Suppress("DEPRECATION") // der einfachste Weg ohne zusätzliche Bibliothek
@@ -60,7 +62,13 @@ class AdventureActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onRetainNonConfigurationInstance(): Any? = game
 
+    override fun onPause() {
+        reader?.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        reader?.close()
         handler.removeCallbacksAndMessages(null)
         sounds.release()
         super.onDestroy()
@@ -90,7 +98,7 @@ class AdventureActivity : Activity() {
         }, fullWidth(0))
         pathView = PathView(this, world, profile)
         root.addView(pathView, fullWidth(10))
-        taskView = TaskView(this, world.op, compact = true) { check(it) }
+        taskView = TaskView(this, world.op, compact = true, reader = reader, readAloud = progress.readAloud && progress.soundOn) { check(it) }
         root.addView(taskView, fullWidth(0))
         nextButton = bigButton("Weiter", Ui.color(world.op), Ui.edge(world.op), heightDp = 72, sizeSp = 24f) { showTask() }
         root.addView(nextButton, fullWidth(12))

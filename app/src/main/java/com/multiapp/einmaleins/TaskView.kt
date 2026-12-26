@@ -21,17 +21,21 @@ import com.multiapp.einmaleins.Ui.wrap
 /**
  * Eine Aufgabe zum Lösen: Frage mit Zeichnung, Tipp und darunter Tastatur oder Antworten zum Antippen.
  * Nach einer Antwort ist die Eingabe gesperrt, bis [show] oder [retry] kommt. [compact] spart Höhe für das Abenteuer.
+ * Mit [reader] gibt es einen Lautsprecher; [readAloud] = jede neue Aufgabe wird gleich vorgelesen.
  */
 @SuppressLint("ViewConstructor") // wird nur im Code gebaut
 class TaskView(
     context: Context,
     private val op: Op,
     private val compact: Boolean = false,
+    private val reader: Reader? = null,
+    private val readAloud: Boolean = false,
     private val onAnswer: (String) -> Unit,
 ) : LinearLayout(context) {
     private var task: Task? = null
     private var input = ""
     private var locked = true
+    private var message = ""
 
     /** Mit Komma: 4 Spalten und „Fertig“ breit darunter – so bleibt über der Tastatur Platz für Zeichnungen. */
     private val wideKeypad = op.isSchool || compact
@@ -60,13 +64,31 @@ class TaskView(
                 topMargin = dp(if (compact) 8 else 12)
             })
         }, context.fullWidth(14))
-        addView(FrameLayout(context).apply {
+        val tipBox = FrameLayout(context).apply {
             minimumHeight = dp(if (wideKeypad) 70 else 92)
             addView(tipButton, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(58), Gravity.CENTER))
             addView(messageView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        }, context.fullWidth(if (compact) 8 else 12))
+        }
+        addView(if (reader == null) tipBox else withSpeaker(tipBox), context.fullWidth(if (compact) 8 else 12))
         addView(keypad, context.fullWidth(if (compact) 8 else 12))
         addView(choiceBox, context.fullWidth(if (compact) 8 else 12))
+    }
+
+    private fun withSpeaker(tipBox: View) = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(context.pressable(Ui.WHITE, Ui.LINE, 18) { readShown() }.apply {
+            setPadding(0, 0, 0, dp(6))
+            contentDescription = "Vorlesen"
+            addView(context.icon(R.drawable.ic_sound, 30, Ui.BLUE))
+        }, LayoutParams(dp(62), dp(58)))
+        addView(tipBox, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+    }
+
+    /** Liest vor, was gerade wichtig ist: die Aufgabe, davor den Tipp, oder nach der Antwort nur die Meldung. */
+    private fun readShown() {
+        val task = task ?: return
+        val message = if (messageView.visibility == View.VISIBLE) Speech.say(message, op) else null
+        reader?.read(listOfNotNull(message, if (message == null || !locked) Speech.question(task) else null).joinToString("\n"))
     }
 
     private fun dp(value: Int): Int = context.dp(value)
@@ -130,6 +152,7 @@ class TaskView(
         tipButton.visibility = View.VISIBLE
         messageView.visibility = View.GONE
         retry()
+        if (readAloud) reader?.read(Speech.question(task)) else reader?.stop()
     }
 
     /** Dieselbe Aufgabe noch einmal: leeres Feld, die Eingabe ist wieder frei. */
@@ -155,6 +178,7 @@ class TaskView(
     fun showMessage(message: String, bg: Int, fg: Int) {
         tipButton.visibility = View.GONE
         messageView.visibility = View.VISIBLE
+        this.message = message
         messageView.text = fractions(message)
         messageView.setTextColor(fg)
         messageView.background = context.rounded(bg, 20)
@@ -198,6 +222,7 @@ class TaskView(
     private fun submit(answer: String) {
         if (locked) return
         locked = true
+        reader?.stop()
         onAnswer(answer)
     }
 

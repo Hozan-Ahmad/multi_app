@@ -50,6 +50,7 @@ class DuelActivity : Activity() {
     private var setup = Setup()
     private var game: Game? = null
     private var sounds: List<Sounds> = emptyList()
+    private val reader by lazy { Reader(this) }
     private lateinit var profiles: List<Profile>
     private lateinit var scroller: ScrollView
     private val handler = Handler(Looper.getMainLooper())
@@ -69,7 +70,13 @@ class DuelActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onRetainNonConfigurationInstance(): Any = setup to game
 
+    override fun onPause() {
+        reader.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        reader.close()
         handler.removeCallbacksAndMessages(null)
         sounds.forEach { it.release() }
         super.onDestroy()
@@ -227,7 +234,7 @@ class DuelActivity : Activity() {
         root.addView(text("${p.name}: ${task.op.title}", 18f, Font.TITLE, color(i)), fullWidth(10))
         val next = bigButton("Weiter", color(i), edge(i), heightDp = 72, sizeSp = 24f) { if (game === g) step(g) }.apply { visibility = View.GONE }
         lateinit var taskView: TaskView
-        taskView = TaskView(this, task.op, compact = true) { answer ->
+        taskView = TaskView(this, task.op, compact = true, reader = reader.takeIf { !p.grade.isMiddleSchool }, readAloud = progress.readAloud && progress.soundOn) { answer ->
             val right = g.duel.answer(answer)
             g.ready = false
             if (task is Fact) progress.record(task, right)

@@ -19,6 +19,11 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
         get() = prefs.getBoolean("sound", true)
         set(value) = prefs.edit().putBoolean("sound", value).apply()
 
+    /** Jede neue Aufgabe von selbst vorlesen (Volksschule). */
+    var readAloud: Boolean
+        get() = prefs.getBoolean("vorlesen_auto", false)
+        set(value) = prefs.edit().putBoolean("vorlesen_auto", value).apply()
+
     fun totalStars(op: Op): Int = (1..op.units).sumOf { stars(op, it) }
 
     /** Alle Sterne aus allen Themen; danach richtet sich, welche Kleidung frei ist. */

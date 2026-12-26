@@ -40,12 +40,14 @@ class HomeworkActivity : Activity() {
     private lateinit var profile: Profile
     private lateinit var progress: Progress
     private lateinit var sounds: Sounds
+    private var reader: Reader? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         progress = Progress(this)
         sounds = Sounds(progress)
+        reader = Reader.of(this, Profiles.current(this)?.grade)
         op = intent.op
         if (op !in HomeworkTasks.OPS) return finish()
         profile = Profiles.current(this) ?: return finish()
@@ -57,7 +59,13 @@ class HomeworkActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onRetainNonConfigurationInstance(): Any? = game
 
+    override fun onPause() {
+        reader?.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        reader?.close()
         handler.removeCallbacksAndMessages(null)
         sounds.release()
         super.onDestroy()
@@ -109,7 +117,7 @@ class HomeworkActivity : Activity() {
         val line = if (h.lastJudgement) "Gut aufgepasst! ${h.current.shown} ist falsch. Was ist richtig?" else "Schau genau: ${h.current.shown} stimmt nicht. Hilfst du mir?"
         root.addView(speech(line), fullWidth(10))
         lateinit var taskView: TaskView
-        taskView = TaskView(this, op, compact = true) { answer ->
+        taskView = TaskView(this, op, compact = true, reader = reader, readAloud = progress.readAloud && progress.soundOn) { answer ->
             if (h.fix(answer)) {
                 sounds.playCorrect()
                 afterStep(g)
