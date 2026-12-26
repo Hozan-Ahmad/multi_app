@@ -63,6 +63,7 @@ class HubActivity : Activity() {
         val goal = progress.dailyGoal()
         val today = progress.today()
         root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(22))
+        if (profile.grade.isMiddleSchool) root.addView(examCard(progress.exam(), today), fullWidth(16))
         val album = Worlds.album(profile.grade) { progress.stickers(it) }
         if (album.isNotEmpty()) root.addView(stickerCard(album, album.count { progress.stickers(it.op) > 0 }), fullWidth(16))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
@@ -81,6 +82,27 @@ class HubActivity : Activity() {
     }
 
     private fun openWardrobe() = startActivity(Intent(this, WardrobeActivity::class.java))
+
+    /** Öffnet den Schularbeit-Trainer; zeigt, wie viele Tage noch sind und wie weit man ist. */
+    private fun examCard(exam: Exam?, today: Long) = pressable(Ui.WHITE, Ui.LINE, 24) {
+        startActivity(Intent(this, ExamActivity::class.java))
+    }.apply {
+        val line = when {
+            exam == null -> "Datum eintragen und Plan bekommen"
+            exam.day < today -> "Vorbei. Trag die nächste ein."
+            else -> "${exam.whenText(today)} · ${exam.readiness}\u00A0% bereit"
+        }
+        setPadding(dp(16), dp(10), dp(16), dp(16))
+        minimumHeight = dp(84)
+        contentDescription = "Schularbeit. $line"
+        addView(icon(R.drawable.ic_calendar, 40, Ui.BLUE))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Schularbeit", 20f, Font.TITLE, center = false))
+            addView(text(line, 16f, Font.BODY_BOLD, center = false))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
+    }
 
     /** Öffnet das Sticker-Album; zeigt, wie viele Sticker schon gesammelt sind. */
     private fun stickerCard(album: List<World>, collected: Int) = pressable(Ui.WHITE, Ui.LINE, 24) {
