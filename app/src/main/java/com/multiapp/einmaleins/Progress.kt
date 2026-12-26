@@ -9,6 +9,8 @@ class Progress(context: Context) {
         context.getSharedPreferences(ProfileRules.progressFile(context.currentProfileId), Context.MODE_PRIVATE)
     }
 
+    private val family = FamilyStore(context)
+
     fun stars(op: Op, table: Int): Int = prefs.getInt(op.starsKey(table), 0)
 
     fun saveStars(op: Op, table: Int, stars: Int) {
@@ -131,7 +133,7 @@ class Progress(context: Context) {
         lastPauseDay = prefs.getLong("goal_pause", DailyGoal.NO_PAUSE),
     )
 
-    /** Zählt eine fertige Runde und gibt Münzen dafür; gibt den neuen Stand zurück. */
+    /** Zählt eine fertige Runde und gibt Münzen und eine Murmel fürs Familien-Glas; gibt den neuen Stand zurück. */
     fun roundFinished(): DailyGoal {
         val before = dailyGoal()
         val goal = before.onRoundFinished(today())
@@ -144,6 +146,7 @@ class Progress(context: Context) {
             .putLong("goal_pause", goal.lastPauseDay)
             .putInt("coins", room().coins + Room.earned(justReached))
             .apply()
+        family.roundFinished()
         return goal
     }
 

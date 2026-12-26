@@ -942,6 +942,11 @@ furniture = {
 furniture = {n: (p, [q for d in ds for q in (d if isinstance(d, list) else [d])]) for n, (p, ds) in furniture.items()}
 for name, parts in room.items(): write(name, 360, parts, height=270)
 for name, (place, parts) in furniture.items(): write(name, PLACES[place][2], parts, height=PLACES[place][3])
+# Familien-Glas: Innenraum x 26 bis 174, y 56 bis 206, wie in JarView.kt; die Murmeln zeichnet die App.
+JAR = 'M36,34 H164 Q164,46 172,52 Q182,60 182,74 V192 Q182,212 162,212 H38 Q18,212 18,192 V74 Q18,60 28,52 Q36,46 36,34 Z'
+write('jar', 200, [dict(d=JAR, fill='#2E8FD8F2', stroke='#5B8DB8', w=5), line('M34,78 V176', '#B3FFFFFF', 7), box(rect(28, 12, 144, 24), '#E0455A', '#8C1F30', 3), line('M48,18 V30 M68,18 V30 M88,18 V30 M108,18 V30 M128,18 V30 M148,18 V30', '#8C1F30', 2)], height=220)
+write('jar_small', 64, [dict(d='M14,16 H50 Q56,20 56,28 V52 Q56,60 48,60 H16 Q8,60 8,52 V28 Q8,20 14,16 Z', fill='#DDF4FC', stroke='#5B8DB8', w=3), box(rect(12, 6, 40, 10), '#E0455A', '#8C1F30', 2)]
+      + [fill(circle(x, y, 7), c) for x, y, c in ((18, 50, '#2C6FD1'), (32, 50, '#F2B632'), (46, 50, '#2FA08F'), (25, 38, '#F06A9B'), (39, 38, '#8A63D2'))])
 write('coin', 24, [box(circle(12, 12, 10), YEL, YEL2, 2), fill(small_star(12, 12.3, 6), '#FFF0C7')])
 
 
@@ -1051,4 +1056,4 @@ if '--zimmer' in sys.argv:
     with open(sys.argv[sys.argv.index('--zimmer') + 1], 'w') as f:
         f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:12px;background:#EEF4FF}.zimmer{width:620px;border-radius:24px;margin:6px}</style>' + rows)
 
-print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 1, 'Bilder')
+print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 3, 'Bilder')

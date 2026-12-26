@@ -53,6 +53,10 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".FamilyActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".RoomActivity"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />

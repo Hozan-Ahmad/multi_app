@@ -231,6 +231,7 @@ class QuizActivity : Activity() {
         if (!calm) Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
         coinCard(progress, goalBefore)?.let { root.addView(it, fullWidth(18)) }
+        familyRoundCard()?.let { root.addView(it, fullWidth(18)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore, calm)), fullWidth(20))
 
         root.addView(

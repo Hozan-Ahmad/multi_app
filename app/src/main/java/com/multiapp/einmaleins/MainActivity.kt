@@ -57,6 +57,7 @@ class MainActivity : Activity() {
         root.addView(grid(2, cards, 14, 18, cellHeightDp = 170), fullWidth(20))
 
         if (profiles.isNotEmpty()) {
+            root.addView(familyStatusCard() ?: familyCard("Familien-Ziel", "Zusammen üben und eine Belohnung bekommen"), fullWidth(24))
             root.addView(text("Profil löschen: lange auf das Bild drücken.", 15f, color = Ui.MUTED), fullWidth(24))
         }
         root.addView(text("Version ${BuildConfig.VERSION_NAME}", 14f, color = Ui.MUTED), fullWidth(6))

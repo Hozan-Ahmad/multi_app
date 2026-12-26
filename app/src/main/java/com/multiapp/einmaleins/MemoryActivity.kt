@@ -220,6 +220,7 @@ class MemoryActivity : Activity() {
         root.addView(text("Mit ${g.memory.attempts} Versuchen", 26f, Font.TITLE), fullWidth(6))
         root.addView(text(Memory.recordText(g.memory.attempts, end.recordBefore), 19f, Font.BODY_BOLD), fullWidth(8))
         coinCard(progress, end.goalBefore)?.let { root.addView(it, fullWidth(20)) }
+        familyRoundCard()?.let { root.addView(it, fullWidth(20)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, end.goalBefore)), fullWidth(24))
         root.addView(
             bigButton("Nochmal spielen", Ui.color(op), Ui.edge(op), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { start() },
