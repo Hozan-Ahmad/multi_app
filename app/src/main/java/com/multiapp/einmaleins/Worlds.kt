@@ -13,6 +13,8 @@ object Worlds {
         World(Op.CLOCK, R.drawable.world_station, R.drawable.goal_train, "Zug", "am Zug"),
         World(Op.MONEY, R.drawable.world_market, R.drawable.goal_stand, "Marktstand", "am Marktstand"),
         World(Op.METERS, R.drawable.world_building, R.drawable.goal_crane, "Kran", "am Kran"),
+        World(Op.PLUS_MINUS_1000, R.drawable.world_space, R.drawable.goal_rocket, "Rakete", "an der Rakete"),
+        World(Op.FRACTIONS, R.drawable.world_pizzeria, R.drawable.goal_oven, "Pizzaofen", "am Pizzaofen"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */
