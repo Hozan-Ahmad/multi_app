@@ -473,6 +473,34 @@ object Explanations {
         tryIt = TryIt("60 cm + ? cm = 1 m", listOf(30, 40, 50), 40, "Richtig! 60 cm + 40 cm = 100 cm = 1 m", "Fast! 1 m hat 100 cm. Von 60 bis 100 fehlen 40."),
     )
 
+    val CALENDAR = Explanation(
+        steps = listOf(
+            Step(
+                "Die Woche",
+                Picture.Week,
+                listOf(p("1 Woche = "), c("7"), p(" Tage")),
+                "Die Woche beginnt mit **Montag**. Samstag und Sonntag sind das **Wochenende**. Danach fängt alles von vorne an.",
+                listOf("**Gestern** ist der Tag davor", "**Morgen** ist der Tag danach"),
+            ),
+            Step(
+                "Die Monate",
+                Picture.Months,
+                listOf(p("1 Jahr = "), c("12"), p(" Monate")),
+                "Die hohen Balken haben **31 Tage**. April, Juni, September und November haben **30 Tage**.",
+                listOf("Der **Februar** ist am kürzesten: 28 Tage, manchmal 29"),
+            ),
+            Step(
+                "Wochen und Tage",
+                Picture.None,
+                listOf(p("2 Wochen = "), c("14"), p(" Tage")),
+                "Jede Woche hat 7 Tage. Rechne also **mal 7**.",
+                listOf("**2 Wochen und 3 Tage:** 14 + 3 = 17 Tage", "**In 7 Tagen** ist wieder der gleiche Wochentag"),
+            ),
+        ),
+        merke = listOf("1 Woche hat 7 Tage.", "1 Jahr hat 12 Monate.", "In 7 Tagen ist wieder der gleiche Wochentag."),
+        tryIt = TryIt("3 Wochen = ? Tage", listOf(10, 21, 30), 21, "Richtig! 3 × 7 = 21 Tage", "Fast! Eine Woche hat 7 Tage: 3 × 7 = 21."),
+    )
+
     val MONEY = Explanation(
         steps = listOf(
             Step(

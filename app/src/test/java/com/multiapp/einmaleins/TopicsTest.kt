@@ -8,19 +8,19 @@ import org.junit.Test
 class TopicsTest {
     @Test
     fun topicGrades() {
-        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4), Topics.ALL.map { it.grade })
+        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4), Topics.ALL.map { it.grade })
         assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
     @Test
     fun splitPerGrade() {
         val (own2, rev2) = Topics.forGrade(Grade.VS2)
-        assertEquals(listOf(Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS), own2.map { it.op })
+        assertEquals(listOf(Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS, Op.CALENDAR), own2.map { it.op })
         assertEquals(listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES), rev2.map { it.op })
         val (own1, rev1) = Topics.forGrade(Grade.VS1)
         assertEquals(listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES), own1.map { it.op })
         assertTrue(rev1.isEmpty())
-        val primary = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
+        val primary = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS, Op.CALENDAR)
         val school = listOf(Op.GEOMETRY, Op.LENGTHS, Op.DECIMALS, Op.DECIMAL_CALC, Op.AREA)
         val (own3, rev3) = Topics.forGrade(Grade.VS3)
         assertEquals(listOf(Op.PLUS_MINUS_1000, Op.REMAINDER, Op.WEIGHTS), own3.map { it.op })

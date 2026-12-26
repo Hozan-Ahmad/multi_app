@@ -117,6 +117,7 @@ object SchoolTasks {
             Op.WRITTEN_DIVIDE -> writtenDivide(level, r)
             Op.WEIGHTS -> weights(level, r)
             Op.SHAPES -> shapes(level, r)
+            Op.CALENDAR -> calendar(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -145,6 +146,7 @@ object SchoolTasks {
         Op.WRITTEN_DIVIDE -> 22
         Op.WEIGHTS -> 23
         Op.SHAPES -> 24
+        Op.CALENDAR -> 25
         else -> 16
     }
 
@@ -549,6 +551,86 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private val DAYS = listOf("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+    private val MONTHS = listOf("Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
+
+    private fun calendar(level: Int, r: Random): Draft {
+        fun days(n: Int) = if (n == 1) "1\u00A0Tag" else "$n\u00A0Tage"
+        fun weeks(n: Int) = if (n == 1) "1\u00A0Woche" else "$n\u00A0Wochen"
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        /** Die richtige Antwort und zwei aus der Nähe, [near] = Abstand zur richtigen. */
+        fun choices(names: List<String>, right: Int, near: List<Int>) = (near.shuffled(r).take(2) + 0).map { names[(right + it + names.size) % names.size] }.shuffled(r)
+        return when (level) {
+            1, 2 -> {
+                val names = if (level == 1) DAYS else MONTHS
+                val i = r.nextInt(names.size); val after = r.nextBoolean(); val step = if (after) 1 else -1
+                val right = (i + step + names.size) % names.size
+                val question = when {
+                    level == 2 -> "Welcher Monat kommt ${if (after) "nach" else "vor"} ${names[i]}?"
+                    r.nextBoolean() -> "Welcher Tag kommt ${if (after) "nach" else "vor"} ${names[i]}?"
+                    after -> "Heute ist ${names[i]}. Welcher Tag ist morgen?"
+                    else -> "Heute ist ${names[i]}. Welcher Tag war gestern?"
+                }
+                val (first, second) = if (after) i to right else right to i
+                Draft(
+                    question, names[right],
+                    if (level == 1) "Sag die Woche laut auf: Montag, Dienstag, Mittwoch und so weiter." else "Sag die Monate laut auf: Jänner, Februar, März und so weiter.",
+                    "${names[right]}: Zuerst kommt ${names[first]}, dann ${names[second]}", choices(names, right, listOf(-step, step, 2 * step, -2 * step)),
+                )
+            }
+            3 -> {
+                val i = r.nextInt(12)
+                Draft(
+                    if (r.nextBoolean()) "Der wievielte Monat ist der ${MONTHS[i]}?" else "Welche Zahl hat der ${MONTHS[i]} im Datum?", "${i + 1}",
+                    "Zähl mit den Fingern ab Jänner. Jänner ist 1.", "${i + 1}: ${MONTHS[i]} ist der ${i + 1}. Monat im Jahr",
+                )
+            }
+            4 -> {
+                val i = r.nextInt(12)
+                val answer = if (i == 1) "28 oder 29" else if (i in listOf(3, 5, 8, 10)) "30" else "31"
+                Draft(
+                    "Wie viele Tage hat der ${MONTHS[i]}?", answer, "April, Juni, September und November haben 30 Tage. Der Februar ist am kürzesten.",
+                    "$answer, denn der ${MONTHS[i]} hat $answer Tage", listOf("28 oder 29", "30", "31"),
+                )
+            }
+            5 -> {
+                val w = r.nextInt(1, 11)
+                when (r.nextInt(3)) {
+                    0 -> Draft("${weeks(w)} = ?\u00A0Tage", "${w * 7}", "Eine Woche hat ${days(7)}. Rechne ${nb("$w × 7")}.", "${weeks(w)} = ${days(w * 7)}")
+                    1 -> Draft("${days(w * 7)} = ?\u00A0Wochen", "$w", "Eine Woche hat ${days(7)}. Wie oft passt die 7 in ${w * 7}?", "${days(w * 7)} = ${weeks(w)}")
+                    else -> {
+                        val v = r.nextInt(1, 5); val d = r.nextInt(1, 7)
+                        Draft("${weeks(v)} und ${days(d)} = ?\u00A0Tage", "${v * 7 + d}", "${weeks(v)} sind ${days(v * 7)}. Dann ${if (d == 1) "kommt" else "kommen"} noch ${days(d)} dazu.", "${weeks(v)} und ${days(d)} = ${days(v * 7 + d)}")
+                    }
+                }
+            }
+            else -> {
+                val i = r.nextInt(7); val month = MONTHS[r.nextInt(12)]
+                when (r.nextInt(3)) {
+                    0 -> {
+                        val n = r.nextInt(2, 9); val right = (i + n) % 7
+                        Draft(
+                            "Heute ist ${DAYS[i]}. Welcher Tag ist in $n Tagen?", DAYS[right],
+                            if (n >= 7) "Nach 7 Tagen ist wieder ${DAYS[i]}." else "Zähl weiter: ${DAYS[(i + 1) % 7]} ist in 1 Tag.",
+                            "${DAYS[right]}, $n Tage nach ${DAYS[i]}", choices(DAYS, right, listOf(-1, 1, 2)),
+                        )
+                    }
+                    1 -> {
+                        val a = r.nextInt(1, 20); val b = r.nextInt(a + 2, minOf(a + 15, 29))
+                        Draft("Heute ist der $a.\u00A0$month. In wie vielen Tagen ist der $b.\u00A0$month?", "${b - a}", "Zähl von $a bis $b. Oder rechne ${nb("$b − $a")}.", nb("$b − $a = ${b - a}"))
+                    }
+                    else -> {
+                        val a = r.nextInt(1, 22)
+                        Draft(
+                            "Heute ist ${DAYS[i]}, der $a.\u00A0$month. Der wievielte ist am nächsten ${DAYS[i]}?", "${a + 7}",
+                            "Bis zum nächsten ${DAYS[i]} vergehen 7 Tage.", nb("$a + 7 = ${a + 7}"),
+                        )
+                    }
+                }
             }
         }
     }

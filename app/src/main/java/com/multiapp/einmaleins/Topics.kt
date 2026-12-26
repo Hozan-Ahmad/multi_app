@@ -81,6 +81,12 @@ sealed interface Picture {
     /** Formen in einer oder zwei Reihen; [numbered] = mit Nummern darunter, [next] = am Ende steht ein Fragezeichen. */
     data class Shapes(val items: List<Mark>, val numbered: Boolean = false, val next: Boolean = false) : Picture
 
+    /** Die sieben Wochentage in einer Reihe, das Wochenende farbig. */
+    data object Week : Picture
+
+    /** Die zwölf Monate als Balken: hoch und farbig = 31 Tage. */
+    data object Months : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -178,6 +184,7 @@ object Topics {
         Topic("uhrzeit", Op.CLOCK, Grade.VS2, Explanations.CLOCK),
         Topic("geld", Op.MONEY, Grade.VS2, Explanations.MONEY),
         Topic("meter", Op.METERS, Grade.VS2, Explanations.METERS),
+        Topic("kalender", Op.CALENDAR, Grade.VS2, Explanations.CALENDAR),
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("teilen-rest", Op.REMAINDER, Grade.VS3, Explanations.REMAINDER),
         Topic("gewichte", Op.WEIGHTS, Grade.VS3, Explanations.WEIGHTS),
