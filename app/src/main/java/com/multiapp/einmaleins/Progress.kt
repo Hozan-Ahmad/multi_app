@@ -3,11 +3,9 @@ package com.multiapp.einmaleins
 import android.content.Context
 import java.util.TimeZone
 
-/** Speichert den Fortschritt des Kindes, das gerade übt (jedes Kind hat seine eigene Datei). */
-class Progress(context: Context) {
-    private val prefs = with(Profiles) {
-        context.getSharedPreferences(ProfileRules.progressFile(context.currentProfileId), Context.MODE_PRIVATE)
-    }
+/** Speichert den Fortschritt eines Kindes, ohne Angabe von dem, das gerade übt (jedes Kind hat seine eigene Datei). */
+class Progress(context: Context, profileId: Int = with(Profiles) { context.currentProfileId }) {
+    private val prefs = context.getSharedPreferences(ProfileRules.progressFile(profileId), Context.MODE_PRIVATE)
 
     private val family = FamilyStore(context)
 

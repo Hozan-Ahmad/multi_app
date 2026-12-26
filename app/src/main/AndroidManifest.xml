@@ -65,6 +65,10 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".DuelActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".MonstersActivity"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
