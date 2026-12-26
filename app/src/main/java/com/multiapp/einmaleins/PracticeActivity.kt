@@ -119,7 +119,8 @@ class PracticeActivity : Activity() {
         addView(row().apply {
             gravity = Gravity.CENTER
             Rank.entries.forEach { r ->
-                addView(icon(r.picture, if (r == rank) 52 else 40).apply { if (rank == null || r > rank) alpha = 0.25f }, wrap().apply { marginStart = dp(5); marginEnd = dp(5) })
+                val size = dp(if (r == rank) 54 else 40)
+                addView(icon(r.picture, 40).apply { if (rank == null || r > rank) alpha = 0.25f }, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(5); marginEnd = dp(5) })
             }
         }, fullWidth(10))
         addView(text(next, 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(8))

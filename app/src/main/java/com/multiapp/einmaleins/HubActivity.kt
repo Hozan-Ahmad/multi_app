@@ -174,9 +174,12 @@ class HubActivity : Activity() {
             addView(row().apply {
                 addView(icon(R.drawable.star_on, 22))
                 addView(text("$stars von ${op.maxStars}", 17f, Font.BODY_BOLD, Ui.WHITE), wrap().apply { marginStart = dp(6) })
+                // Neben den Sternen, damit lange Themen-Namen nicht umbrechen.
+                if (rank != null) {
+                    addView(icon(rank.picture, 28), LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginStart = dp(14) })
+                }
             }, wrap(4))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
-        if (rank != null) addView(icon(rank.picture, 44), wrap().apply { marginEnd = dp(8) })
         addView(icon(R.drawable.ic_chevron, 28, Ui.WHITE))
     }
 }
