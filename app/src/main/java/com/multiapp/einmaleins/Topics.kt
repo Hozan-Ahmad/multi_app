@@ -75,6 +75,9 @@ sealed interface Picture {
         }
     }
 
+    /** Balkenwaage. [heavier]: -1 = links schwerer, 0 = gleich schwer, 1 = rechts schwerer. */
+    data class Scale(val left: String, val right: String, val heavier: Int = 0) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -162,6 +165,7 @@ object Topics {
         Topic("meter", Op.METERS, Grade.VS2, Explanations.METERS),
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("teilen-rest", Op.REMAINDER, Grade.VS3, Explanations.REMAINDER),
+        Topic("gewichte", Op.WEIGHTS, Grade.VS3, Explanations.WEIGHTS),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("grosse-zahlen", Op.LARGE_NUMBERS, Grade.VS4, Explanations.LARGE_NUMBERS),
         Topic("schriftlich-mal", Op.WRITTEN_TIMES, Grade.VS4, Explanations.WRITTEN_TIMES),

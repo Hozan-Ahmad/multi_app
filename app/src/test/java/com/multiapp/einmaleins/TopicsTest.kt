@@ -8,7 +8,7 @@ import org.junit.Test
 class TopicsTest {
     @Test
     fun topicGrades() {
-        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4), Topics.ALL.map { it.grade })
+        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4), Topics.ALL.map { it.grade })
         assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
@@ -23,15 +23,15 @@ class TopicsTest {
         val primary = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
         val school = listOf(Op.GEOMETRY, Op.LENGTHS, Op.DECIMALS, Op.DECIMAL_CALC, Op.AREA)
         val (own3, rev3) = Topics.forGrade(Grade.VS3)
-        assertEquals(listOf(Op.PLUS_MINUS_1000, Op.REMAINDER), own3.map { it.op })
+        assertEquals(listOf(Op.PLUS_MINUS_1000, Op.REMAINDER, Op.WEIGHTS), own3.map { it.op })
         assertEquals(primary, rev3.map { it.op })
         val (own4, rev4) = Topics.forGrade(Grade.VS4)
         assertEquals(listOf(Op.FRACTIONS, Op.LARGE_NUMBERS, Op.WRITTEN_TIMES, Op.WRITTEN_DIVIDE), own4.map { it.op })
-        assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER, rev4.map { it.op })
+        assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS, rev4.map { it.op })
         for (g in listOf(Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4)) {
             val (own, rev) = Topics.forGrade(g)
             assertEquals(when (g) { Grade.MS1 -> school; Grade.MS2 -> listOf(Op.PERCENT); Grade.MS3 -> listOf(Op.NEGATIVES); else -> listOf(Op.PYTHAGORAS) }, own.map { it.op })
-            assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + (if (g > Grade.MS1) school else emptyList()) + (if (g > Grade.MS2) listOf(Op.PERCENT) else emptyList()) + (if (g > Grade.MS3) listOf(Op.NEGATIVES) else emptyList()), rev.map { it.op })
+            assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + (if (g > Grade.MS1) school else emptyList()) + (if (g > Grade.MS2) listOf(Op.PERCENT) else emptyList()) + (if (g > Grade.MS3) listOf(Op.NEGATIVES) else emptyList()), rev.map { it.op })
         }
     }
 

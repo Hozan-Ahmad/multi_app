@@ -193,6 +193,34 @@ object Explanations {
         tryIt = TryIt("378 : 3", listOf(122, 126, 162), 126, "Richtig! 7 : 3 = 2 Rest 1. Mit der 8 wird daraus 18, und 18 : 3 = 6.", "Fast! 3 : 3 = 1. Dann 7 : 3 = 2 Rest 1. Mit der 8 wird daraus 18, und 18 : 3 = 6: 126."),
     )
 
+    val WEIGHTS = Explanation(
+        steps = listOf(
+            Step(
+                "Kilogramm und Gramm",
+                Picture.Scale("1\u00A0kg", "1\u00A0000\u00A0g"),
+                listOf(p("1 kg = "), c("1\u00A0000"), p(" g")),
+                "Leichte Sachen wiegst du in **Gramm**, schwere in **Kilogramm**.",
+                listOf("**1 g:** eine Büroklammer", "**1 kg:** eine Packung Milch"),
+            ),
+            Step(
+                "Dekagramm",
+                Picture.Scale("1\u00A0kg", "100\u00A0dag"),
+                listOf(p("1 dag = "), c("10"), p(" g")),
+                "Beim Einkaufen hörst du oft **Deka**. Das ist die Abkürzung für Dekagramm.",
+                listOf("**10 dag Käse** sind 100 g", "**1 kg** hat 100 dag"),
+            ),
+            Step(
+                "Vergleichen",
+                Picture.Scale("2\u00A0kg", "1\u00A0500\u00A0g", heavier = -1),
+                listOf(p("2 kg "), c(">"), p(" 1\u00A0500 g")),
+                "Mach zuerst beides zu **Gramm**: 2 kg = 2\u00A0000 g. Das ist mehr als 1\u00A0500 g.",
+                listOf("**1 t** (Tonne) hat 1\u00A0000 kg. So viel wiegt ein kleines Auto."),
+            ),
+        ),
+        merke = listOf("1 kg = 1\u00A0000 g.", "1 dag = 10 g und 1 kg = 100 dag.", "Zum Vergleichen alles in Gramm umwandeln."),
+        tryIt = TryIt("60 dag + ? dag = 1 kg", listOf(30, 40, 940), 40, "Richtig! 60 dag + 40 dag = 100 dag = 1 kg", "Fast! 1 kg hat 100 dag. Von 60 bis 100 fehlen 40."),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

@@ -17,6 +17,7 @@ object Worlds {
         World(Op.METERS, R.drawable.world_building, R.drawable.goal_crane, "Kran", "am Kran"),
         World(Op.PLUS_MINUS_1000, R.drawable.world_space, R.drawable.goal_rocket, "Rakete", "an der Rakete"),
         World(Op.REMAINDER, R.drawable.world_fair, R.drawable.goal_wheel, "Riesenrad", "am Riesenrad"),
+        World(Op.WEIGHTS, R.drawable.world_zoo, R.drawable.goal_elephant, "Elefant", "beim Elefanten"),
         World(Op.FRACTIONS, R.drawable.world_pizzeria, R.drawable.goal_oven, "Pizzaofen", "am Pizzaofen"),
         World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
         World(Op.WRITTEN_TIMES, R.drawable.world_winter, R.drawable.goal_snowman, "Schneemann", "am Schneemann"),
