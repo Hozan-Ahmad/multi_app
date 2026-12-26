@@ -39,7 +39,7 @@ class WorldsTest {
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN, Worlds.album(Grade.VS3) { 0 }.map { it.op })
         assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.VS4) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.MS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + Op.ANGLES, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test

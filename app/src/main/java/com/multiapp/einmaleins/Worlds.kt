@@ -25,6 +25,7 @@ object Worlds {
         World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
         World(Op.WRITTEN_TIMES, R.drawable.world_winter, R.drawable.goal_snowman, "Schneemann", "am Schneemann"),
         World(Op.WRITTEN_DIVIDE, R.drawable.world_knights, R.drawable.goal_castle, "Burg", "an der Burg"),
+        World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */

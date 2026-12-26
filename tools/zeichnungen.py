@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_angle': ['M19.5,19 L4.5,19 L15,5', 'M12.5,19 A8,8 0 0,0 9.3,12.6'],
     'ic_roman': ['M4,5 L20,5 M4,19 L20,19', 'M7.5,5 L7.5,19', 'M11,5 L14.200,19 L17.5,5'],
     'ic_calendar': ['M4,6 L20,6 L20,20 L4,20 Z M4,10.8 L20,10.8', 'M8.5,3.5 L8.5,7 M15.5,3.5 L15.5,7', 'M8.5,15.3 L8.5,15.31 M12,15.3 L12,15.31 M15.5,15.3 L15.5,15.31'],
     'ic_shapes': [circle(7.5, 16.5, 4), 'M14,12.5 L21,12.5 L21,20.5 L14,20.5 Z', 'M12,3 L17,9.5 L7,9.5 Z'],
@@ -459,6 +460,18 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_skate': [fill(rect(0, 0, 360, 120), '#D9F0FA'), cloud(24, 18, .9), cloud(214, 15, .8), fill(circle(180, 18, 9), YEL),
+                    # Häuser weit hinten
+                    fill('M0,84 V44 H22 V34 H44 V50 H62 V28 H86 V46 H112 V38 H134 V54 H160 V32 H184 V48 H210 V36 H236 V52 H262 V30 H288 V46 H316 V38 H360 V84 Z', '#B9CBE6'),
+                    fill(' '.join(rect(x, y, 4, 5) for x, y in ((27, 40), (35, 40), (68, 35), (76, 35), (68, 45), (118, 44), (126, 44), (166, 39), (174, 39), (216, 43), (226, 43), (268, 37), (277, 37), (268, 47))), '#E8F0FB'),
+                    fill(rect(0, 76, 360, 44), '#C9CFDD')]
+                   # Mauer mit Graffiti
+                   + [box(rect(150, 52, 78, 30), '#EFE3D3', '#B9A78F', 1.6), line('M158,72 q6,-16 12,0 q6,14 12,-2', '#D6336C', 4), line('M192,73 L200,59 L208,73 Z', '#2C6FD1', 3.4), fill(circle(217, 66, 5), '#F2B632')]
+                   # Halfpipe mit Geländer
+                   + [box('M10,86 V46 H24 Q30,78 66,80 Q102,78 108,46 H122 V86 Z', '#8FA3C4', '#54678C', 1.8), line('M24,46 Q30,78 66,80 Q102,78 108,46', '#F28C28', 3), line('M12,46 V34 H22 V46 M110,46 V34 H120 V46', '#54678C', 2)]
+                   # Rampe und Laterne
+                   + [box('M240,86 L278,62 V86 Z', '#F2B632', '#B97A00', 1.8), line('M250,82 L272,68', '#FFE08A', 2.4), line('M138,84 V30 H146', '#54678C', 2.4), fill('M142,30 h10 l-2,5 h-6 Z', YEL)]
+                   + way,
     'world_rome': [fill(rect(0, 0, 360, 120), '#FFE9C9'), fill(circle(322, 20, 11), '#FFC53D'), cloud(30, 20, .9), cloud(230, 16, .8),
                    fill('M0,64 Q70,46 150,62 Q240,46 360,62 V120 H0 Z', '#DDD79A'), fill(rect(0, 82, 360, 38), '#C5C777')]
                   # Aquädukt im Hintergrund
@@ -610,6 +623,10 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_skateboard': [line('M16,16 H48 M16,49 H48', '#8794B5', 4), box(' '.join(f'M{x},{y} h3 a2,2 0 0,1 2,2 v7 a2,2 0 0,1 -2,2 h-3 a2,2 0 0,1 -2,-2 v-7 a2,2 0 0,1 2,-2 Z' for x in (11.5, 49.5) for y in (10.5, 43.5)), YEL, '#B97A00', 1.6),
+                        box('M20,15 A12,12 0 0,1 44,15 V49 A12,12 0 0,1 20,49 Z', '#D6336C', '#8C1656', 2.2), fill('M21.2,22 L42.8,14 V20 L21.2,28 Z M21.2,44 L42.8,36 V42 L21.2,50 Z', '#7C6BD6'),
+                        fill('M32,23 L34.700,28.600 L40.800,29.400 L36.300,33.600 L37.400,39.700 L32,36.800 L26.600,39.700 L27.700,33.600 L23.200,29.400 L29.300,28.600 Z', YEL),
+                        fill(' '.join(circle(x, y, 1.1) for x in (29.5, 34.5) for y in (9, 12.5, 52.5, 56)), W)],
     'goal_colosseum': [box('M4,60 V24 Q18,17 34,17 V8 Q50,9 60,16 V60 Z', '#EBCB9A', '#9A7142', 2), line('M4,36 Q32,29 60,33 M4,48 Q32,44 60,46', '#9A7142', 1.8), line('M34,17 V30', '#9A7142', 1.4),
                        fill(' '.join(f'M{x},{y + 7} V{y + 2.5} A2.6,2.6 0 0,1 {x + 5.2},{y + 2.5} V{y + 7} Z' for x, y in ((8, 26.500), (17, 24.5), (26, 23), (37, 22.5), (45, 22.8), (53, 23.5), (37, 12), (45, 13), (53, 15))), '#7B4F2C'),
                        fill(' '.join(f'M{x},{y + 7.5} V{y + 2.5} A2.6,2.6 0 0,1 {x + 5.2},{y + 2.5} V{y + 7.5} Z' for x, y in ((8, 38), (17, 36.8), (26, 36), (37, 36), (45, 36), (53, 36.5))), '#7B4F2C'),
@@ -754,7 +771,8 @@ if '--welten' in sys.argv:
                                         ('world_zoo', 'goal_elephant', 'Gewichte: Zoo', 'Elefant'),
                                         ('world_playroom', 'goal_teddy', 'Formen: Kinderzimmer', 'Teddybär'),
                                         ('world_party', 'goal_cake', 'Kalender: Geburtstagsfest', 'Torte'),
-                                        ('world_rome', 'goal_colosseum', 'Römische Zahlen: Altes Rom', 'Kolosseum')]:
+                                        ('world_rome', 'goal_colosseum', 'Römische Zahlen: Altes Rom', 'Kolosseum'),
+                                        ('world_skate', 'goal_skateboard', 'Winkel: Skatepark', 'Skateboard')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

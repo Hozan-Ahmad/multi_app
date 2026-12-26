@@ -119,6 +119,7 @@ object SchoolTasks {
             Op.SHAPES -> shapes(level, r)
             Op.CALENDAR -> calendar(level, r)
             Op.ROMAN -> romans(level, r)
+            Op.ANGLES -> angles(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -149,6 +150,7 @@ object SchoolTasks {
         Op.SHAPES -> 24
         Op.CALENDAR -> 25
         Op.ROMAN -> 26
+        Op.ANGLES -> 27
         else -> 16
     }
 
@@ -553,6 +555,84 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun angles(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun kind(d: Int) = when { d < 90 -> "spitz"; d == 90 -> "recht"; d < 180 -> "stumpf"; else -> "gestreckt" }
+        fun why(d: Int) = when (kind(d)) {
+            "spitz" -> "kleiner als 90°"; "recht" -> "genau 90°"; "stumpf" -> "größer als 90°, aber kleiner als 180°"; else -> "genau 180°, eine gerade Linie"
+        }
+        return when (level) {
+            1 -> {
+                val d = when (r.nextInt(3)) { 0 -> r.nextInt(5, 15) * 5; 1 -> 90; else -> r.nextInt(22, 32) * 5 }.let { if (it in 71..89) 70 else it }
+                Draft(
+                    "Welcher Winkel ist das?", kind(d), "Vergleich ihn mit der Ecke von einem Blatt Papier. Die Ecke hat genau 90°.",
+                    "${kind(d)}: ${why(d)}", listOf("spitz", "recht", "stumpf"), Picture.Angles(listOf(Picture.Angle(d, r.nextInt(12) * 30))),
+                )
+            }
+            2 -> {
+                val d = when (r.nextInt(8)) { 0 -> 90; 1 -> 180; 2, 3, 4 -> r.nextInt(5, 90); else -> r.nextInt(91, 180) }
+                val names = listOf("spitz", "recht", "stumpf", "gestreckt")
+                val leave = names.filter { it != kind(d) }.random(r)
+                Draft(
+                    "Ein Winkel hat $d°. Wie heißt er?", kind(d), "Ein rechter Winkel hat genau 90°, ein gestreckter genau 180°.",
+                    "$d° ist ${kind(d)}: ${why(d)}", names - leave,
+                )
+            }
+            3 -> {
+                val d = r.nextInt(2, 17) * 10
+                val others = generateSequence { r.nextInt(1, 18) * 10 }.filter { it != d && kotlin.math.abs(it - d) >= 30 }
+                val first = others.first()
+                val second = (1..17).map { it * 10 }.filter { kotlin.math.abs(it - d) >= 30 && kotlin.math.abs(it - first) >= 30 }.random(r)
+                Draft(
+                    "Wie groß ist der Winkel ungefähr?", "$d°",
+                    if (d == 90) "Schau auf die Ecke von einem Blatt Papier. Sie hat 90°." else "Ein rechter Winkel hat 90°. Ist dieser Winkel kleiner oder größer?",
+                    "$d°, der Winkel ist ${kind(d)}", listOf(d, first, second).sorted().map { "$it°" }, Picture.Angles(listOf(Picture.Angle(d, r.nextInt(12) * 30))),
+                )
+            }
+            4 -> {
+                val d = r.nextInt(30, 151)
+                Draft(
+                    "Wie viel Grad hat β?", "${180 - d}", "Beide Winkel haben zusammen 180°. Rechne ${nb("180 − $d")}.",
+                    nb("180° − $d° = ${180 - d}°"), picture = Picture.SideAngles(d, "$d°", "β"),
+                )
+            }
+            5 -> {
+                val a = r.nextInt(8, 15) * 5; val b = r.nextInt(8, 15) * 5; val c = 180 - a - b
+                Draft(
+                    "Wie viel Grad hat γ?", "$c", "Alle drei Winkel im Dreieck ergeben 180°. Zähl zuerst ${nb("$a + $b")} zusammen.",
+                    nb("180° − $a° − $b° = $c°"), picture = Picture.AngleTriangle(a, b, "$a°", "$b°", "γ"),
+                )
+            }
+            else -> when (r.nextInt(10)) {
+                0 -> Draft(
+                    "Drei gleich lange Seiten: Wie viel Grad hat γ?", "60", "Alle drei Winkel sind gleich groß. Teile 180 durch 3.",
+                    nb("180° : 3 = 60°"), picture = Picture.AngleTriangle(60, 60, "", "", "γ", 3),
+                )
+                in 1..3 -> {
+                    val b = r.nextInt(30, 61)
+                    Draft(
+                        "Rechtwinkliges Dreieck: Wie viel Grad hat γ?", "${90 - b}", "Der Punkt heißt 90°. Für die anderen zwei bleiben zusammen 90°.",
+                        nb("180° − 90° − $b° = ${90 - b}°"), picture = Picture.AngleTriangle(90, b, "", "$b°", "γ"),
+                    )
+                }
+                in 4..6 -> {
+                    val a = r.nextInt(40, 71)
+                    Draft(
+                        "Zwei gleich lange Seiten: Wie viel Grad hat γ?", "${180 - 2 * a}", "Die zwei Winkel unten sind gleich groß: beide haben $a°.",
+                        nb("180° − $a° − $a° = ${180 - 2 * a}°"), picture = Picture.AngleTriangle(a, a, "$a°", "", "γ", 2),
+                    )
+                }
+                else -> {
+                    val a = r.nextInt(40, 71); val c = 180 - 2 * a
+                    Draft(
+                        "Zwei gleich lange Seiten: Wie viel Grad hat α?", "$a", "Rechne ${nb("180 − $c")}. Teile dann durch 2, denn unten sind beide Winkel gleich.",
+                        nb("180° − $c° = ${2 * a}°") + ", " + nb("${2 * a}° : 2 = $a°"), picture = Picture.AngleTriangle(a, a, "α", "", "$c°", 2),
+                    )
+                }
             }
         }
     }

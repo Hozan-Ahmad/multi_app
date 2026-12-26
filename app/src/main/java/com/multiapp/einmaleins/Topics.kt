@@ -90,6 +90,21 @@ sealed interface Picture {
     /** Kärtchen in einer Reihe: oben ein Zeichen, darunter sein Wert. */
     data class Cards(val cards: List<Pair<String, String>>) : Picture
 
+    /** Ein Winkel mit [degrees] Grad; der erste Schenkel ist um [turn] Grad gedreht. [label] steht darunter. */
+    data class Angle(val degrees: Int, val turn: Int = 0, val label: String = "")
+
+    /** Ein Winkel oder mehrere nebeneinander. */
+    data class Angles(val items: List<Angle>) : Picture
+
+    /** Zwei Nebenwinkel an einer Geraden: rechts [degrees] Grad mit [first], links der Rest mit [second]. */
+    data class SideAngles(val degrees: Int, val first: String, val second: String) : Picture
+
+    /**
+     * Dreieck mit den Winkeln [alpha] links unten und [beta] rechts unten, beschriftet mit [a], [b] und [c] (oben).
+     * Ein rechter Winkel ohne Beschriftung bekommt einen Punkt. [equal] Seiten (0, 2 oder 3) sind als gleich lang markiert.
+     */
+    data class AngleTriangle(val alpha: Int, val beta: Int, val a: String, val b: String, val c: String, val equal: Int = 0) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -202,6 +217,7 @@ object Topics {
         Topic("dezimalzahlen-rechnen", Op.DECIMAL_CALC, Grade.MS1, SchoolExplanations.DECIMAL_CALC),
         Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
+        Topic("winkel", Op.ANGLES, Grade.MS2, Explanations.ANGLES),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
     )
