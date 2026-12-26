@@ -111,6 +111,9 @@ sealed interface Picture {
     /** Kugeln in Reihen zu höchstens 8: zuerst [colored] farbige, dann [pale] helle. */
     data class Balls(val colored: Int, val pale: Int) : Picture
 
+    /** Quader schräg von vorne: aus kleinen Würfeln ([cubes]) oder mit seinen Maßen in cm beschriftet. */
+    data class Cuboid(val width: Int, val depth: Int, val height: Int, val cubes: Boolean = false) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -227,6 +230,7 @@ object Topics {
         Topic("teilbarkeit", Op.DIVISIBILITY, Grade.MS2, Explanations.DIVISIBILITY),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
         Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
+        Topic("volumen", Op.VOLUME, Grade.MS3, Explanations.VOLUME),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
         Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
         Topic("potenzen", Op.POWERS, Grade.MS4, Explanations.POWERS),
