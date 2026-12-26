@@ -116,6 +116,7 @@ object SchoolTasks {
             Op.WRITTEN_TIMES -> writtenTimes(level, r)
             Op.WRITTEN_DIVIDE -> writtenDivide(level, r)
             Op.WEIGHTS -> weights(level, r)
+            Op.SHAPES -> shapes(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -143,6 +144,7 @@ object SchoolTasks {
         Op.WRITTEN_TIMES -> 21
         Op.WRITTEN_DIVIDE -> 22
         Op.WEIGHTS -> 23
+        Op.SHAPES -> 24
         else -> 16
     }
 
@@ -547,6 +549,75 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    /** Formen aus dem Alltag, nach der Frage „Welche Form hat …?“. */
+    private val EVERYDAY = listOf(
+        "ein Rad" to Shape.CIRCLE, "eine Münze" to Shape.CIRCLE, "eine ganze Pizza" to Shape.CIRCLE, "ein Teller" to Shape.CIRCLE,
+        "eine Tür" to Shape.RECTANGLE, "ein Heft" to Shape.RECTANGLE, "ein Geldschein" to Shape.RECTANGLE, "ein Fußballfeld" to Shape.RECTANGLE,
+        "ein Schachbrett" to Shape.SQUARE, "eine Seite vom Würfel" to Shape.SQUARE, "ein Feld im Rechenheft" to Shape.SQUARE,
+        "ein Stück Pizza" to Shape.TRIANGLE, "ein Achtung-Schild" to Shape.TRIANGLE, "ein Zelt von vorne" to Shape.TRIANGLE,
+    )
+
+    private fun shapes(level: Int, r: Random): Draft {
+        val basic = listOf(Shape.CIRCLE, Shape.TRIANGLE, Shape.SQUARE, Shape.RECTANGLE)
+        fun mark(s: Shape) = Mark(s, r.nextInt(Mark.COLORS), r.nextInt(-4, 5) * 5)
+        fun names(right: Shape, from: List<Shape> = basic) = ((from - right).shuffled(r).take(2) + right).shuffled(r).map { it.title }
+        fun why(s: Shape) = when (s) {
+            Shape.CIRCLE -> "rund und ohne Ecken"
+            Shape.SQUARE -> "4 Ecken und alle Seiten gleich lang"
+            Shape.RECTANGLE -> "4 Ecken, 2 lange und 2 kurze Seiten"
+            else -> "${s.corners} Ecken"
+        }
+        return when (level) {
+            1 -> {
+                val s = basic[r.nextInt(basic.size)]
+                Draft("Wie heißt diese Form?", s.title, "Zähl die Ecken. Schau dann, ob alle Seiten gleich lang sind.", "${s.title}: ${why(s)}", names(s), Picture.Shapes(listOf(mark(s))))
+            }
+            2 -> {
+                val s = Shape.entries[r.nextInt(Shape.entries.size)]
+                Draft(
+                    "Wie viele Ecken hat die Form?", "${s.corners}", if (s == Shape.CIRCLE) "Fahr mit dem Finger rundherum. Spürst du eine Ecke?" else "Tipp auf jede Ecke und zähl mit.",
+                    "${s.corners}. Diese Form heißt ${s.title}", picture = Picture.Shapes(listOf(mark(s))),
+                )
+            }
+            3 -> {
+                val wanted = basic[r.nextInt(basic.size)]; val n = r.nextInt(1, 7)
+                // Ein Quadrat ist auch ein Rechteck: Wer Rechtecke zählt, soll darüber nicht stolpern.
+                val rest = basic - wanted - if (wanted == Shape.RECTANGLE) setOf(Shape.SQUARE) else emptySet()
+                val others = List(r.nextInt(2, minOf(6, 11 - n))) { rest[r.nextInt(rest.size)] }
+                Draft(
+                    "Wie viele ${wanted.plural} siehst du?", "$n", "Schau dir jede Form einzeln an. Die Farbe ist egal.",
+                    "$n, denn du siehst $n ${if (n == 1) wanted.title else wanted.plural}", picture = Picture.Shapes((List(n) { wanted } + others).shuffled(r).map { mark(it) }),
+                )
+            }
+            4 -> {
+                val (a, b, c) = basic.shuffled(r)
+                val unit = when (r.nextInt(4)) { 0 -> listOf(a, b); 1 -> listOf(a, b, c); 2 -> listOf(a, a, b); else -> listOf(a, b, b) }
+                val shown = List(if (unit.size == 2) r.nextInt(4, 7) else r.nextInt(6, 8)) { unit[it % unit.size] }
+                val next = unit[shown.size % unit.size]
+                val colors = basic.shuffled(r) // jede Form hat in der Reihe immer dieselbe Farbe
+                Draft(
+                    "Welche Form kommt als Nächstes?", next.title, "Sag die Reihe laut: ${shown.take(unit.size + 1).joinToString(", ") { it.title }} …",
+                    "${next.title}. Immer wieder kommt: ${unit.joinToString(", ") { it.title }}", names(next, (unit.distinct() + basic).distinct().take(3)),
+                    Picture.Shapes(shown.map { Mark(it, colors.indexOf(it), 0) }, next = true),
+                )
+            }
+            5 -> {
+                val (same, odd) = basic.shuffled(r); val at = r.nextInt(4)
+                Draft(
+                    "Eine Form passt nicht dazu. Welche Nummer?", "${at + 1}", "Farbe und Drehung sind egal. Zähl die Ecken und schau auf die Seiten.",
+                    "${at + 1}: ${odd.title}. Die anderen heißen ${same.plural}", listOf("1", "2", "3", "4"),
+                    Picture.Shapes(List(4) { mark(if (it == at) odd else same) }, numbered = true),
+                )
+            }
+            else -> {
+                val (thing, s) = EVERYDAY[r.nextInt(EVERYDAY.size)]
+                // Quadrat und Rechteck stehen nie zusammen: Ohne Bild sind sie nicht sicher zu unterscheiden.
+                val from = when (s) { Shape.SQUARE -> basic - Shape.RECTANGLE; Shape.RECTANGLE -> basic - Shape.SQUARE; else -> basic - Shape.SQUARE }
+                Draft("Welche Form hat $thing?", s.title, "Stell es dir vor. Ist es rund? Wie viele Ecken hat es?", "${s.title}: ${why(s)}", names(s, from))
             }
         }
     }

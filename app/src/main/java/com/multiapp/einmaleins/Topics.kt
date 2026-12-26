@@ -78,6 +78,9 @@ sealed interface Picture {
     /** Balkenwaage. [heavier]: -1 = links schwerer, 0 = gleich schwer, 1 = rechts schwerer. */
     data class Scale(val left: String, val right: String, val heavier: Int = 0) : Picture
 
+    /** Formen in einer oder zwei Reihen; [numbered] = mit Nummern darunter, [next] = am Ende steht ein Fragezeichen. */
+    data class Shapes(val items: List<Mark>, val numbered: Boolean = false, val next: Boolean = false) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -141,6 +144,17 @@ data class TryIt(
     fun check(choice: Int): Boolean = choice == answer
 }
 
+/** Eine ebene Figur mit ihrem Namen. */
+enum class Shape(val title: String, val plural: String, val corners: Int) {
+    CIRCLE("Kreis", "Kreise", 0), TRIANGLE("Dreieck", "Dreiecke", 3), SQUARE("Quadrat", "Quadrate", 4),
+    RECTANGLE("Rechteck", "Rechtecke", 4), PENTAGON("Fünfeck", "Fünfecke", 5), HEXAGON("Sechseck", "Sechsecke", 6),
+}
+
+/** Eine gezeichnete Form: Farbe 0 bis 3 und Drehung in Grad. */
+data class Mark(val shape: Shape, val color: Int, val turn: Int = 0) {
+    companion object { const val COLORS = 4 }
+}
+
 /** Eine Erklärung: Schritte, dann „Merke!“, dann „Probier selbst“. */
 data class Explanation(val steps: List<Step>, val merke: List<String>, val tryIt: TryIt) {
     val pageCount: Int get() = steps.size + 2
@@ -157,6 +171,7 @@ object Topics {
         Topic("plus-minus", Op.PLUS_MINUS, Grade.VS1, Explanations.PLUS_MINUS),
         Topic("vergleichen", Op.COMPARE, Grade.VS1, Explanations.COMPARE),
         Topic("verdoppeln", Op.DOUBLES, Grade.VS1, Explanations.DOUBLES),
+        Topic("formen", Op.SHAPES, Grade.VS1, Explanations.SHAPES),
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),

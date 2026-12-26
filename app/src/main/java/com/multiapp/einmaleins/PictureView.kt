@@ -40,6 +40,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.WrittenTimes -> 112f
         is Picture.WrittenDivide -> 126f
         is Picture.Scale -> 118f
+        is Picture.Shapes -> shapeRows(picture).size * (if (picture.items.size == 1) 104f else 58f) + if (picture.numbered) 26f else 0f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -89,6 +90,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.WrittenTimes -> writtenTimes(canvas, picture)
             is Picture.WrittenDivide -> writtenDivide(canvas, picture)
             is Picture.Scale -> scale(canvas, picture)
+            is Picture.Shapes -> shapes(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -214,6 +216,43 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    /** Bis 4 Formen in einer Reihe, sonst in zwei; das Fragezeichen (null) zählt als Platz. */
+    private fun shapeRows(s: Picture.Shapes): List<List<Mark?>> {
+        val all = if (s.next) s.items + null else s.items
+        return if (all.size <= 4) listOf(all) else if (s.next) all.chunked(4) else all.chunked((all.size + 1) / 2)
+    }
+
+    private fun shapes(canvas: Canvas, s: Picture.Shapes) {
+        val rows = shapeRows(s); val single = s.items.size == 1
+        val height = px(if (single) 104f else 58f)
+        val cell = if (single) height else minOf(px(70f), width / rows.maxOf { it.size }.toFloat())
+        rows.forEachIndexed { row, marks ->
+            // Beim Muster beginnt jede Reihe links, sonst steht sie in der Mitte.
+            val left = (width - (if (s.next) rows[0].size else marks.size) * cell) / 2f
+            marks.forEachIndexed { i, mark ->
+                val x = left + (i + .5f) * cell; val y = (row + .5f) * height
+                if (mark == null) name(canvas, "?", x, y, sizeDp = 40f) else shape(canvas, mark, x, y, minOf(cell, height) * .46f)
+                if (s.numbered) name(canvas, "${i + 1}", x, height + px(13f), sizeDp = 20f)
+            }
+        }
+    }
+
+    /** [r] ist der Abstand von der Mitte bis zur Ecke. */
+    private fun shape(canvas: Canvas, mark: Mark, x: Float, y: Float, r: Float) {
+        fill.color = SHAPE_COLORS[mark.color]
+        if (mark.shape == Shape.CIRCLE) { canvas.drawCircle(x, y, r * .86f, fill); return }
+        val angles = if (mark.shape == Shape.RECTANGLE) listOf(-30.0, 30.0, 150.0, 210.0)
+        else List(mark.shape.corners) { -90.0 + (if (mark.shape == Shape.SQUARE) 45.0 else 0.0) + it * 360.0 / mark.shape.corners }
+        val path = Path()
+        angles.forEachIndexed { i, a ->
+            val rad = Math.toRadians(a + mark.turn)
+            val cx = x + r * Math.cos(rad).toFloat(); val cy = y + r * Math.sin(rad).toFloat()
+            if (i == 0) path.moveTo(cx, cy) else path.lineTo(cx, cy)
+        }
+        path.close()
+        canvas.drawPath(path, fill)
+    }
+
     private fun scale(canvas: Canvas, s: Picture.Scale) {
         val cx = width / 2f; val arm = minOf(px(82f), width * .3f); val tilt = px(12f) * s.heavier
         val beam = px(56f)
@@ -606,6 +645,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     private companion object {
+        private val SHAPE_COLORS = intArrayOf(0xFF2C6FD1.toInt(), 0xFFD6336C.toInt(), 0xFFE07B00.toInt(), 0xFF2B8A3E.toInt())
         const val FRAME_GAP_DP = 8f
         const val GRID_DP = 23f
         const val GRID_ROWS = 7
