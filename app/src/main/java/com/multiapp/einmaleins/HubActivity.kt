@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.avatar
+import com.multiapp.einmaleins.Ui.bigButton
 import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dashed
 import com.multiapp.einmaleins.Ui.dp
@@ -33,10 +34,11 @@ class HubActivity : Activity() {
 
     private fun render(profile: Profile) {
         val progress = Progress(this)
+        val calm = profile.grade.isMiddleSchool // Jugendliche: Schularbeit zuerst, Verspieltes ganz unten
         val root = column()
 
         root.addView(row().apply {
-            addView(avatar(profile.avatar, 72, profile.outfit).apply {
+            addView((if (calm) avatar(profile.avatar, 52) else avatar(profile.avatar, 72, profile.outfit)).apply {
                 contentDescription = "$contentDescription. Kleiderschrank öffnen"
                 isClickable = true
                 isFocusable = true
@@ -45,8 +47,8 @@ class HubActivity : Activity() {
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(text("Hallo ${profile.name}!", 30f, Font.TITLE, center = false))
-                    if (profile.outfit.isEmpty() && Outfits.unlocked(progress.totalStars()).isNotEmpty()) {
+                    addView(text(if (calm) profile.name else "Hallo ${profile.name}!", 30f, Font.TITLE, center = false))
+                    if (!calm && profile.outfit.isEmpty() && Outfits.unlocked(progress.totalStars()).isNotEmpty()) {
                         addView(text("Zieh dein Tier an!", 17f, Font.BODY_BOLD, Ui.BLUE, center = false).apply {
                             minHeight = dp(36)
                             setOnClickListener { openWardrobe() }
@@ -62,10 +64,11 @@ class HubActivity : Activity() {
 
         val goal = progress.dailyGoal()
         val today = progress.today()
-        root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(22))
-        if (profile.grade.isMiddleSchool) root.addView(examCard(progress.exam(), today), fullWidth(16))
+        if (calm) root.addView(examCard(progress.exam(), today), fullWidth(22))
+        root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(if (calm) 16 else 22))
         val album = Worlds.album(profile.grade) { progress.stickers(it) }
-        if (album.isNotEmpty()) root.addView(stickerCard(album, album.count { progress.stickers(it.op) > 0 }), fullWidth(16))
+        val stickers = if (album.isEmpty()) null else stickerCard(album, album.count { progress.stickers(it.op) > 0 })
+        if (!calm && stickers != null) root.addView(stickers, fullWidth(16))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
         val (own, review) = Topics.forGrade(profile.grade)
@@ -77,6 +80,11 @@ class HubActivity : Activity() {
         }
 
         root.addView(soon("Weitere Übungen kommen bald"), fullWidth(16))
+        if (calm) {
+            root.addView(text("Extras", 21f, Font.TITLE, center = false), fullWidth(24))
+            if (stickers != null) root.addView(stickers, fullWidth(16))
+            root.addView(bigButton("Kleiderschrank", Ui.WHITE, Ui.LINE, Ui.INK) { openWardrobe() }, fullWidth(16))
+        }
 
         setContentView(screen(root))
     }

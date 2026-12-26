@@ -45,6 +45,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **💪 „Das hast du geschafft“:** Nach der Runde steht dort, was besser geworden ist, z. B. „Diese Aufgaben kannst du jetzt: 7 × 8“.
 - **📊 Fortschritts-Tafel:** alle Aufgaben als 10×10-Tafel – grün = sitzt (3× hintereinander richtig), gelb = wackelt noch, rot = schwierig, grau = noch nicht geübt.
 - **📅 Schularbeit-Trainer (Mittelschule):** Datum und Themen eintragen; die App zeigt, was heute dran ist und wie weit man ist.
+- **🎒 Ruhigeres Aussehen (Mittelschule):** Schularbeit zuerst, sachliche Texte, Sticker und Kleiderschrank unten unter „Extras“.
 - **🎯 Tagesziel & 🔥 Serie:** 2 Runden pro Tag; die Serie zählt die Tage, an denen das Ziel geschafft wurde.
   Ein Pausentag pro Woche ist erlaubt: Wer nur einen Tag verpasst, behält seine Serie.
 - **🎲 Alles gemischt:** 15 zufällige Aufgaben aus dem ganzen Einmaleins.

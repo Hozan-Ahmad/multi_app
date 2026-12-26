@@ -106,5 +106,6 @@ class DailyGoalTest {
         assertEquals("Noch 1 Runde bis zum Tagesziel!", DailyGoal().onRoundFinished(100).lineAfterRound(100, reachedBefore = false))
         assertEquals("Tagesziel geschafft! Serie: 1 Tag", after(100).lineAfterRound(100, reachedBefore = false))
         assertEquals("Tagesziel heute schon geschafft – super fleißig!", after(100).lineAfterRound(100, reachedBefore = true))
+        assertEquals("Tagesziel geschafft! Serie: 1 Tag", after(100).lineAfterRound(100, reachedBefore = true, calm = true))
     }
 }
