@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_double': ['M12,7 L12,18', 'M12,12.5 C10,5.5 3.5,3.5 3.5,8 C3.5,11.5 8,12.5 12,12.5 C7.5,12.5 5,15 6.5,17.8 C8.3,20.5 11.5,17 12,12.5', 'M12,12.5 C14,5.5 20.5,3.5 20.5,8 C20.5,11.5 16,12.5 12,12.5 C16.5,12.5 19,15 17.5,17.8 C15.7,20.5 12.5,17 12,12.5'],
     'ic_compare': ['M18,5 L6,12 L18,19'],
     'ic_chevron': ['M9,5 L16,12 L9,19'],
     'ic_gear': [circle(12, 12, 3.2), 'M12,3 L12,6 M12,18 L12,21 M3,12 L6,12 M18,12 L21,12 M5.6,5.6 L7.8,7.8 M16.2,16.2 L18.4,18.4 M18.4,5.6 L16.2,7.8 M7.8,16.2 L5.6,18.4'],
@@ -282,6 +283,16 @@ def fern(x, y, k, c):  # Blätterbusch am Boden
                          for a, b, ex, ey, c_, d in ((-14, 16, -20, 12, -8, 3), (-10, 24, -11, 26, -2, 12), (-4, 26, 1, 32, 5, 14), (4, 24, 12, 25, 9, 9), (8, 16, 21, 11, 12, 2))), c)
 
 
+def sunflower(x, y, h, k=1.0):
+    ty = y - h
+    petals = ' '.join(circle(round(x + 6.4 * k * math.cos(i * math.tau / 9), 1), round(ty + 6.4 * k * math.sin(i * math.tau / 9), 1), 2.9 * k) for i in range(9))
+    return [line(f'M{x},{y} V{ty}', '#3FA563', 2.6 * k), fill(f'M{x},{y - h * .3} q{9 * k},{-2 * k} {11 * k},{-9 * k} q{-9 * k},0 {-11 * k},{9 * k} Z', '#3FA563'),
+            fill(petals, YEL), fill(circle(x, ty, 4.8 * k), '#7B4F2C')]
+
+
+def tulip(x, y, h, c):
+    ty = y - h
+    return [line(f'M{x},{y} V{ty}', '#3FA563', 2), fill(f'M{x - 5},{ty - 9} L{x - 2},{ty - 5} L{x},{ty - 10} L{x + 2},{ty - 5} L{x + 5},{ty - 9} V{ty - 3} a5,5 0 0,1 -10,0 Z', c)]
 
 
 SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
@@ -380,6 +391,20 @@ worlds = {
                     + [fern(14, 89, .85, '#2F8F4E'), fern(76, 90, .8, '#3FA563'), fern(118, 90, 1, '#2F8F4E'), fern(208, 90, 1, '#3FA563'), fern(238, 90, .7, '#2F8F4E'), fern(290, 90, .8, '#3FA563')]
                     + flower(62, 83, PINK) + flower(99, 85, W) + flower(190, 82, '#F28C28') + flower(224, 85, PINK)
                     + way,
+    'world_garden': [fill(rect(0, 0, 360, 120), '#FFE8F1'), fill(circle(28, 20, 10), YEL)]
+                    # Regenbogen
+                    + [line(f'M{180 - r},84 A{r},{r} 0 0,1 {180 + r},84', c, 5) for r, c in ((74, '#F0808A'), (69, '#F9B55E'), (64, '#FFE08A'), (59, '#9FDCAE'), (54, '#8FC4F0'), (49, '#C3A6EC'))]
+                    + [cloud(88, 22, .9), cloud(232, 18, 1), fill('M0,70 Q50,54 110,68 Q180,58 250,70 Q310,56 360,68 V92 H0 Z', '#CDE8A8'), fill(rect(0, 82, 360, 38), '#8FCF7A')]
+                    # Gartenzaun
+                    + [fill(rect(0, 70, 296, 3.2) + ' ' + rect(0, 79, 296, 3.2), '#E9D9C6'), box(' '.join(f'M{x},87 V67 L{x + 4},62.5 L{x + 8},67 V87 Z' for x in range(4, 296, 16)), W, '#E2CFB8', 1)]
+                    + sunflower(38, 88, 44) + sunflower(60, 88, 34, .85) + sunflower(238, 88, 46)
+                    + tulip(94, 88, 17, PINK) + tulip(107, 88, 22, '#9B6BE0') + tulip(120, 88, 16, '#F28C28') + tulip(188, 88, 20, '#D9483B') + tulip(202, 88, 15, PINK) + tulip(264, 88, 18, '#9B6BE0')
+                    # Marienkäfer: beide Hälften gleich
+                    + [fill(circle(156, 73, 4), INK), box(circle(156, 80, 8), '#D9483B', INK, 1.4), line('M156,72 V88', INK, 1.4),
+                       fill(' '.join(circle(x, y, 1.6) for x, y in ((152.4, 77.5), (159.6, 77.5), (152.6, 83), (159.4, 83))), INK)]
+                    # Biene
+                    + [fill(ellipse(140, 34, 3.4, 5) + ' ' + ellipse(146, 34, 3.4, 5), W), fill(ellipse(143, 41, 8, 5.4), YEL), line('M140,36.5 V45.5 M144.5,36 V46', INK, 2), fill(circle(149, 40, 1.1), INK)]
+                    + way,
     'world_pizzeria': [fill(rect(0, 0, 360, 120), '#FFE9CC'), fill(rect(0, 0, 360, 7), '#C4614D'),
                        fill(rect(0, 78, 360, 42), '#F3E4D0'), fill(' '.join(rect(20 * i, 78 + 10 * j, 20, 12 if j == 3 else 10) for i in range(18) for j in range(4) if (i + j) % 2 == 0), '#E3B9A4')]
                       + [box(rect(10, 22, 42, 34), '#BFE3F5', '#A9764A', 3), line('M31,22 V56 M10,39 H52', '#A9764A', 2)] + awning(5, 14, 52, 6, '#17915B', W, 6)
@@ -436,6 +461,11 @@ goals = {
                     box('M32,2 Q48,16 46,36 Q45,46 42,51 H22 Q19,46 18,36 Q16,16 32,2 Z', '#F4F6FC', '#8794B5', 2),
                     fill('M32,2 Q40.5,9.5 44,19 H20 Q23.5,9.5 32,2 Z', '#D9483B'), box(circle(32, 29, 7), '#8FD0EE', BLUE, 2.6), fill(circle(29.6, 26.8, 2), W),
                     fill('M19.4,43 H44.6 Q43.8,47 42,51 H22 Q20.2,47 19.4,43 Z', BLUE), line('M32,43 V57', '#A32C22', 3)],
+    'goal_butterfly': [box('M30,30 Q22,4 9,6 Q-1,10 5,25 Q9,35 30,34 Z M34,30 Q42,4 55,6 Q65,10 59,25 Q55,35 34,34 Z', '#F28C28', '#A9552E', 2),
+                       box('M30,34 Q10,34 9,47 Q11,60 21,57 Q29,53 31,38 Z M34,34 Q54,34 55,47 Q53,60 43,57 Q35,53 33,38 Z', PINK, '#8C1656', 2),
+                       fill(' '.join(circle(x, y, r) for a, y, r in ((18, 15, 4), (15.5, 25, 2.8), (13, 47, 3.4)) for x in (32 - a, 32 + a)), '#FFF3C4'),
+                       fill(ellipse(32, 36, 4, 17), INK), fill(circle(32, 18, 5.4), INK), line('M30,14 Q27,7 23,5 M34,14 Q37,7 41,5', INK, 2), fill(circle(23, 5, 1.8) + ' ' + circle(41, 5, 1.8), INK),
+                       fill(circle(30, 17.4, 1.5) + ' ' + circle(34, 17.4, 1.5), W), line('M30,20.6 Q32,22.4 34,20.6', W, 1.2)],
     'goal_croc': [box('M42,42 Q56,46 62,28 Q64,52 48,59 L38,59 Z', '#3FA563', '#1D6B3A', 2), box(ellipse(38, 47, 15, 13), '#3FA563', '#1D6B3A', 2),
                   fill('M42,15 l5,-4 l0,7 l6,-2 l-2,7 l6,0 l-4,7 Z', '#2F8F4E'),
                   fill('M36,32 L7,20 L9,45 L36,40 Z', '#B3344A'), fill('M33,37 Q22,33 13,41 L16,45 L34,42 Z', '#F08A9B'),
@@ -539,7 +569,8 @@ if '--welten' in sys.argv:
                                         ('world_farm', 'goal_tractor', 'Plus und Minus bis 20: Bauernhof', 'Traktor'), ('world_island', 'goal_ship', 'Dividieren: Pirateninsel', 'Schatzschiff'),
                                         ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran'),
                                         ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen'),
-                                        ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil')]:
+                                        ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil'),
+                                        ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
