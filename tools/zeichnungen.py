@@ -256,6 +256,18 @@ def coral(x, y, k, c):
 def cone(x, y): return [fill(f'M{x - 5},{y} L{x - 1.5},{y - 13} h3 L{x + 5},{y} Z', '#F26B21'), line(f'M{x - 2.4},{y - 6} h4.8', W, 2.6), line(f'M{x - 6.5},{y} h13', '#C9510F', 2.4)]
 
 
+def pizza(x, y, r, parts=8, missing=0):
+    """Pizza in [parts] Stücken; die ersten [missing] ab oben im Uhrzeigersinn fehlen."""
+    at = lambda i, k=1.0: (x + r * k * math.sin(2 * math.pi * i / parts), y - r * k * math.cos(2 * math.pi * i / parts))
+    out = [fill(circle(x, y, r), '#F6E3C0')]
+    for i in range(missing, parts):
+        (ax, ay), (bx, by), (cx, cy), (dx, dy) = at(i), at(i + 1), at(i, .8), at(i + 1, .8)
+        px, py = at(i + .5, .55)
+        out += [fill(f'M{x},{y} L{ax:.1f},{ay:.1f} A{r},{r} 0 0,1 {bx:.1f},{by:.1f} Z', '#D08B45'),
+                fill(f'M{x},{y} L{cx:.1f},{cy:.1f} A{r * .8:.1f},{r * .8:.1f} 0 0,1 {dx:.1f},{dy:.1f} Z', '#FFD35E'), fill(circle(round(px, 1), round(py, 1), r * .13), '#D9483B')]
+    return out + [line(' '.join(f'M{x},{y} L{at(i)[0]:.1f},{at(i)[1]:.1f}' for i in range(missing, parts + (1 if missing else 0))), '#B06F30', max(r * .06, .8))]
+
+
 SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
 way = [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', PATH), line('M0,111 Q180,113 360,111', PATH2, 2)]
 worlds = {
@@ -324,6 +336,32 @@ worlds = {
                          line('M197,64 L184,46 L175,62', '#B97A00', 4), box('M170,61 h11 l-2,9 h-8 Z', '#8794B5', INK, 1.4),
                          box('M198,74 h25 a4.5,4.5 0 0,1 0,9 h-25 a4.5,4.5 0 0,1 0,-9 Z', '#5B6B95', INK, 1.6), fill(' '.join(circle(x, 78.5, 1.8) for x in (200, 210.5, 221)), W)]
                       + cone(40, 85) + cone(240, 86) + way,
+    'world_space': [fill(rect(0, 0, 360, 120), '#2B2F74'), fill('M0,40 Q90,10 190,34 Q280,54 360,20 L360,64 Q270,92 180,66 Q90,42 0,78 Z', '#383E8E'),
+                    fill(' '.join(circle(x, y, r) for x, y, r in ((14, 14, 1.2), (52, 30, 1), (70, 10, 1.4), (118, 46, 1.1), (150, 12, 1), (172, 40, 1.4), (196, 20, 1),
+                                                                  (252, 48, 1.2), (276, 10, 1.2), (300, 30, 1), (346, 14, 1.3), (30, 52, 1.1), (226, 58, 1), (132, 26, .9), (350, 44, 1))), W)]
+                   + [fill(' '.join(small_star(*a) for a in ((36, 22, 4.5), (162, 26, 3.6), (286, 22, 4.2))), YEL)]
+                   + [fill(circle(96, 30, 14), '#F28C28'), line('M85,24 Q96,28 108,24 M83,33 Q96,37 109,33', '#F9B262', 2.6), line('M82.5,33 C68,43 76,46 96,38 C116,30 124,18 108.5,24', '#FFE08A', 3),
+                      fill(circle(232, 26, 13), '#4FB3D9'), fill('M224,17 q6,-4 9,1 q-1,6 -6,6 q-5,0 -3,-7 Z M234,26 q7,-3 9,2 q-2,8 -7,7 q-5,-3 -2,-9 Z M222,30 q5,0 6,4 q-1,3 -3,2 q-3,-2 -3,-6 Z', '#5DBB6A')]
+                   + [fill('M178,58 a10,10 0 0,1 20,0 Z', '#BDE8F7'), box('M166,62 Q188,48 210,62 Q188,73 166,62 Z', '#8F7BD9', '#5E4A9E', 1.6), fill(circle(178, 63, 1.8) + ' ' + circle(188, 65, 1.8) + ' ' + circle(198, 63, 1.8), YEL),
+                      fill(circle(188, 54, 3.6), '#5DBB6A'), fill(circle(186.6, 53.4, .9) + ' ' + circle(189.4, 53.4, .9), INK)]
+                   + [fill('M0,80 Q40,68 92,78 Q150,66 214,78 Q290,66 360,80 L360,120 L0,120 Z', '#A9AFCF'),
+                      fill(ellipse(60, 80, 9, 2.6) + ' ' + ellipse(162, 79, 11, 2.8) + ' ' + ellipse(268, 79, 9, 2.6) + ' ' + ellipse(330, 116, 11, 2.2) + ' ' + ellipse(110, 117, 10, 2), '#8D94BA'),
+                      line('M124,84 V54', '#E4E7F5', 2.4), fill('M125,54 H146 V67 H125 Z', PINK), fill(small_star(135.5, 60.8, 4.4), YEL)]
+                   + [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', '#D9DCEB'), line('M0,111 Q180,113 360,111', '#8D94BA', 2)],
+    'world_pizzeria': [fill(rect(0, 0, 360, 120), '#FFE9CC'), fill(rect(0, 0, 360, 7), '#C4614D'),
+                       fill(rect(0, 78, 360, 42), '#F3E4D0'), fill(' '.join(rect(20 * i, 78 + 10 * j, 20, 12 if j == 3 else 10) for i in range(18) for j in range(4) if (i + j) % 2 == 0), '#E3B9A4')]
+                      + [box(rect(10, 22, 42, 34), '#BFE3F5', '#A9764A', 3), line('M31,22 V56 M10,39 H52', '#A9764A', 2)] + awning(5, 14, 52, 6, '#17915B', W, 6)
+                      + [box(rect(68, 13, 74, 32), '#3A4468', '#A9764A', 3)] + pizza(87, 29, 12, 4, 1) + pizza(123, 29, 12, 2, 1)
+                      + [p for x in (166, 212, 258) for p in [line(f'M{x},7 V18', INK, 1.6), fill(f'M{x - 10},28 a10,10 0 0,1 20,0 Z', '#D9483B'), fill(circle(x, 28.5, 3), '#FFE08A')]]
+                      + [fill(rect(156, 41, 58, 3), '#A9764A')]
+                      + [p for x, c in ((160, '#D9483B'), (172, '#5DBB6A'), (184, YEL), (196, '#D9483B')) for p in [box(rect(x, 32, 8, 9), c, W, 1), fill(rect(x + .5, 29.5, 7, 2.5), '#7B4F2C')]]
+                      + [box(rect(66, 62, 156, 20), '#C98F5B', '#7B4F2C', 1.6), fill(rect(62, 58, 164, 5), '#7B4F2C'),
+                         line(' '.join(f'M{x},66 V79' for x in range(86, 220, 20)), '#A9764A', 1.8)]
+                      + [p for x in (86, 122, 196) for p in [fill(ellipse(x, 56.5, 15, 3), W), fill(ellipse(x, 54.8, 13, 3), '#D08B45'), fill(ellipse(x, 54, 11, 2.2), '#FFD35E'),
+                                                            fill(ellipse(x - 5, 54, 2, .9) + ' ' + ellipse(x + 1, 53.4, 2, .9) + ' ' + ellipse(x + 6, 54.3, 2, .9), '#D9483B')]]
+                      + [fill('M152,58 L154,44 h9 L165,58 Z', '#5DBB6A'), fill(circle(158.5, 43, 3), '#48A65A')]
+                      + [box(rect(238, 44, 26, 38), '#F6E3D3', '#A9764A', 2.4), fill(rect(243, 50, 16, 10), '#BFE3F5'), fill(circle(259, 66, 1.8), '#A9764A')]
+                      + way,
 }
 goals = {
     'goal_treehouse': [fill('M27,62 L29,30 L37,30 L40,62 Z', '#9A6A41'),
@@ -361,6 +399,18 @@ goals = {
                    line('M4,12 H61 M12,18 H58 M12,18 L18,12 L24,18 L30,12 L36,18 L42,12 L48,18 L54,12 L58,18', '#E0A100', 2.6), fill(rect(3, 11, 9, 11), '#5B6B95'),
                    box(rect(20, 18, 16, 12), '#D8ECFF', BLUE, 2.2), line('M52,18 V34', INK, 1.8), line('M46,40 L52,34 L58,40', INK, 1.8),
                    box(rect(43, 40, 18, 12), '#E08A5E', '#A9552E', 2), line('M43,46 H61 M52,40 V46 M48,46 V52 M57,46 V52', '#A9552E', 1.4), fill(rect(14, 57, 28, 5), '#5B6B95')],
+    'goal_rocket': [fill('M26,50 Q22,58 32,63 Q42,58 38,50 Z', '#F28C28'), fill('M28.5,50 Q27,56 32,59 Q37,56 35.5,50 Z', YEL),
+                    box('M20,32 L8,46 V56 L21,48 Z M44,32 L56,46 V56 L43,48 Z', '#D9483B', '#A32C22', 1.8),
+                    box('M32,2 Q48,16 46,36 Q45,46 42,51 H22 Q19,46 18,36 Q16,16 32,2 Z', '#F4F6FC', '#8794B5', 2),
+                    fill('M32,2 Q40.5,9.5 44,19 H20 Q23.5,9.5 32,2 Z', '#D9483B'), box(circle(32, 29, 7), '#8FD0EE', BLUE, 2.6), fill(circle(29.6, 26.8, 2), W),
+                    fill('M19.4,43 H44.6 Q43.8,47 42,51 H22 Q20.2,47 19.4,43 Z', BLUE), line('M32,43 V57', '#A32C22', 3)],
+    'goal_oven': [box(rect(36, 2, 11, 18), '#B4553F', '#8A3B2A', 1.8), fill(rect(33, 1, 17, 4), '#8A3B2A'),
+                  box('M4,48 V36 a28,26 0 0,1 56,0 V48 Z', '#E08A5E', '#A9552E', 2.2),
+                  line('M9,26 H20 M44,26 H55 M6,36 H12 M52,36 H58 M24,14 V20 M14,18 V26 M50,18 V26 M9,36 V44 M55,36 V44 M32,11 V17', '#F3C2A2', 1.6),
+                  fill('M14,48 V38 a18,17 0 0,1 36,0 V48 Z', '#4A2A22'), fill('M18,48 Q15,40 21,34 Q22,38 25,36 Q25,30 30,26 Q31,32 35,33 Q38,31 38,29 Q44,34 43,40 Q46,39 46,37 Q48,43 46,48 Z', '#F26B21'),
+                  fill('M24,48 Q22,42 27,39 Q28,42 31,38 Q33,42 36,41 Q41,44 38,48 Z', YEL), fill(ellipse(32, 47, 13, 3.2), '#D08B45'), fill(ellipse(32, 46, 11, 2.2), '#FFD35E'),
+                  fill(ellipse(27, 46, 2, .9) + ' ' + ellipse(33, 45.6, 2, .9) + ' ' + ellipse(38, 46.2, 2, .9), '#D9483B'),
+                  box(rect(2, 48, 60, 14), '#C9D3E3', '#8794B5', 2), line('M2,55 H62 M17,48 V55 M32,48 V55 M47,48 V55 M10,55 V62 M25,55 V62 M40,55 V62 M54,55 V62', '#8794B5', 1.4)],
 }
 chests = {
     'chest_closed': [box('M8,36 v-4 a14,14 0 0,1 14,-14 h20 a14,14 0 0,1 14,14 v4 Z', '#C9853F', '#7B4F2C', 3), box(rect(8, 36, 48, 25), '#B06F30', '#7B4F2C', 3),
@@ -446,7 +496,8 @@ if '--welten' in sys.argv:
     for world, goal, title, sticker in [('world_forest', 'goal_treehouse', 'Multiplizieren: Wald', 'Baumhaus'),
                                         ('world_station', 'goal_train', 'Uhrzeit: Bahnhof', 'Zug'), ('world_market', 'goal_stand', 'Euro und Cent: Markt', 'Marktstand'),
                                         ('world_farm', 'goal_tractor', 'Plus und Minus bis 20: Bauernhof', 'Traktor'), ('world_island', 'goal_ship', 'Dividieren: Pirateninsel', 'Schatzschiff'),
-                                        ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran')]:
+                                        ('world_ocean', 'goal_submarine', 'Plus und Minus bis 100: Unterwasser', 'U-Boot'), ('world_building', 'goal_crane', 'Meter und Zentimeter: Baustelle', 'Kran'),
+                                        ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

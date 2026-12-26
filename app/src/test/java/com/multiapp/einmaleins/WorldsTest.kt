@@ -20,8 +20,8 @@ class WorldsTest {
     }
 
     @Test
-    fun everyTopicOfTheFirstTwoGradesHasAWorld() {
-        val missing = Topics.ALL.filter { it.grade <= Grade.VS2 && Worlds.forOp(it.op) == null }
+    fun everyPrimarySchoolTopicHasAWorld() {
+        val missing = Topics.ALL.filter { it.grade <= Grade.VS4 && Worlds.forOp(it.op) == null }
         assertTrue("ohne Welt: $missing", missing.isEmpty())
     }
 
@@ -37,7 +37,9 @@ class WorldsTest {
         assertEquals(listOf(Op.PLUS_MINUS), Worlds.album(Grade.VS1) { 0 }.map { it.op })
         val all = listOf(Op.PLUS_MINUS, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
-        assertEquals(all, Worlds.album(Grade.MS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000, Worlds.album(Grade.VS3) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.FRACTIONS, Worlds.album(Grade.VS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.FRACTIONS, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test
