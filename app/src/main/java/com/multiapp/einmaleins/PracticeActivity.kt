@@ -82,7 +82,15 @@ class PracticeActivity : Activity() {
                 fullWidth(20),
             )
         }
-        if (calm) games()
+        if (calm) {
+            root.addView(
+                bigButton("Mein Verlauf", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_data) {
+                    startActivity(Intent(this, HistoryActivity::class.java).withOp(op))
+                },
+                fullWidth(20),
+            )
+            games()
+        }
         // Die Fortschritts-Tafel ist eine 10×10-Tafel und passt nur zum Einmaleins.
         if (!op.hasLevels) {
             root.addView(

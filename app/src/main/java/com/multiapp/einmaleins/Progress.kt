@@ -67,6 +67,19 @@ class Progress(context: Context) {
         return before
     }
 
+    // --- Verlauf und eigener Rekord ---
+
+    fun history(op: Op, level: Int): History = History.parse(prefs.getString("verlauf_${op.name}_$level", null))
+
+    fun addToHistory(op: Op, level: Int, round: RoundResult) {
+        prefs.edit().putString("verlauf_${op.name}_$level", history(op, level).add(round).format()).apply()
+    }
+
+    /** Uhr für die Runden; nur an, wenn man sie selbst einschaltet. */
+    var timeOn: Boolean
+        get() = prefs.getBoolean("time_on", false)
+        set(value) = prefs.edit().putBoolean("time_on", value).apply()
+
     // --- Schularbeit (alle Einträge beginnen mit „exam_“) ---
 
     /** Die eingetragene Schularbeit mit dem heutigen Stand; null = keine eingetragen. */

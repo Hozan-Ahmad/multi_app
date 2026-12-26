@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -37,6 +38,12 @@ class QuizActivity : Activity() {
 
         /** War das Tagesziel schon vor dieser Runde geschafft? null, solange die Runde noch nicht gezählt ist. */
         var goalBefore: Boolean? = null
+
+        /** Verlauf der Stufe vor dieser Runde und ihr Ergebnis; null, solange die Runde läuft oder gemischt ist. */
+        var record: Pair<History, RoundResult>? = null
+
+        /** Bisherige Rechenzeit; solange die App im Hintergrund ist, steht die Uhr. */
+        var activeMs = 0L
     }
 
     private var round: Round? = null
@@ -49,6 +56,7 @@ class QuizActivity : Activity() {
 
     /** Mittelschule: sachliche Texte, keine Figur und keine Kleidung. */
     private var calm = false
+    private var resumedAt = 0L
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var barFill: View
@@ -74,6 +82,16 @@ class QuizActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onRetainNonConfigurationInstance(): Any? = round
 
+    override fun onResume() {
+        super.onResume()
+        resumedAt = SystemClock.elapsedRealtime()
+    }
+
+    override fun onPause() {
+        round?.let { it.activeMs += SystemClock.elapsedRealtime() - resumedAt }
+        super.onPause()
+    }
+
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         sounds.release()
@@ -94,6 +112,7 @@ class QuizActivity : Activity() {
             finish()
             return
         }
+        resumedAt = SystemClock.elapsedRealtime()
         show(Round(facts, masteryNow(facts), if (mode == MODE_TABLE) progress.stars(op, table) else 0, progress.totalStars()))
     }
 
@@ -186,7 +205,13 @@ class QuizActivity : Activity() {
         val goalBefore = round.goalBefore ?: progress.dailyGoal().goalReached(progress.today()).also {
             round.goalBefore = it
             progress.roundFinished()
-            if (mode == MODE_TABLE) progress.recordExam(op, table, Exam.percent(session.firstTry, session.total))
+            if (mode == MODE_TABLE) {
+                progress.recordExam(op, table, Exam.percent(session.firstTry, session.total))
+                val seconds = if (calm && progress.timeOn) ((round.activeMs + SystemClock.elapsedRealtime() - resumedAt) / 1000).toInt().coerceAtLeast(1) else 0
+                val result = RoundResult(progress.today(), session.firstTry, session.total, seconds)
+                round.record = progress.history(op, table) to result
+                progress.addToHistory(op, table, result)
+            }
         }
         val goal = progress.dailyGoal()
         val today = progress.today()
@@ -205,10 +230,20 @@ class QuizActivity : Activity() {
             fullWidth(if (calm) 2 else 8),
         )
 
+        if (calm) round.record?.let { (before, now) ->
+            root.addView(card().apply {
+                addView(text(before.compare(now), 18f, Font.TITLE))
+                before.compareTime(now)?.let { addView(text(it, 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6)) }
+                if (before.rounds.isNotEmpty()) {
+                    addView(HistoryView(context, before.add(now), accent()), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(HistoryView.HEIGHT)).apply { topMargin = dp(12) })
+                }
+            }, fullWidth(18))
+        }
+
         val gain = RoundGain.text(
             known = RoundGain.newlyKnown(round.masteryBefore, masteryNow(played)).map { it.question.replace(' ', '\u00A0') }, // „7 × 8“ nie umbrechen
             hardSolved = if (mode == MODE_HARD) played.size - missed.size else 0,
-            oldStars = round.starsBefore,
+            oldStars = if (calm) 0 else round.starsBefore, // in der Mittelschule steht der Rekord in einer eigenen Karte
             newStars = if (mode == MODE_TABLE) stars else 0,
             recovered = missed.size,
         )

@@ -19,7 +19,7 @@ import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.text
 
-/** Einstellungen des Kindes, das gerade übt: Ton ein/aus, Klasse und Kind wechseln. */
+/** Einstellungen des Kindes, das gerade übt: Ton ein/aus, Uhr (Mittelschule), Klasse und Kind wechseln. */
 class SettingsActivity : Activity() {
 
     override fun onResume() {
@@ -38,18 +38,17 @@ class SettingsActivity : Activity() {
             addView(text(profile.name, 25f, Font.TITLE, center = false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         }, fullWidth(24))
 
-        val on = progress.soundOn
-        root.addView(settingRow(R.drawable.ic_sound, if (on) "Ton ist an" else "Ton ist aus") {
+        root.addView(switchRow(R.drawable.ic_sound, if (progress.soundOn) "Ton ist an" else "Ton ist aus", progress.soundOn) {
             progress.soundOn = !progress.soundOn
             render(profile)
-        }.apply {
-            addView(FrameLayout(context).apply {
-                background = rounded(if (on) Ui.GREEN else 0xFF6B76A3.toInt(), 20)
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                addView(FrameLayout(context).apply { background = rounded(Ui.WHITE, 15) },
-                    FrameLayout.LayoutParams(dp(30), dp(30), if (on) Gravity.END else Gravity.START))
-            }, LinearLayout.LayoutParams(dp(68), dp(40)))
         }, fullWidth(26))
+
+        if (profile.grade.isMiddleSchool) {
+            root.addView(switchRow(R.drawable.ic_clock, if (progress.timeOn) "Zeit messen ist an" else "Zeit messen ist aus", progress.timeOn) {
+                progress.timeOn = !progress.timeOn
+                render(profile)
+            }, fullWidth(20))
+        }
 
         root.addView(settingRow(R.drawable.ic_grid, profile.grade.label) { chooseGrade(profile) }.apply {
             addView(icon(R.drawable.ic_chevron, 26, Ui.INK))
@@ -60,6 +59,15 @@ class SettingsActivity : Activity() {
         }, fullWidth(20))
 
         setContentView(screen(root))
+    }
+
+    private fun switchRow(iconRes: Int, title: String, on: Boolean, onClick: () -> Unit) = settingRow(iconRes, title, onClick).apply {
+        addView(FrameLayout(context).apply {
+            background = rounded(if (on) Ui.GREEN else 0xFF6B76A3.toInt(), 20)
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            addView(FrameLayout(context).apply { background = rounded(Ui.WHITE, 15) },
+                FrameLayout.LayoutParams(dp(30), dp(30), if (on) Gravity.END else Gravity.START))
+        }, LinearLayout.LayoutParams(dp(68), dp(40)))
     }
 
     private fun settingRow(iconRes: Int, title: String, onClick: () -> Unit) = pressable(Ui.WHITE, Ui.LINE, 24) { onClick() }.apply {
