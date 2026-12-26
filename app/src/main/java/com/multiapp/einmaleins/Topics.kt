@@ -87,6 +87,9 @@ sealed interface Picture {
     /** Die zwölf Monate als Balken: hoch und farbig = 31 Tage. */
     data object Months : Picture
 
+    /** Kärtchen in einer Reihe: oben ein Zeichen, darunter sein Wert. */
+    data class Cards(val cards: List<Pair<String, String>>) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -188,6 +191,7 @@ object Topics {
         Topic("plus-minus-1000", Op.PLUS_MINUS_1000, Grade.VS3, Explanations.PLUS_MINUS_1000),
         Topic("teilen-rest", Op.REMAINDER, Grade.VS3, Explanations.REMAINDER),
         Topic("gewichte", Op.WEIGHTS, Grade.VS3, Explanations.WEIGHTS),
+        Topic("roemische-zahlen", Op.ROMAN, Grade.VS3, Explanations.ROMAN),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("grosse-zahlen", Op.LARGE_NUMBERS, Grade.VS4, Explanations.LARGE_NUMBERS),
         Topic("schriftlich-mal", Op.WRITTEN_TIMES, Grade.VS4, Explanations.WRITTEN_TIMES),

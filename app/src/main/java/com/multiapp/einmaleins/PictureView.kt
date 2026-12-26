@@ -41,6 +41,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.WrittenDivide -> 126f
         is Picture.Scale -> 118f
         Picture.Week -> 56f
+        is Picture.Cards -> 92f
         Picture.Months -> 112f
         is Picture.Shapes -> shapeRows(picture).size * (if (picture.items.size == 1) 104f else 58f) + if (picture.numbered) 26f else 0f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
@@ -94,6 +95,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Scale -> scale(canvas, picture)
             is Picture.Shapes -> shapes(canvas, picture)
             Picture.Week -> week(canvas)
+            is Picture.Cards -> cards(canvas, picture)
             Picture.Months -> months(canvas)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
@@ -255,6 +257,17 @@ class PictureView(context: Context, private val picture: Picture, private val co
         }
         path.close()
         canvas.drawPath(path, fill)
+    }
+
+    private fun cards(canvas: Canvas, c: Picture.Cards) {
+        val cell = minOf(px(64f), width / c.cards.size.toFloat()); val left = (width - c.cards.size * cell) / 2f
+        c.cards.forEachIndexed { i, (sign, value) ->
+            val x = left + (i + .5f) * cell; val half = cell * .43f
+            fill.color = color
+            canvas.drawRoundRect(x - half, px(6f), x + half, px(56f), px(10f), px(10f), fill)
+            name(canvas, sign, x, px(31f), Ui.WHITE, 28f)
+            name(canvas, value, x, px(74f), sizeDp = 20f)
+        }
     }
 
     private fun week(canvas: Canvas) {
