@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_big': ['M5,19 L5,15 M12,19 L12,10.5 M19,19 L19,5'],
     'ic_remainder': ['M5.5,9 L5.5,9.01 M5.5,15 L5.5,15.01', 'M11,18.5 L11,5.5 L15.3,5.5 A3.4,3.4 0 0,1 15.3,12.3 L11,12.3 M15,12.3 L19,18.5'],
     'ic_double': ['M12,7 L12,18', 'M12,12.5 C10,5.5 3.5,3.5 3.5,8 C3.5,11.5 8,12.5 12,12.5 C7.5,12.5 5,15 6.5,17.8 C8.3,20.5 11.5,17 12,12.5', 'M12,12.5 C14,5.5 20.5,3.5 20.5,8 C20.5,11.5 16,12.5 12,12.5 C16.5,12.5 19,15 17.5,17.8 C15.7,20.5 12.5,17 12,12.5'],
     'ic_compare': ['M18,5 L6,12 L18,19'],
@@ -435,6 +436,19 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_dino': [fill(rect(0, 0, 360, 120), '#FFDCC8'), fill(circle(30, 22, 11), '#FFF3C4')]
+                  # Vulkan mit Rauch
+                  + [fill(' '.join(circle(x, y, r) for x, y, r in ((168, 16, 6), (176, 11, 8), (187, 8, 6), (163, 23, 4))), '#CDBFC9'),
+                     fill('M116,86 L154,30 H176 L216,86 Z', '#A5705C'), fill('M154,30 H176 L181,37 Q176,45 172,39 Q169,55 164,42 Q159,49 149,37 Z', '#F26B21'), fill('M158,30 H172 L173,34 Q166,38 157,34 Z', YEL)]
+                  + [fill('M0,68 Q40,54 84,68 Q130,60 164,74 Q220,58 268,70 Q320,56 360,68 V90 H0 Z', '#C9D68A'), fill(rect(0, 82, 360, 38), '#A3C065')]
+                  # Flugsaurier
+                  + [fill('M92,30 Q104,18 118,27 Q128,14 144,24 Q132,25 126,33 Q120,39 113,34 Q104,28 92,30 Z', '#8794B5'), fill('M124,32 L138,35 L127,37 Z M121,30 L112,24 L118,33 Z', '#5B6B95'), fill(circle(125, 33.5, 1), W)]
+                  + palm(48, 88, 1.1) + palm(232, 88, 1.15)
+                  + [fern(20, 90, .8, '#4E9A4A'), fern(84, 90, .75, '#6BAF55'), fern(196, 90, .8, '#4E9A4A'), fern(262, 90, .75, '#6BAF55')]
+                  # Nest mit Eiern
+                  + [box(' '.join(ellipse(x, 79, 5, 6.6) for x in (107, 125)), '#FFF6DC', '#D9B98A', 1.2), box(ellipse(116, 77, 5.4, 7.4), '#E3F0FF', '#8FB4DC', 1.2),
+                     fill(circle(114.5, 75, 1.3) + ' ' + circle(118, 79, 1.3) + ' ' + circle(106, 78, 1.1) + ' ' + circle(126, 77, 1.1), '#D08B45'), fill('M97,81 Q116,88 135,81 Q133,91 116,91 Q99,91 97,81 Z', '#A9764A'), line('M101,85 L112,88 M118,86 L130,84', '#7B4F2C', 1.4)]
+                  + way,
     'world_pizzeria': [fill(rect(0, 0, 360, 120), '#FFE9CC'), fill(rect(0, 0, 360, 7), '#C4614D'),
                        fill(rect(0, 78, 360, 42), '#F3E4D0'), fill(' '.join(rect(20 * i, 78 + 10 * j, 20, 12 if j == 3 else 10) for i in range(18) for j in range(4) if (i + j) % 2 == 0), '#E3B9A4')]
                       + [box(rect(10, 22, 42, 34), '#BFE3F5', '#A9764A', 3), line('M31,22 V56 M10,39 H52', '#A9764A', 2)] + awning(5, 14, 52, 6, '#17915B', W, 6)
@@ -502,6 +516,10 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_dino': [fill('M27,28 l1,-6 l5,5 l3,-5 l4,6 l5,-3 l2,7 l6,-1 l0,7 Z M22,14 l6,-1 l-3,5 l5,1 l-4,5 Z', '#F28C28'),
+                  box('M24,46 Q15,34 14,21 Q7,22 4,17 Q2,8 12,6 Q23,5 24,16 Q25,27 36,29 Q52,29 56,43 Q58,51 63,51 Q58,59 50,54 V61 H41 V55 H34 V61 H25 Z', '#7C6BD6', '#4B3C9E', 2),
+                  fill('M26,45 Q36,51 48,49 L48,53 H27 Z', '#B4A8F0'), fill(circle(40, 37, 2.6) + ' ' + circle(47, 42, 2) + ' ' + circle(33, 39, 1.8) + ' ' + circle(20, 27, 1.5), '#5A49B8'),
+                  fill(circle(14, 11.5, 2.9), W), fill(circle(13.3, 11.7, 1.6), INK), line('M5,17 Q9,19 13,17', '#4B3C9E', 1.5)],
     'goal_croc': [box('M42,42 Q56,46 62,28 Q64,52 48,59 L38,59 Z', '#3FA563', '#1D6B3A', 2), box(ellipse(38, 47, 15, 13), '#3FA563', '#1D6B3A', 2),
                   fill('M42,15 l5,-4 l0,7 l6,-2 l-2,7 l6,0 l-4,7 Z', '#2F8F4E'),
                   fill('M36,32 L7,20 L9,45 L36,40 Z', '#B3344A'), fill('M33,37 Q22,33 13,41 L16,45 L34,42 Z', '#F08A9B'),
@@ -607,7 +625,8 @@ if '--welten' in sys.argv:
                                         ('world_space', 'goal_rocket', 'Plus und Minus bis 1000: Weltraum', 'Rakete'), ('world_pizzeria', 'goal_oven', 'Brüche: Pizzeria', 'Pizzaofen'),
                                         ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil'),
                                         ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling'),
-                                        ('world_fair', 'goal_wheel', 'Teilen mit Rest: Jahrmarkt', 'Riesenrad')]:
+                                        ('world_fair', 'goal_wheel', 'Teilen mit Rest: Jahrmarkt', 'Riesenrad'),
+                                        ('world_dino', 'goal_dino', 'Zahlen bis 1 Million: Dinosaurierland', 'Dinosaurier')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

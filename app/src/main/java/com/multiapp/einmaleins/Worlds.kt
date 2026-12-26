@@ -18,6 +18,7 @@ object Worlds {
         World(Op.PLUS_MINUS_1000, R.drawable.world_space, R.drawable.goal_rocket, "Rakete", "an der Rakete"),
         World(Op.REMAINDER, R.drawable.world_fair, R.drawable.goal_wheel, "Riesenrad", "am Riesenrad"),
         World(Op.FRACTIONS, R.drawable.world_pizzeria, R.drawable.goal_oven, "Pizzaofen", "am Pizzaofen"),
+        World(Op.LARGE_NUMBERS, R.drawable.world_dino, R.drawable.goal_dino, "Dinosaurier", "am Dinosaurier"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */

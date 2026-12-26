@@ -112,6 +112,7 @@ object SchoolTasks {
             Op.COMPARE -> compare(level, r)
             Op.DOUBLES -> doubles(level, r)
             Op.REMAINDER -> remainder(level, r)
+            Op.LARGE_NUMBERS -> largeNumbers(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -135,6 +136,7 @@ object SchoolTasks {
         Op.COMPARE -> 17
         Op.DOUBLES -> 18
         Op.REMAINDER -> 19
+        Op.LARGE_NUMBERS -> 20
         else -> 16
     }
 
@@ -358,6 +360,104 @@ object SchoolTasks {
                 val low = r.nextInt(1, 10)
                 val (a, b) = if (r.nextBoolean()) low to low + 1 else low + 1 to low
                 Draft("$a + $b", "${a + b}", "${nb("$low + $low = ${2 * low}")}, dann noch 1 dazu.", nb("$a + $b = ${a + b}"))
+            }
+        }
+    }
+
+    /** Große Zahl in Dreiergruppen, z. B. 345 678. Der Abstand bricht nie um. */
+    fun grouped(n: Int): String = "$n".reversed().chunked(3).joinToString("\u00A0").reversed()
+
+    private val PLACE_NAMES = listOf("Einer", "Zehner", "Hunderter", "Tausender", "Zehntausender", "Hunderttausender")
+
+    private fun largeNumbers(level: Int, r: Random): Draft {
+        fun g(n: Int) = grouped(n)
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun tenTo(e: Int) = (1..e).fold(1) { x, _ -> x * 10 }
+        val digits = r.nextInt(4, 7)
+        val n = r.nextInt(tenTo(digits - 1), tenTo(digits))
+        return when (level) {
+            1 -> {
+                val place = if (r.nextBoolean()) digits - 1 - r.nextInt(2) else r.nextInt(digits)
+                val digit = n / tenTo(place) % 10
+                Draft(
+                    "${g(n)}: Welche Ziffer steht bei den ${PLACE_NAMES[place]}n?", "$digit",
+                    if (place == 0) "Die Einer stehen ganz rechts." else "Geh von rechts nach links: ${PLACE_NAMES.take(place + 1).joinToString(", ")}.",
+                    "$digit, denn ${g(n)} hat $digit ${PLACE_NAMES[place]}",
+                )
+            }
+            2 -> {
+                // Die erste Stelle zählt immer, dazu ein bis drei weitere; mindestens eine Stelle bleibt leer.
+                val rest = (0 until digits - 1).shuffled(r).take(r.nextInt(1, minOf(4, digits - 1)))
+                val parts = (rest + (digits - 1)).sortedDescending().map { r.nextInt(1, 10) * tenTo(it) }
+                val sum = parts.sum()
+                Draft(
+                    parts.joinToString(" + ") { g(it) }, "$sum",
+                    "Schreib jede Ziffer an ihren Platz. Wo nichts steht, kommt eine 0 hin.", g(sum),
+                )
+            }
+            3 -> {
+                val kind = r.nextInt(8)
+                val other = when (kind) {
+                    0 -> n
+                    1 -> if (digits == 6) n / 10 else n * 10
+                    else -> { // erst ab einer Stelle weiter hinten verschieden
+                        val e = tenTo(r.nextInt(1, digits))
+                        generateSequence { n / e * e + r.nextInt(e) }.first { it != n }
+                    }
+                }
+                val (a, b) = if (r.nextBoolean()) n to other else other to n
+                val at = "$a".zip("$b").indexOfFirst { it.first != it.second }
+                Draft(
+                    "${g(a)}  ?  ${g(b)}", sign(a, b),
+                    when (kind) {
+                        0 -> "Vergleiche von links nach rechts. Findest du einen Unterschied?"
+                        1 -> "Zähl die Ziffern: Mehr Ziffern heißt größere Zahl."
+                        else -> "Vergleiche von links nach rechts. Der erste Unterschied zählt: ${"$a"[at]} und ${"$b"[at]}."
+                    },
+                    nb("${g(a)} ${sign(a, b)}") + " ${g(b)}", SIGNS,
+                )
+            }
+            4 -> {
+                val after = r.nextBoolean()
+                val e = tenTo(r.nextInt(1, digits))
+                val round = (n / e + 1) * e // z. B. 40 000
+                val x = if (r.nextInt(3) == 0) n else if (after) round - 1 else round
+                val y = if (after) x + 1 else x - 1
+                Draft(
+                    "Welche Zahl kommt gleich ${if (after) "nach" else "vor"} ${g(x)}?", "$y",
+                    when {
+                        after && x % 10 == 9 -> "Zähl um eins weiter. Aus 9 Einern und 1 dazu wird ein neuer Zehner."
+                        !after && x % 10 == 0 -> "Zähl um eins zurück. Hinten steht dann eine 9."
+                        else -> "Zähl um eins ${if (after) "weiter" else "zurück"}. Nur die Einer ändern sich."
+                    },
+                    if (after) "${g(y)}: Zuerst kommt ${g(x)}, dann ${g(y)}" else "${g(y)}: Zuerst kommt ${g(y)}, dann ${g(x)}",
+                )
+            }
+            5 -> {
+                val place = r.nextInt(1, minOf(5, digits - 1))
+                val p = tenTo(place)
+                val x = if (n % p == 0) n + p / 10 * 3 else n
+                val down = x / p * p
+                val next = x / (p / 10) % 10
+                val right = if (next >= 5) down + p else down
+                val third = if (r.nextBoolean()) down + 2 * p else down - p
+                Draft(
+                    "Runde ${g(x)} auf ${PLACE_NAMES[place]}.", g(right),
+                    "Schau auf die Ziffer rechts daneben: $next. Bei 0 bis 4 abrunden, bei 5 bis 9 aufrunden.",
+                    nb("${g(x)} ≈ ${g(right)}"), listOf(down, down + p, third).shuffled(r).map { g(it) },
+                )
+            }
+            else -> {
+                val zeros = r.nextInt(1, 4)
+                val f = tenTo(zeros)
+                val small = r.nextInt(2, 1000)
+                val big = small * f
+                val many = if (zeros == 1) "eine Null" else "$zeros Nullen"
+                if (r.nextBoolean()) {
+                    Draft("${g(small)} × ${g(f)}", "$big", "Mal ${g(f)}: Häng $many an.", nb("${g(small)} × ${g(f)} = ${g(big)}"))
+                } else {
+                    Draft("${g(big)} : ${g(f)}", "$small", "Geteilt durch ${g(f)}: Nimm $many weg.", nb("${g(big)} : ${g(f)} = ${g(small)}"))
+                }
             }
         }
     }
