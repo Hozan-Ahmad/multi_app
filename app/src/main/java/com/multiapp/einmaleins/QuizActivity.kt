@@ -219,7 +219,9 @@ class QuizActivity : Activity() {
 
     private fun check(answer: String) {
         val task = session.current ?: return
+        val firstTry = task !in session.missedFacts
         val correct = session.answer(answer)
+        if (firstTry) progress.logAnswer(op, correct)
         if (task is Fact) progress.record(task, correct)
         if (correct) {
             sounds.playCorrect()

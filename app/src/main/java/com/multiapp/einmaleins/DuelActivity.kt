@@ -231,6 +231,7 @@ class DuelActivity : Activity() {
             val right = g.duel.answer(answer)
             g.ready = false
             if (task is Fact) progress.record(task, right)
+            progress.logAnswer(task.op, right)
             if (!right) progress.addHard(listOf(task))
             // Nach der letzten Antwort sofort speichern, damit nichts verloren geht, wenn gleich jemand schließt.
             if (g.duel.isFinished) save(g)

@@ -128,6 +128,15 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
             .apply()
     }
 
+    // --- Wochenbericht für Eltern ---
+
+    fun weekLog(): WeekLog = WeekLog.parse(prefs.getString("woche_tage", null))
+
+    /** Zählt die erste Antwort auf eine Aufgabe; Wiederholungen nach einem Fehler zählen nicht. */
+    fun logAnswer(op: Op, right: Boolean) {
+        prefs.edit().putString("woche_tage", weekLog().answer(today(), op, right).format()).apply()
+    }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */
@@ -167,6 +176,7 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
             .putInt("goal_streak", goal.streak)
             .putLong("goal_pause", goal.lastPauseDay)
             .putInt("coins", room().coins + Room.earned(justReached))
+            .putString("woche_tage", weekLog().round(today()).format())
             .apply()
         family.roundFinished()
         return goal

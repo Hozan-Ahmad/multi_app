@@ -125,6 +125,7 @@ class AdventureActivity : Activity() {
         val task = g.adventure.current
         val move = g.adventure.answer(answer)
         if (task is Fact && move.firstTry) progress.record(task, move.right)
+        if (move.firstTry) progress.logAnswer(task.op, move.right)
         if (!move.right) {
             progress.addHard(listOf(task))
             if (move.showSolution) {
