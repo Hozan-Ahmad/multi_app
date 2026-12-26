@@ -215,10 +215,11 @@ class MemoryActivity : Activity() {
         val today = progress.today()
         val root = column()
         root.gravity = Gravity.CENTER_HORIZONTAL
-        root.addView(avatar(profile.avatar, 144, profile.outfit))
+        root.addView(avatar(profile, 144))
         root.addView(text("Geschafft!", 40f, Font.TITLE_BOLD, Ui.color(op)), fullWidth(18))
         root.addView(text("Mit ${g.memory.attempts} Versuchen", 26f, Font.TITLE), fullWidth(6))
         root.addView(text(Memory.recordText(g.memory.attempts, end.recordBefore), 19f, Font.BODY_BOLD), fullWidth(8))
+        grownCard(progress)?.let { root.addView(it, fullWidth(20)) }
         treasureStepCard(progress)?.let { root.addView(it, fullWidth(20)) }
         coinCard(progress, end.goalBefore)?.let { root.addView(it, fullWidth(20)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(20)) }

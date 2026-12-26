@@ -36,7 +36,7 @@ class RoomView(context: Context, profile: Profile, room: Room, private val width
         val sizeDp = (ANIMAL * unit / resources.displayMetrics.density).toInt()
         val size = context.dp(sizeDp)
         addView(
-            context.avatar(profile.avatar, sizeDp, profile.outfit).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS },
+            context.avatar(profile, sizeDp).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS },
             LayoutParams(size, size).apply {
                 leftMargin = (widthPx - size) / 2
                 topMargin = (ANIMAL_Y * unit).toInt()

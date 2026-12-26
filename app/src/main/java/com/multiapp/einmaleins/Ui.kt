@@ -276,16 +276,27 @@ object Ui {
         addView(View(context), LinearLayout.LayoutParams(0, dp(18), 1f - f))
     }
 
-    /** Tierbild eines Kindes in einem farbigen Kreis, mit [outfit]: Zuhause und Umhang hinter dem Tier, Brille und Hut davor. */
-    fun Context.avatar(avatar: String, sizeDp: Int, outfit: Set<Item> = emptySet()): FrameLayout {
+    /** Das Tier eines Kindes, angezogen und so groß, wie es schon gewachsen ist. */
+    fun Context.avatar(profile: Profile, sizeDp: Int): FrameLayout = avatar(profile.avatar, sizeDp, profile.outfit, profile.growth)
+
+    /** Tierbild in einem farbigen Kreis, mit [outfit]: Zuhause und Umhang hinter dem Tier, Brille und Hut davor. */
+    fun Context.avatar(avatar: String, sizeDp: Int, outfit: Set<Item> = emptySet(), growth: Growth = Growth.BIG): FrameLayout {
         val look = Avatars.look(avatar)
         fun worn(slot: Slot) = outfit.firstOrNull { it.slot == slot }
         return FrameLayout(this).apply {
             contentDescription = Avatars.describe(avatar, outfit)
             addView(circle(sizeDp, look.background, listOfNotNull(worn(Slot.HOME), worn(Slot.CAPE))))
-            addView(icon(look.drawable, sizeDp * 3 / 4), FrameLayout.LayoutParams(dp(sizeDp * 3 / 4), dp(sizeDp * 3 / 4), Gravity.CENTER))
-            worn(Slot.EYES)?.let { addWear(it, look.eyes, 32f, sizeDp) }
-            worn(Slot.HEAD)?.let { addWear(it, look.head, 60f, sizeDp) }
+            val animal = (dp(sizeDp) * growth.size).roundToInt()
+            addView(icon(look.drawable, 0), FrameLayout.LayoutParams(animal, animal, Gravity.CENTER))
+            worn(Slot.EYES)?.let { addWear(it, look.eyes, 32f, sizeDp, growth.size) }
+            worn(Slot.HEAD)?.let { addWear(it, look.head, 60f, sizeDp, growth.size) }
+            val front = when (growth) {
+                Growth.BABY -> R.drawable.growth_baby
+                Growth.STRONG -> R.drawable.growth_strong
+                Growth.HERO -> R.drawable.growth_hero
+                Growth.CHILD, Growth.BIG -> null
+            }
+            if (front != null) addView(icon(front, sizeDp), FrameLayout.LayoutParams(dp(sizeDp), dp(sizeDp)))
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
         }
     }
@@ -299,9 +310,9 @@ object Ui {
     }
 
     /** Setzt Brille oder Hut so, dass der Punkt (32, [pivotY]) des Bildes auf [anchor] liegt. */
-    private fun FrameLayout.addWear(item: Item, anchor: Avatars.Anchor, pivotY: Float, sizeDp: Int) {
-        val unit = context.dp(sizeDp) * 0.75f / 64 // ein Punkt des Tierbilds in Pixeln
-        val edge = context.dp(sizeDp) / 8f
+    private fun FrameLayout.addWear(item: Item, anchor: Avatars.Anchor, pivotY: Float, sizeDp: Int, share: Float) {
+        val unit = context.dp(sizeDp) * share / 64 // ein Punkt des Tierbilds in Pixeln
+        val edge = context.dp(sizeDp) * (1 - share) / 2
         val side = 64 * unit * anchor.scale
         addView(context.icon(Avatars.drawable(item), 0).apply {
             pivotX = side / 2

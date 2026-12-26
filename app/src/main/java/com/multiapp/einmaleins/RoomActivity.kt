@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
 import com.multiapp.einmaleins.Ui.Font
+import com.multiapp.einmaleins.Ui.card
+import com.multiapp.einmaleins.Ui.avatar
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.grid
@@ -41,7 +43,12 @@ class RoomActivity : Activity() {
         val width = minOf(resources.displayMetrics.widthPixels - dp(40), dp(config.screenHeightDp * 2 / 5) * Room.WIDTH / Room.HEIGHT)
         val tileHeight = (100 + 72 * config.fontScale.coerceAtLeast(1f)).toInt()
         val scroll = ScrollView(this).apply {
-            addView(grid(2, Furniture.entries.map { tile(progress, room, it) }, 14, 14, cellHeightDp = tileHeight).apply { setPadding(dp(20), dp(12), dp(20), dp(32)) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), dp(12), dp(20), dp(32))
+                if (!profile.grade.isMiddleSchool) addView(growthCard(profile, progress.rounds()), fullWidth(0))
+                addView(grid(2, Furniture.entries.map { tile(progress, room, it) }, 14, 14, cellHeightDp = tileHeight), fullWidth(14))
+            })
             // Vor dem ersten Zeichnen an die alte Stelle, sonst springt die Liste sichtbar.
             viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
@@ -67,6 +74,23 @@ class RoomActivity : Activity() {
             })
             addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         })
+    }
+
+    /** Alle Stufen des Tiers nebeneinander; was noch kommt, ist blass. */
+    private fun growthCard(profile: Profile, rounds: Int) = card().apply {
+        val now = Growth.of(rounds)
+        contentDescription = "Dein Tier wächst mit. Stufe ${now.label}. ${Growth.line(rounds)}"
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        addView(LinearLayout(context).apply {
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            for (stage in Growth.entries) addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(avatar(profile.avatar, 48, growth = stage).apply { if (stage > now) alpha = 0.35f })
+                addView(text(stage.label, 14f, Font.BODY_BOLD, if (stage == now) Ui.GREEN_EDGE else if (stage < now) Ui.INK else Ui.MUTED), wrap(4))
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }, fullWidth(0))
+        addView(text(Growth.line(rounds), 17f, Font.BODY_BOLD).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, fullWidth(10))
     }
 
     private fun tile(progress: Progress, room: Room, item: Furniture): View {
@@ -142,4 +166,16 @@ fun Context.coinCard(progress: Progress, goalBefore: Boolean): LinearLayout? {
     if (Profiles.current(this)?.grade?.isMiddleSchool != false) return null
     val justReached = !goalBefore && progress.dailyGoal().goalReached(progress.today())
     return roomCard(Room.earnedText(justReached), "Du hast ${Room.coinsText(progress.room().coins)}")
+}
+
+/** Nach der Runde, mit der das Tier eine neue Stufe erreicht hat; sonst null, auch in der Mittelschule. */
+fun Context.grownCard(progress: Progress): LinearLayout? {
+    val profile = Profiles.current(this)?.takeIf { !it.grade.isMiddleSchool } ?: return null
+    val stage = Growth.reachedWith(progress.rounds()) ?: return null
+    return pressable(Ui.WHITE, Ui.LINE, 24) { startActivity(Intent(this, RoomActivity::class.java)) }.apply {
+        orientation = LinearLayout.VERTICAL
+        contentDescription = "${stage.news} Zimmer öffnen"
+        addView(avatar(profile, 112))
+        addView(text(stage.news, 22f, Font.TITLE), fullWidth(10))
+    }
 }

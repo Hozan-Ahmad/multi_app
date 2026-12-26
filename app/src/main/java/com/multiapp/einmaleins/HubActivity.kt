@@ -38,7 +38,7 @@ class HubActivity : Activity() {
         val root = column()
 
         root.addView(row().apply {
-            addView((if (calm) avatar(profile.avatar, 52) else avatar(profile.avatar, 72, profile.outfit)).apply {
+            addView((if (calm) avatar(profile.avatar, 52) else avatar(profile, 72)).apply {
                 contentDescription = "$contentDescription. Kleiderschrank öffnen"
                 isClickable = true
                 isFocusable = true

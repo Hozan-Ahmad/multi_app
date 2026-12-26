@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Ein Kind, das mit der App übt. */
 data class Profile(val id: Int, val name: String, val avatar: String, val grade: Grade = Grade.DEFAULT,
-    val outfit: Set<Item> = emptySet())
+    val outfit: Set<Item> = emptySet(), val growth: Growth = Growth.BIG)
 
 object ProfileRules {
     const val MAX_NAME = 15
@@ -30,10 +30,11 @@ object Profiles {
     fun all(context: Context): List<Profile> {
         val p = prefs(context)
         return p.getString("ids", "")!!.split(",").mapNotNull { it.toIntOrNull() }.map { id ->
+            val grade = Grade.fromCode(p.getString(GradeRules.key(id), null))
             Profile(
-                id, p.getString("name_$id", "?")!!, p.getString("avatar_$id", "🙂")!!,
-                Grade.fromCode(p.getString(GradeRules.key(id), null)),
+                id, p.getString("name_$id", "?")!!, p.getString("avatar_$id", "🙂")!!, grade,
                 Outfits.parse(p.getString(Outfits.key(id), null)),
+                if (grade.isMiddleSchool) Growth.BIG else Growth.of(Progress(context, id).rounds()),
             )
         }
     }
