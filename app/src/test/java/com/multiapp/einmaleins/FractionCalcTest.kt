@@ -71,6 +71,9 @@ class FractionCalcTest {
             if (t.choices == null) {
                 val (a, b) = t.question.replace("?", t.answer).split(" = ").map { value(it) }
                 assertEquals("$t", a.first * b.second, b.first * a.second)
+                val (given, wanted) = t.question.split(" = ")
+                assertTrue("$t", t.isRight(t.answer) && t.isRight(wanted.replace("?", t.answer)))
+                assertFalse("$t: nur abgeschrieben", t.isRight(given))
             } else {
                 choice++
                 val (n, d) = value(Regex("\\d+/\\d+").find(t.question)!!.value)

@@ -58,7 +58,11 @@ data class SchoolTask(
 
     /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig, 2/3 und 4/6 auch. */
     override fun isRight(input: String): Boolean =
-        if (choices != null) input == answer else if (op.hasSlash) sameFraction(input, answer) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+        if (choices != null) input == answer else if (op.hasSlash) sameFraction(input, answer) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+
+    /** Bei „2/3 = ?/18“ ist auch der ganze Bruch 12/18 richtig, aber nicht der abgeschriebene 2/3. */
+    private fun isWholeFraction(input: String): Boolean =
+        "?/" in question && input == question.substringAfter(" = ").replace("?", answer)
 
     companion object {
         private val CLEAR = setOf(Op.COMPARE, Op.DOUBLES, Op.REMAINDER)
