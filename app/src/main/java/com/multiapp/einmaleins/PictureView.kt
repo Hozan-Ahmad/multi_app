@@ -39,6 +39,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.PlaceTable -> 86f
         is Picture.WrittenTimes -> 112f
         is Picture.WrittenDivide -> 126f
+        is Picture.Scale -> 118f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -87,6 +88,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.PlaceTable -> placeTable(canvas, picture)
             is Picture.WrittenTimes -> writtenTimes(canvas, picture)
             is Picture.WrittenDivide -> writtenDivide(canvas, picture)
+            is Picture.Scale -> scale(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -212,6 +214,24 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun scale(canvas: Canvas, s: Picture.Scale) {
+        val cx = width / 2f; val arm = minOf(px(82f), width * .3f); val tilt = px(12f) * s.heavier
+        val beam = px(56f)
+        line(canvas, cx, beam, cx, px(108f), Ui.INK, 4f)
+        line(canvas, cx - px(26f), px(110f), cx + px(26f), px(110f), Ui.INK, 5f)
+        line(canvas, cx - arm, beam - tilt, cx + arm, beam + tilt, Ui.INK, 4f)
+        for ((side, text) in listOf(-1 to s.left, 1 to s.right)) {
+            val x = cx + side * arm; val y = beam + side * tilt
+            val half = px(38f)
+            fill.color = color // das Gewicht steht auf der Schale
+            canvas.drawRoundRect(x - half, y - px(38f), x + half, y - px(8f), px(8f), px(8f), fill)
+            line(canvas, x - half - px(4f), y - px(5f), x + half + px(4f), y - px(5f), Ui.INK, 4f)
+            name(canvas, text, x, y - px(23f), Ui.WHITE, 18f)
+        }
+        fill.color = Ui.INK
+        canvas.drawCircle(cx, beam, px(5f), fill)
+    }
+
     private fun writtenDivide(canvas: Canvas, t: Picture.WrittenDivide) {
         val n = "${t.n}"; val quotient = "${t.n / t.d}"; val columns = n.length + 3 + quotient.length
         val step = minOf(px(28f), width / (columns + .5f)); val left = (width - columns * step) / 2f

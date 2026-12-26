@@ -11,6 +11,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   Merksatz: Das Krokodil frisst die größere Zahl.
 - **🦋 Verdoppeln und Halbieren (1. Klasse):** mit und ohne Bild bis 20, gerade und ungerade Zahlen und „fast verdoppelt“ (6 + 7).
 - **🎡 Teilen mit Rest (3. Klasse):** z. B. `14 : 4 = 3 Rest 2`, mit Bild, Probe und Textaufgaben.
+- **🐘 Gewichte (3. Klasse):** Schätzen, Gramm, Dekagramm und Kilogramm umwandeln, auf 1 kg ergänzen, Vergleichen und Textaufgaben.
 - **🦕 Zahlen bis 1 Million (4. Klasse):** Stellenwerte, Zahlen bauen, Vergleichen, Nachbarzahlen, Runden und mal oder geteilt durch 10, 100, 1000.
 - **⛄ Schriftlich multiplizieren (4. Klasse):** mit Nullen, Zerlegen, ohne und mit Übertrag, mal Zehnerzahl und zwei Stellen.
 - **🏰 Schriftlich dividieren (4. Klasse):** mit Nullen, Zerlegen, Stelle für Stelle, mit Übertrag, mit Rest und durch Zehnerzahl.

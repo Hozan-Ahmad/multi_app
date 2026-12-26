@@ -115,6 +115,7 @@ object SchoolTasks {
             Op.LARGE_NUMBERS -> largeNumbers(level, r)
             Op.WRITTEN_TIMES -> writtenTimes(level, r)
             Op.WRITTEN_DIVIDE -> writtenDivide(level, r)
+            Op.WEIGHTS -> weights(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -141,6 +142,7 @@ object SchoolTasks {
         Op.LARGE_NUMBERS -> 20
         Op.WRITTEN_TIMES -> 21
         Op.WRITTEN_DIVIDE -> 22
+        Op.WEIGHTS -> 23
         else -> 16
     }
 
@@ -545,6 +547,90 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    /** Was wiegt ungefähr wie viel: Sache, richtige Antwort, zwei falsche. */
+    private val WEIGHT_GUESSES = listOf(
+        listOf("ein Apfel", "150 g", "15 kg", "150 kg"), listOf("ein kleines Auto", "1 t", "10 kg", "100 g"),
+        listOf("ein Elefant", "5 t", "50 kg", "500 g"), listOf("eine Katze", "4 kg", "40 g", "400 kg"),
+        listOf("ein Packerl Mehl", "1 kg", "10 g", "100 kg"), listOf("eine Tafel Schokolade", "100 g", "10 kg", "100 kg"),
+        listOf("ein Brief", "20 g", "2 kg", "20 kg"), listOf("ein Fahrrad", "15 kg", "15 g", "15 t"),
+        listOf("ein Kind in der 3. Klasse", "30 kg", "300 g", "3 t"), listOf("ein Ei", "60 g", "6 kg", "60 kg"),
+        listOf("ein Lastwagen", "10 t", "10 kg", "100 g"), listOf("eine volle Schultasche", "4 kg", "40 g", "400 kg"),
+        listOf("eine Maus", "20 g", "2 kg", "20 kg"), listOf("ein großer Hund", "30 kg", "30 g", "3 t"),
+        listOf("ein Blatt Papier", "5 g", "500 g", "5 kg"), listOf("eine Wassermelone", "5 kg", "50 g", "500 kg"),
+    )
+
+    private fun weights(level: Int, r: Random): Draft {
+        fun g(n: Int) = "${grouped(n)}\u00A0g"
+        fun dag(n: Int) = "$n\u00A0dag"
+        fun kg(n: Int) = "$n\u00A0kg"
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun mixed(n: Int) = listOfNotNull((n / 1000).takeIf { it > 0 }?.let { kg(it) }, (n % 1000).takeIf { it > 0 }?.let { g(it) }).joinToString("\u00A0")
+        return when (level) {
+            1 -> {
+                val guess = WEIGHT_GUESSES[r.nextInt(WEIGHT_GUESSES.size)]; val right = nb(guess[1])
+                Draft(
+                    "Wie schwer ist ${guess[0]} ungefähr?", right,
+                    "Eine Büroklammer wiegt ${g(1)}, eine Packung Milch ${kg(1)}. ${nb("1 t")} hat ${nb("1 000 kg")}.",
+                    "$right. So viel wiegt ${guess[0]} ungefähr", guess.drop(1).map { nb(it) }.shuffled(r),
+                )
+            }
+            2 -> {
+                val n = r.nextInt(1, 10)
+                when (r.nextInt(4)) {
+                    0 -> Draft("${kg(n)} = ?\u00A0g", "${n * 1000}", "${kg(1)} hat ${g(1000)}. Wie viel sind $n Tausender?", "${kg(n)} = ${g(n * 1000)}")
+                    1 -> Draft("${g(n * 1000)} = ?\u00A0kg", "$n", "${g(1000)} sind ${kg(1)}. Wie viele Tausender sind es?", "${g(n * 1000)} = ${kg(n)}")
+                    else -> {
+                        val w = r.nextInt(1, 5) * 1000 + r.nextInt(1, 20) * 50
+                        Draft("${mixed(w)} = ?\u00A0g", "$w", "${kg(w / 1000)} = ${g(w / 1000 * 1000)}. Dann kommen noch ${g(w % 1000)} dazu.", "${mixed(w)} = ${g(w)}")
+                    }
+                }
+            }
+            3 -> when (r.nextInt(4)) {
+                0 -> r.nextInt(2, 51).let { n -> Draft("${dag(n)} = ?\u00A0g", "${n * 10}", "${dag(1)} hat ${g(10)}. Rechne ${nb("$n × 10")}.", "${dag(n)} = ${g(n * 10)}") }
+                1 -> r.nextInt(2, 51).let { n -> Draft("${g(n * 10)} = ?\u00A0dag", "$n", "${g(10)} sind ${dag(1)}. Rechne ${nb("${n * 10} : 10")}.", "${g(n * 10)} = ${dag(n)}") }
+                2 -> r.nextInt(1, 10).let { n -> Draft("${kg(n)} = ?\u00A0dag", "${n * 100}", "${kg(1)} hat ${dag(100)}. Wie viel sind $n Hunderter?", "${kg(n)} = ${dag(n * 100)}") }
+                else -> r.nextInt(1, 10).let { n -> Draft("${dag(n * 100)} = ?\u00A0kg", "$n", "${dag(100)} sind ${kg(1)}. Wie viele Hunderter sind es?", "${dag(n * 100)} = ${kg(n)}") }
+            }
+            4 -> if (r.nextInt(3) > 0) {
+                val n = r.nextInt(1, 20) * 50
+                Draft("${g(n)} + ?\u00A0g = ${kg(1)}", "${1000 - n}", "${kg(1)} hat ${g(1000)}. Wie viel fehlt von $n bis ${grouped(1000)}?", "${g(n)} + ${g(1000 - n)} = ${kg(1)}")
+            } else {
+                val n = r.nextInt(1, 20) * 5
+                Draft("${dag(n)} + ?\u00A0dag = ${kg(1)}", "${100 - n}", "${kg(1)} hat ${dag(100)}. Wie viel fehlt von $n bis 100?", "${dag(n)} + ${dag(100 - n)} = ${kg(1)}")
+            }
+            5 -> {
+                val a = r.nextInt(10, 51) * 100
+                val b = if (r.nextInt(4) == 0) a else (a + r.nextInt(1, 10) * 100 * if (r.nextBoolean()) 1 else -1)
+                val x = mixed(a) to a; val y = g(b) to b
+                val (left, right) = if (r.nextBoolean()) x to y else y to x
+                val s = sign(left.second, right.second)
+                Draft("${left.first}  ?  ${right.first}", s, "Mach beides zu Gramm: ${mixed(a)} = ${g(a)}.", "${left.first} $s ${right.first}", SIGNS)
+            }
+            else -> when (r.nextInt(5)) {
+                0 -> {
+                    val a = r.nextInt(2, 10) * 50; val b = r.nextInt(2, 10) * 50
+                    Draft("Du kaufst ${g(a)} Käse und ${g(b)} Wurst. Wie viele Gramm sind das zusammen?", "${a + b}", "Beides zusammen: Rechne ${nb("$a + $b")}.", nb("$a + $b = ${a + b} g"))
+                }
+                1 -> {
+                    val used = r.nextInt(2, 19) * 50
+                    Draft("In der Packung ist ${kg(1)} Mehl. Du brauchst ${g(used)}. Wie viele Gramm bleiben übrig?", "${1000 - used}", "${kg(1)} hat ${g(1000)}. Rechne minus.", nb("1000 − $used = ${1000 - used} g"))
+                }
+                2 -> {
+                    val child = r.nextInt(24, 40); val bag = r.nextInt(3, 8)
+                    Draft("Ein Kind wiegt ${kg(child)}. Mit der Schultasche sind es ${kg(child + bag)}. Wie viele kg hat die Tasche?", "$bag", "Gesucht ist der Unterschied. Rechne ${nb("${child + bag} − $child")}.", nb("${child + bag} − $child = $bag kg"))
+                }
+                3 -> {
+                    val n = r.nextInt(3, 10); val each = r.nextInt(2, 11)
+                    Draft("$n Säcke Erdäpfel, jeder wiegt ${kg(each)}. Wie viele kg sind das zusammen?", "${n * each}", "$n-mal das gleiche Gewicht. Rechne ${nb("$n × $each")}.", nb("$n × $each = ${n * each} kg"))
+                }
+                else -> {
+                    val n = r.nextInt(2, 9); val each = r.nextInt(2, 10) * 10
+                    Draft("$n gleiche Muffins wiegen zusammen ${g(n * each)}. Wie viele Gramm wiegt ein Muffin?", "$each", "Teil das Gewicht gerecht auf: ${nb("${n * each} : $n")}.", nb("${n * each} : $n = $each g"))
+                }
             }
         }
     }
