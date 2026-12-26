@@ -197,6 +197,7 @@ class HomeworkActivity : Activity() {
         root.addView(text("Danke für deine Hilfe!", 32f, Font.TITLE_BOLD, Ui.color(op)), fullWidth(18))
         root.addView(text(h.resultText(), 22f, Font.TITLE), fullWidth(8))
         root.addView(text("Richtig geprüft: ${h.judgedWell} von ${h.items.size}", 18f, Font.BODY_BOLD), fullWidth(6))
+        treasureStepCard(progress)?.let { root.addView(it, fullWidth(20)) }
         coinCard(progress, goalBefore)?.let { root.addView(it, fullWidth(20)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(20)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore)), fullWidth(20))
