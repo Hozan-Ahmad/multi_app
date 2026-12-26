@@ -121,6 +121,7 @@ object SchoolTasks {
             Op.ROMAN -> romans(level, r)
             Op.ANGLES -> angles(level, r)
             Op.EQUATIONS -> equations(level, r)
+            Op.DATA -> data(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -153,6 +154,7 @@ object SchoolTasks {
         Op.ROMAN -> 26
         Op.ANGLES -> 27
         Op.EQUATIONS -> 28
+        Op.DATA -> 29
         else -> 16
     }
 
@@ -557,6 +559,72 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun data(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun list(n: List<Int>) = n.dropLast(1).joinToString(", ") + " und\u00A0${n.last()}"
+        return when (level) {
+            1 -> {
+                val size = r.nextInt(3, 5); val mean = r.nextInt(4, 13)
+                // Immer paarweise verschieben, dann bleibt der Mittelwert eine ganze Zahl.
+                val n = MutableList(size) { mean }
+                for (i in 1 until size) { val d = r.nextInt(1, 4); if (n[0] - d < 1 || r.nextBoolean()) { n[0] += d; n[i] -= d } else { n[0] -= d; n[i] += d } }
+                if (n.distinct().size == 1) { n[0] += 1; n[1] -= 1 }
+                n.shuffle(r)
+                Draft(
+                    "Wie groß ist der Mittelwert von ${list(n)}?", "$mean", "Zähl alle Zahlen zusammen. Teile dann durch $size, denn es sind $size Zahlen.",
+                    nb("(${n.joinToString(" + ")}) : $size = ${n.sum()} : $size") + nb(" = $mean"),
+                )
+            }
+            2 -> {
+                val sorted = (1..20).shuffled(r).take(5).sorted()
+                val n = generateSequence { sorted.shuffled(r) }.first { it != sorted }
+                Draft(
+                    "Wie groß ist der Median von ${list(n)}?", "${sorted[2]}", "Ordne die Zahlen zuerst nach der Größe. Der Median steht in der Mitte.",
+                    "${sorted[2]}, die Mitte von " + nb(sorted.joinToString(", ")),
+                )
+            }
+            3 -> {
+                val n = (1..40).shuffled(r).take(4)
+                Draft(
+                    "Wie groß ist die Spannweite von ${list(n)}?", "${n.max() - n.min()}", "Such die größte und die kleinste Zahl. Rechne größte minus kleinste.",
+                    nb("${n.max()} − ${n.min()} = ${n.max() - n.min()}"),
+                )
+            }
+            4 -> {
+                val k = r.nextInt(1, 7)
+                val (what, hits) = when (r.nextInt(5)) {
+                    0 -> "eine gerade Zahl" to listOf(2, 4, 6)
+                    1 -> "eine ungerade Zahl" to listOf(1, 3, 5)
+                    2 -> r.nextInt(2, 7).let { "eine Zahl kleiner als $it" to (1 until it).toList() }
+                    3 -> r.nextInt(1, 6).let { "eine Zahl größer als $it" to (it + 1..6).toList() }
+                    else -> "eine $k" to listOf(k)
+                }
+                val h = hits.size
+                val others = (1..5).filter { it != h }.shuffled(r).take(2)
+                Draft(
+                    "Wie wahrscheinlich würfelst du $what?", "$h/6", "Der Würfel hat 6 Zahlen. Wie viele davon passen?",
+                    "$h/6, es ${if (h == 1) "passt" else "passen"} ${hits.joinToString(", ")}", (others + h).sorted().map { "$it/6" },
+                )
+            }
+            5 -> {
+                val a = r.nextInt(2, 9); val b = (2..8).filter { it != a }.random(r); val colored = r.nextBoolean()
+                val hit = if (colored) a else b; val miss = if (colored) b else a; val all = a + b
+                Draft(
+                    "Wie wahrscheinlich ziehst du eine ${if (colored) "farbige" else "helle"} Kugel?", "$hit/$all", "Unten stehen alle Kugeln, oben nur die ${if (colored) "farbigen" else "hellen"}.",
+                    "$hit/$all, denn $hit von $all Kugeln sind ${if (colored) "farbig" else "hell"}", listOf("$hit/$all", "$miss/$all", "$hit/$miss").shuffled(r), Picture.Balls(a, b),
+                )
+            }
+            else -> {
+                val whole = listOf(4, 5, 10, 20, 25, 50).random(r); val part = r.nextInt(1, whole)
+                val c = listOf("blau", "rot", "gelb", "grün").random(r)
+                Draft(
+                    "$part von $whole Kugeln ${if (part == 1) "ist" else "sind"} $c. Wie viel Prozent sind das?", "${part * 100 / whole}",
+                    "Mach aus $whole die 100: Nimm beide Zahlen mal ${100 / whole}.", nb("$part/$whole = ${part * 100 / whole}/100") + nb(" = ${part * 100 / whole} %"),
+                )
             }
         }
     }

@@ -105,6 +105,12 @@ sealed interface Picture {
      */
     data class AngleTriangle(val alpha: Int, val beta: Int, val a: String, val b: String, val c: String, val equal: Int = 0) : Picture
 
+    /** Balken mit ihren Werten und eine gestrichelte Linie beim Mittelwert [mean]. */
+    data class Bars(val values: List<Int>, val mean: Int) : Picture
+
+    /** Kugeln in Reihen zu höchstens 8: zuerst [colored] farbige, dann [pale] helle. */
+    data class Balls(val colored: Int, val pale: Int) : Picture
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -221,6 +227,7 @@ object Topics {
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
         Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
+        Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
     )
 
     fun byOp(op: Op): Topic = ALL.first { it.op == op }

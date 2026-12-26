@@ -41,6 +41,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.WrittenDivide -> 126f
         is Picture.Scale -> 118f
         Picture.Week -> 56f
+        is Picture.Bars -> 124f
+        is Picture.Balls -> (picture.colored + picture.pale + 7) / 8 * 34f + 2f
         is Picture.Angles -> if (picture.items.size == 1) 124f else 104f
         is Picture.SideAngles -> 112f
         is Picture.AngleTriangle -> 124f
@@ -98,6 +100,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Scale -> scale(canvas, picture)
             is Picture.Shapes -> shapes(canvas, picture)
             Picture.Week -> week(canvas)
+            is Picture.Bars -> bars(canvas, picture)
+            is Picture.Balls -> balls(canvas, picture)
             is Picture.Angles -> angles(canvas, picture)
             is Picture.SideAngles -> sideAngles(canvas, picture)
             is Picture.AngleTriangle -> angleTriangle(canvas, picture)
@@ -352,6 +356,32 @@ class PictureView(context: Context, private val picture: Picture, private val co
         if (t.equal >= 2) { tick(ax, y, cx, cy); tick(bx, y, cx, cy) }
         if (t.equal == 3) tick(ax, y, bx, y)
         stroke.strokeCap = Paint.Cap.BUTT
+    }
+
+    private fun bars(canvas: Canvas, b: Picture.Bars) {
+        val cell = px(58f); val left = (width - cell * b.values.size) / 2f; val bottom = px(98f); val unit = px(88f) / b.values.max()
+        b.values.forEachIndexed { i, v ->
+            val x = left + (i + .5f) * cell
+            fill.color = color
+            canvas.drawRoundRect(x - px(18f), bottom - v * unit, x + px(18f), bottom, px(5f), px(5f), fill)
+            name(canvas, "$v", x, px(112f), sizeDp = 19f)
+        }
+        val y = bottom - b.mean * unit; val right = left + cell * b.values.size
+        var x = left - px(6f)
+        while (x < right + px(6f)) { line(canvas, x, y, minOf(x + px(9f), right + px(6f)), y, Ui.INK, 3f); x += px(15f) }
+        name(canvas, "${b.mean}", right + px(22f), y, sizeDp = 19f)
+    }
+
+    private fun balls(canvas: Canvas, b: Picture.Balls) {
+        val all = b.colored + b.pale; val cell = px(34f)
+        for (i in 0 until all) {
+            val row = i / 8; val inRow = minOf(8, all - row * 8)
+            val x = width / 2f + (i % 8 - (inRow - 1) / 2f) * cell; val y = px(18f) + row * cell
+            fill.color = if (i < b.colored) color else Ui.TRACK
+            canvas.drawCircle(x, y, px(13f), fill)
+            stroke.color = if (i < b.colored) color else Ui.DASH; stroke.strokeWidth = px(2f)
+            canvas.drawCircle(x, y, px(13f), stroke)
+        }
     }
 
     private fun week(canvas: Canvas) {

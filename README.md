@@ -20,6 +20,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🏰 Schriftlich dividieren (4. Klasse):** mit Nullen, Zerlegen, Stelle für Stelle, mit Übertrag, mit Rest und durch Zehnerzahl.
 - **🛹 Winkel (2. Klasse Mittelschule):** Winkelarten erkennen, schätzen, Nebenwinkel, Winkel im Dreieck und besondere Dreiecke, mit eigenem Abenteuer.
 - **🔎 Gleichungen (3. Klasse Mittelschule):** herausfinden, was x ist, Terme zusammenfassen und Zahlenrätsel, mit eigenem Abenteuer.
+- **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln, mit eigenem Abenteuer.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 
