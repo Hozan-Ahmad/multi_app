@@ -88,7 +88,7 @@ class TaskView(
     private fun readShown() {
         val task = task ?: return
         val message = if (messageView.visibility == View.VISIBLE) Speech.say(message, op) else null
-        reader?.read(listOfNotNull(message, if (message == null || !locked) Speech.question(task) else null).joinToString("\n"))
+        reader?.read(listOfNotNull(message, if (message == null || !locked) Speech.question(task) else null).joinToString("\n"), asked = true)
     }
 
     private fun dp(value: Int): Int = context.dp(value)
@@ -152,7 +152,7 @@ class TaskView(
         tipButton.visibility = View.VISIBLE
         messageView.visibility = View.GONE
         retry()
-        if (readAloud) reader?.read(Speech.question(task)) else reader?.stop()
+        if (readAloud) reader?.read(Speech.question(task), asked = false) else reader?.stop()
     }
 
     /** Dieselbe Aufgabe noch einmal: leeres Feld, die Eingabe ist wieder frei. */

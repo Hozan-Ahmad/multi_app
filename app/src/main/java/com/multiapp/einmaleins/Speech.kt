@@ -95,8 +95,13 @@ class Reader(context: Context) {
     /** Wird gesprochen, sobald die Stimme geladen ist. */
     private var waiting: String? = null
 
-    fun read(text: String) {
+    /** Darf ein Hinweis kommen, wenn man nichts hört? Beim Lesen von selbst nur einmal, sonst käme er bei jeder Aufgabe. */
+    private var mayHint = true
+
+    /** [asked] = das Kind hat auf den Lautsprecher getippt. */
+    fun read(text: String, asked: Boolean) {
         waiting = text
+        if (asked) mayHint = true
         when (state) {
             State.OFF -> {
                 state = State.LOADING
@@ -118,13 +123,16 @@ class Reader(context: Context) {
     private fun speak() {
         val text = waiting ?: return
         waiting = null
-        if (state == State.MISSING) return toast("Auf diesem Handy fehlt die deutsche Stimme.")
+        if (state == State.MISSING) return hint("Auf diesem Handy fehlt die deutsche Stimme.")
         val silent = (app.getSystemService(Context.AUDIO_SERVICE) as AudioManager).getStreamVolume(AudioManager.STREAM_MUSIC) == 0
-        if (silent) toast("Mach das Handy lauter, dann hörst du die Aufgabe.")
+        if (silent) hint("Mach das Handy lauter, dann hörst du die Aufgabe.")
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "aufgabe")
     }
 
-    private fun toast(message: String) = Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+    private fun hint(message: String) {
+        if (mayHint) Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+        mayHint = false
+    }
 
     fun stop() {
         waiting = null
