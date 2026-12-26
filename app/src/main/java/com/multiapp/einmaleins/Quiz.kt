@@ -32,7 +32,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     CALENDAR("Kalender", "📅", "", "stars_kalender_", 6),
     ROMAN("Römische Zahlen", "🏛", "", "stars_roemisch_", 6),
     ANGLES("Winkel", "📐", "°", "stars_winkel_", 6),
-    EQUATIONS("Gleichungen", "🔎", "x", "stars_gleichung_", 6);
+    EQUATIONS("Gleichungen", "🔎", "x", "stars_gleichung_", 6),
+    DATA("Daten und Zufall", "🏆", "", "stars_daten_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -43,7 +44,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         this == AREA || this == METERS || this == NEGATIVES || this == PYTHAGORAS || this == COMPARE ||
         this == DOUBLES || this == REMAINDER || this == LARGE_NUMBERS || this == WRITTEN_TIMES || this == WRITTEN_DIVIDE ||
         this == WEIGHTS || this == SHAPES || this == CALENDAR || this == ROMAN || this == ANGLES ||
-        this == EQUATIONS
+        this == EQUATIONS || this == DATA
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -73,6 +74,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         COMPARE -> COMPARE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DOUBLES -> DOUBLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        DATA -> DATA_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         EQUATIONS -> EQUATION_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         ANGLES -> ANGLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         ROMAN -> ROMAN_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -106,6 +108,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val COMPARE_LEVELS = listOf("Wo sind mehr?", "Bis 10", "Bis 20", "Kleinste und größte Zahl", "Nachbarzahlen", "Erst rechnen")
         val DOUBLE_LEVELS = listOf("Verdoppeln mit Bild", "Halbieren mit Bild", "Verdoppeln", "Halbieren", "Gerade oder ungerade?", "Fast verdoppelt")
         val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
+        val DATA_LEVELS = listOf("Mittelwert", "Median", "Spannweite", "Würfeln", "Kugeln ziehen", "In Prozent")
         val EQUATION_LEVELS = listOf("Plus und Minus", "Mal und Geteilt", "Zwei Schritte", "Einfacher schreiben", "x auf beiden Seiten", "Zahlenrätsel")
         val ANGLE_LEVELS = listOf("Winkel erkennen", "Winkelarten", "Winkel schätzen", "Nebenwinkel", "Winkel im Dreieck", "Besondere Dreiecke")
         val ROMAN_LEVELS = listOf("Wie auf der Uhr", "Lesen bis 39", "Lesen bis 100", "Schreiben", "Vergleichen", "Rechnen")

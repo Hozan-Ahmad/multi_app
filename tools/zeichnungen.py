@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_data': ['M5,19.5 L5,13 M12,19.5 L12,5 M19,19.5 L19,9.5'],
     'ic_equation': ['M3.5,8 L10,16 M10,8 L3.5,16', 'M13.5,10 L20.5,10 M13.5,14.2 L20.5,14.2'],
     'ic_angle': ['M19.5,19 L4.5,19 L15,5', 'M12.5,19 A8,8 0 0,0 9.3,12.6'],
     'ic_roman': ['M4,5 L20,5 M4,19 L20,19', 'M7.5,5 L7.5,19', 'M11,5 L14.200,19 L17.5,5'],
@@ -461,6 +462,19 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_stadium': [fill(rect(0, 0, 360, 120), '#CFE8FB'), cloud(60, 14, .8), cloud(250, 12, .7),
+                      # Tribüne mit Zuschauern
+                      fill('M0,32 Q180,20 360,32 V76 H0 Z', '#6C86BD'), fill('M0,27 Q180,15 360,27 V34 Q180,22 0,34 Z', '#3F5790'), line('M0,48 Q180,38 360,48 M0,62 Q180,54 360,62', '#54699F', 2)]
+                     + [fill(' '.join(circle(x + (5 if row % 2 else 0) + k * 4, y - 9 * (1 - ((x - 180) / 180) ** 2), 2.7) for row, y in enumerate((43, 57, 70)) for x in range(6 + k * 4, 356, 40)), c)
+                        for k, c in enumerate(('#FFD98A', '#D6336C', '#FFFFFF', '#F28C28', '#8FD3B0'))]
+                     # Bande und Rasen
+                     + [fill(rect(0, 72, 360, 8), W), fill(' '.join(rect(x, 72, 24, 8) for x in range(0, 360, 48)), '#D6336C'), fill(rect(0, 80, 360, 40), '#5DBB6A'), fill(' '.join(rect(x, 80, 30, 40) for x in range(0, 360, 60)), '#6CC878')]
+                     # Flutlicht
+                     + [p for x in (26, 262) for p in (line(f'M{x},80 V14', '#5B6B95', 3), box(rect(x - 11, 5, 22, 12), '#3F4F7A', INK, 1.4), fill(' '.join(circle(x + dx, y, 1.9) for dx in (-6.5, 0, 6.5) for y in (8.5, 13.5)), '#FFF3B8'))]
+                     # Tor und Ball
+                     + [line(' '.join(f'M{x},52 V84' for x in range(104, 160, 8)) + ' ' + ' '.join(f'M98,{y} H164' for y in (58, 65, 72, 79)), '#E8F0FB', 1), line('M98,86 V50 H164 V86', W, 3.6),
+                        box(circle(190, 82, 5.5), W, INK, 1.4), fill(circle(190, 82, 1.9), INK)]
+                     + way,
     'world_detective': [fill(rect(0, 0, 360, 120), '#3B3F7F'), fill(circle(196, 20, 11), '#FFF0C7'), fill(circle(201, 17, 9.5), '#3B3F7F'),
                         fill(' '.join(circle(x, y, 1.2) for x, y in ((14, 12), (52, 8), (92, 18), (130, 9), (166, 14), (232, 10), (262, 24), (300, 9), (342, 16))), '#FFF0C7'),
                         fill('M0,88 V40 H34 V28 H66 V50 H92 V36 H124 V56 H150 V42 H182 V52 H206 V34 H238 V48 H262 V30 H296 V44 H328 V34 H360 V88 Z', '#565BA6'),
@@ -638,6 +652,9 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_cup': [line('M17,12 H8 Q7,27 20,30 M47,12 H56 Q57,27 44,30', '#E0A100', 4), box('M15,6 H49 Q49,34 36,39 V46 H28 V39 Q15,34 15,6 Z', YEL, '#B97A00', 2.2), fill('M20,10 h5 q0,14 5,22 q-10,-6 -10,-22 Z', '#FFE9A8'),
+                 fill('M34,12.500 L36.300,17.300 L41.500,18 L37.700,21.600 L38.600,26.800 L34,24.300 L29.400,26.800 L30.300,21.600 L26.500,18 L31.700,17.300 Z', '#E8590C'),
+                 box('M22,46 H42 V51 H22 Z', '#E0A100', '#B97A00', 1.6), box('M16,51 H48 V60 H16 Z', '#8A5A33', '#5E3A1C', 2), fill(rect(25, 53.5, 14, 4), YEL)],
     'goal_safe': [fill(rect(11, 54, 8, 6) + ' ' + rect(45, 54, 8, 6), '#3A4568'), box('M6,10 a4,4 0 0,1 4,-4 h44 a4,4 0 0,1 4,4 v42 a4,4 0 0,1 -4,4 h-44 a4,4 0 0,1 -4,-4 Z', '#8794B5', '#3A4568', 2.4),
                   box(rect(13, 13, 38, 36), '#C9D3EA', '#3A4568', 2), line('M11,20 V26 M11,36 V42', '#3A4568', 3.4), box(circle(30, 31, 10.5), YEL, '#B97A00', 2.2), fill(circle(30, 31, 3), '#7B4F2C'),
                   line('M30,23 V25.500 M30,36.500 V39 M22,31 H24.500 M35.500,31 H38 M24.400,25.400 L26.100,27.100 M35.600,25.400 L33.900,27.100 M24.400,36.600 L26.100,34.900 M35.600,36.600 L33.900,34.900', '#7B4F2C', 1.6), line('M46,25 V37', '#3A4568', 3.4)],
@@ -791,7 +808,8 @@ if '--welten' in sys.argv:
                                         ('world_party', 'goal_cake', 'Kalender: Geburtstagsfest', 'Torte'),
                                         ('world_rome', 'goal_colosseum', 'Römische Zahlen: Altes Rom', 'Kolosseum'),
                                         ('world_skate', 'goal_skateboard', 'Winkel: Skatepark', 'Skateboard'),
-                                        ('world_detective', 'goal_safe', 'Gleichungen: Detektivstadt', 'Tresor')]:
+                                        ('world_detective', 'goal_safe', 'Gleichungen: Detektivstadt', 'Tresor'),
+                                        ('world_stadium', 'goal_cup', 'Daten und Zufall: Stadion', 'Pokal')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

@@ -27,6 +27,7 @@ object Worlds {
         World(Op.WRITTEN_DIVIDE, R.drawable.world_knights, R.drawable.goal_castle, "Burg", "an der Burg"),
         World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
         World(Op.EQUATIONS, R.drawable.world_detective, R.drawable.goal_safe, "Tresor", "am Tresor"),
+        World(Op.DATA, R.drawable.world_stadium, R.drawable.goal_cup, "Pokal", "beim Pokal"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */

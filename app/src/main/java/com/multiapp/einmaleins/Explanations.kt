@@ -500,6 +500,33 @@ object Explanations {
         tryIt = TryIt("Katheten: 6 cm und 8 cm. Hypotenuse = ? cm", listOf(10, 14, 100), 10, "Richtig! 36 + 64 = 100 und √100 = 10.", "Fast! Rechne 6² + 8² = 100 und zieh die Wurzel: 10."),
     )
 
+    val DATA = Explanation(
+        steps = listOf(
+            Step(
+                "Der Mittelwert",
+                Picture.Bars(listOf(2, 6, 4), 4),
+                listOf(p("(2 + 6 + 4) : 3 = "), c("4")),
+                "Zähl alles zusammen und **teile durch die Anzahl**. So hoch wären die Balken, wenn alle gleich hoch wären.",
+            ),
+            Step(
+                "Median und Spannweite",
+                Picture.Cards(listOf("2" to "", "4" to "", "5" to "Mitte", "7" to "", "9" to "")),
+                emptyList(),
+                "Ordne die Zahlen zuerst nach der **Größe**.",
+                listOf("**Median:** die Zahl in der Mitte, hier\u00A05", "**Spannweite:** größte minus kleinste, hier 9 − 2 = 7"),
+            ),
+            Step(
+                "Wahrscheinlichkeit",
+                Picture.Balls(3, 5),
+                listOf(p("farbig: "), c("3/8")),
+                "Oben steht, wie viele Kugeln **passen**. Unten steht, wie viele es **insgesamt** sind.",
+                listOf("**In Prozent:** 3/10 = 30/100 = 30\u00A0%"),
+            ),
+        ),
+        merke = listOf("Mittelwert: zusammenzählen, dann teilen.", "Median: ordnen, dann die Mitte nehmen.", "Wahrscheinlichkeit: passende durch alle."),
+        tryIt = TryIt("Wie groß ist der Mittelwert von 2, 4 und 9?", listOf(4, 5, 15), 5, "Richtig! 2 + 4 + 9 = 15 und 15 : 3 = 5", "Fast! Zähl zusammen, das sind 15. Teile dann durch 3."),
+    )
+
     val CLOCK = Explanation(
         steps = listOf(
             Step(
