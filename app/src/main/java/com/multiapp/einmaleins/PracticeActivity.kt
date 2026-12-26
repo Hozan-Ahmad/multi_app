@@ -19,6 +19,7 @@ import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.stars
+import com.multiapp.einmaleins.Ui.sticker
 import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
 import com.multiapp.einmaleins.Ui.wrap
@@ -44,6 +45,7 @@ class PracticeActivity : Activity() {
             addView(icon(R.drawable.star_on, 22).apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) })
             addView(text("$total von ${op.maxStars}", 17f, Font.BODY_BOLD), wrap().apply { marginStart = dp(6) })
         }, fullWidth(22))
+        Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
         root.addView(
             text(
                 when (op) {
@@ -137,6 +139,21 @@ class PracticeActivity : Activity() {
             addView(text("Erklärung in 4 kurzen Schritten", 16f, center = false), wrap(2))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         addView(icon(R.drawable.ic_chevron, 26, Ui.INK))
+    }
+
+    /** Bunte Karte „Abenteuer spielen“ mit dem Ziel der Welt. */
+    private fun adventureCard(world: World) = pressable(Ui.GREEN, Ui.GREEN_EDGE, 26) {
+        startActivity(Intent(this, AdventureActivity::class.java).withOp(world.op))
+    }.apply {
+        setPadding(dp(18), dp(14), dp(18), dp(20))
+        contentDescription = "Abenteuer spielen. Ziel: ${world.sticker}"
+        addView(sticker(world, 56))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Abenteuer spielen", 21f, Font.TITLE, Ui.WHITE, center = false))
+            addView(text("Ziel: ${world.sticker}", 16f, Font.BODY_BOLD, Ui.WHITE, center = false), wrap(2))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
+        addView(icon(R.drawable.ic_chevron, 26, Ui.WHITE))
     }
 
     private fun openTable(op: Op, n: Int) {

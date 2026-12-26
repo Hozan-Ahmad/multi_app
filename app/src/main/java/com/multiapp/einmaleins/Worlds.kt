@@ -1,0 +1,26 @@
+package com.multiapp.einmaleins
+
+/** Die Welt, durch die das Tier im Abenteuer eines Themas läuft. Das Ziel ist zugleich der [sticker]. */
+data class World(val op: Op, val background: Int, val goal: Int, val sticker: String, val atGoal: String)
+
+/** Alle Welten. Eine neue Welt braucht nur einen Eintrag hier und zwei Bilder aus tools/zeichnungen.py. */
+object Worlds {
+    val ALL: List<World> = listOf(
+        World(Op.MULTIPLY, R.drawable.world_forest, R.drawable.goal_treehouse, "Baumhaus", "am Baumhaus"),
+        World(Op.CLOCK, R.drawable.world_station, R.drawable.goal_train, "Zug", "am Zug"),
+        World(Op.MONEY, R.drawable.world_market, R.drawable.goal_stand, "Marktstand", "am Marktstand"),
+    )
+
+    /** null = zu diesem Thema gibt es noch kein Abenteuer. */
+    fun forOp(op: Op): World? = ALL.firstOrNull { it.op == op }
+
+    /** Welten der eigenen und früherer Klassen; schon gesammelte Sticker bleiben immer sichtbar. */
+    fun album(grade: Grade, countOf: (Op) -> Int): List<World> =
+        ALL.filter { Topics.byOp(it.op).grade.ordinal <= grade.ordinal || countOf(it.op) > 0 }
+
+    /** Name, unter dem gespeichert ist, wie oft das Ziel erreicht wurde. Nicht ändern, sonst gehen Sticker verloren. */
+    fun stickerKey(op: Op): String = "sticker_abenteuer_${op.name}"
+
+    fun stickerText(world: World, count: Int): String =
+        if (count <= 1) "Neuer Sticker: ${world.sticker}!" else "Schon $count-mal ${world.atGoal}!"
+}

@@ -24,6 +24,18 @@ class Progress(context: Context) {
     /** Alle Sterne aus allen Themen; danach richtet sich, welche Kleidung frei ist. */
     fun totalStars(): Int = Op.entries.sumOf { totalStars(it) }
 
+    // --- Sticker aus den Abenteuern ---
+
+    /** Wie oft das Kind im Abenteuer dieses Themas schon am Ziel war. */
+    fun stickers(op: Op): Int = prefs.getInt(Worlds.stickerKey(op), 0)
+
+    /** Zählt einmal Ankommen dazu; gibt den neuen Stand zurück. */
+    fun addSticker(op: Op): Int {
+        val count = stickers(op) + 1
+        prefs.edit().putInt(Worlds.stickerKey(op), count).apply()
+        return count
+    }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */

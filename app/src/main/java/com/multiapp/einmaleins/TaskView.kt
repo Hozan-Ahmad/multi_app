@@ -1,0 +1,213 @@
+package com.multiapp.einmaleins
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.multiapp.einmaleins.Ui.Font
+import com.multiapp.einmaleins.Ui.card
+import com.multiapp.einmaleins.Ui.dp
+import com.multiapp.einmaleins.Ui.fullWidth
+import com.multiapp.einmaleins.Ui.grid
+import com.multiapp.einmaleins.Ui.icon
+import com.multiapp.einmaleins.Ui.outlined
+import com.multiapp.einmaleins.Ui.pressable
+import com.multiapp.einmaleins.Ui.rounded
+import com.multiapp.einmaleins.Ui.text
+import com.multiapp.einmaleins.Ui.wrap
+
+/**
+ * Eine Aufgabe zum Lösen: Frage mit Zeichnung, Tipp und darunter Tastatur oder Antworten zum Antippen.
+ * Nach einer Antwort ist die Eingabe gesperrt, bis [show] oder [retry] kommt. [compact] spart Höhe für das Abenteuer.
+ */
+@SuppressLint("ViewConstructor") // wird nur im Code gebaut
+class TaskView(
+    context: Context,
+    private val op: Op,
+    private val compact: Boolean = false,
+    private val onAnswer: (String) -> Unit,
+) : LinearLayout(context) {
+    private var task: Task? = null
+    private var input = ""
+    private var locked = true
+
+    /** Mit Komma: 4 Spalten und „Fertig“ breit darunter – so bleibt über der Tastatur Platz für Zeichnungen. */
+    private val wideKeypad = op.isSchool || compact
+
+    private val questionView = context.text("", 58f, Font.TITLE_BOLD)
+    private val pictureBox = FrameLayout(context)
+    private val answerView = context.text("", if (compact) 36f else 44f, Font.TITLE_BOLD)
+    private val tipButton: View = context.pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 18) {
+        if (!locked) task?.let { showMessage(it.hint(), Ui.HINT_BG, Ui.INK) }
+    }.apply {
+        setPadding(dp(22), dp(8), dp(22), dp(14))
+        addView(context.icon(R.drawable.ic_bulb, 26, Ui.INK))
+        addView(context.text("Tipp", 19f, Font.TITLE), context.wrap().apply { marginStart = dp(10) })
+    }
+    private val messageView = context.text("", 18f, Font.BODY_BOLD).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
+    private val keypad: View = buildKeypad()
+    private val choiceBox = LinearLayout(context).apply { orientation = VERTICAL }
+
+    init {
+        orientation = VERTICAL
+        addView(context.card(30).apply {
+            if (compact) setPadding(dp(16), dp(12), dp(16), dp(17)) else setPadding(dp(16), dp(20), dp(16), dp(25))
+            addView(questionView, context.fullWidth(0))
+            addView(pictureBox, context.fullWidth(0))
+            addView(answerView, LayoutParams(dp(if (op.isSchool) 230 else 150), dp(if (compact) 58 else if (op.isSchool) 64 else 76)).apply {
+                topMargin = dp(if (compact) 8 else 12)
+            })
+        }, context.fullWidth(14))
+        addView(FrameLayout(context).apply {
+            minimumHeight = dp(if (wideKeypad) 70 else 92)
+            addView(tipButton, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(58), Gravity.CENTER))
+            addView(messageView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }, context.fullWidth(if (compact) 8 else 12))
+        addView(keypad, context.fullWidth(if (compact) 8 else 12))
+        addView(choiceBox, context.fullWidth(if (compact) 8 else 12))
+    }
+
+    private fun dp(value: Int): Int = context.dp(value)
+
+    private fun buildKeypad(): View {
+        val names = if (wideKeypad) listOf("1", "2", "3", "⌫", "4", "5", "6", if (op.hasMinus) "−" else ",", "7", "8", "9", "0")
+        else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
+        val keys = names.map { key ->
+            when (key) {
+                "⌫" -> context.pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey(key) }.apply {
+                    contentDescription = "Löschen"
+                    addView(context.icon(R.drawable.ic_back, 30, Ui.INK))
+                }
+                "✓" -> doneButton()
+                else -> context.pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
+                    setPadding(0, 0, 0, dp(6))
+                    if (key == ",") {
+                        contentDescription = "Komma"
+                        if (!op.hasComma) visibility = View.INVISIBLE
+                    }
+                    if (key == "−") contentDescription = "Minus"
+                    addView(context.text(key, 30f, Font.TITLE))
+                }
+            }
+        }
+        if (!wideKeypad) return context.grid(3, keys, 12, 12, cellHeightDp = 68)
+        return LinearLayout(context).apply {
+            orientation = VERTICAL
+            addView(context.grid(4, keys, 10, 8, cellHeightDp = if (compact) 56 else 60), context.fullWidth(0))
+            addView(doneButton(), LayoutParams(LayoutParams.MATCH_PARENT, dp(if (compact) 58 else 62)).apply { topMargin = dp(10) })
+        }
+    }
+
+    private fun doneButton() = context.pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey("✓") }.apply {
+        setPadding(0, 0, 0, dp(6))
+        addView(context.text("Fertig", 22f, Font.TITLE, Ui.WHITE))
+    }
+
+    /** Zeigt eine neue Aufgabe und gibt die Eingabe frei. */
+    fun show(task: Task) {
+        this.task = task
+        questionView.text = fractions(task.question)
+        val size = when {
+            op == Op.PLUS_MINUS_1000 -> 48f
+            !op.isSchool -> 58f
+            op == Op.FRACTIONS && task.question.length <= 17 -> 46f
+            task.question.length <= 9 -> 52f
+            task.question.length <= 17 -> 36f
+            (op == Op.PERCENT || op == Op.METERS && task.choices?.contains("=") != false) && task.question.length <= 24 -> 29f
+            else -> 24f
+        }
+        questionView.textSize = if (compact) minOf(size, 44f) else size
+        pictureBox.removeAllViews()
+        if (task.picture != Picture.None) {
+            pictureBox.addView(PictureView(context, task.picture, Ui.color(op)).apply { setPadding(0, dp(12), 0, 0) })
+        }
+        val choices = task.choices
+        if (choices != null) showChoices(choices)
+        answerView.visibility = if (choices != null) View.GONE else View.VISIBLE
+        tipButton.visibility = View.VISIBLE
+        messageView.visibility = View.GONE
+        retry()
+    }
+
+    /** Dieselbe Aufgabe noch einmal: leeres Feld, die Eingabe ist wieder frei. */
+    fun retry(afterMistake: Boolean = false) {
+        input = ""
+        answerView.text = ""
+        answerView.setTextColor(Ui.INK)
+        answerView.background = context.outlined(0xFFF6F9FF.toInt(), Ui.DASH, 4, 20)
+        val hasChoices = task?.choices != null
+        choiceBox.visibility = if (hasChoices) View.VISIBLE else View.GONE
+        keypad.visibility = if (hasChoices) View.GONE else View.VISIBLE
+        // Kurz warten, sonst zählt ein schnelles Doppeltippen auf dieselbe Antwort als zweiter Fehler.
+        if (afterMistake && hasChoices) postDelayed({ locked = false }, DOUBLE_TAP_MS) else locked = false
+    }
+
+    /** Färbt das Antwortfeld: grün für richtig, orange für falsch. */
+    fun mark(right: Boolean) {
+        answerView.background =
+            if (right) context.outlined(Ui.GREEN_LIGHT, Ui.GREEN, 4, 20) else context.outlined(Ui.ORANGE_LIGHT, Ui.ORANGE, 4, 20)
+    }
+
+    /** Meldung an der Stelle des Tipp-Knopfs. */
+    fun showMessage(message: String, bg: Int, fg: Int) {
+        tipButton.visibility = View.GONE
+        messageView.visibility = View.VISIBLE
+        messageView.text = fractions(message)
+        messageView.setTextColor(fg)
+        messageView.background = context.rounded(bg, 20)
+    }
+
+    fun hideInput() {
+        keypad.visibility = View.GONE
+        choiceBox.visibility = View.GONE
+    }
+
+    /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
+    private fun showChoices(choices: List<String>) {
+        choiceBox.removeAllViews()
+        val short = choices.all { it.length <= 4 || '/' in it || ':' in it }
+        val buttons = choices.map { choice ->
+            context.pressable(Ui.WHITE, Ui.LINE, 20) { submit(choice) }.apply {
+                contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }
+                addView(context.text(fractions(choice), if (choices.all { it.length <= 2 || '/' in it }) 36f else if (short) 26f else 22f, Font.TITLE))
+            }
+        }
+        choiceBox.addView(context.grid(if (short) choices.size else 1, buttons, 12, 10, cellHeightDp = if (short) 88 else 70), context.fullWidth(0))
+    }
+
+    private fun onKey(key: String) {
+        if (locked) return
+        when (key) {
+            "⌫" -> input = input.dropLast(1)
+            "✓" -> {
+                if (input.any { it.isDigit() }) submit(input)
+                return
+            }
+            "−" -> input = SchoolTask.toggleMinus(input)
+            "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
+            else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
+        }
+        answerView.text = input
+    }
+
+    /** Jede Antwort zählt nur einmal, auch bei doppeltem Tippen. */
+    private fun submit(answer: String) {
+        if (locked) return
+        locked = true
+        onAnswer(answer)
+    }
+
+    companion object {
+        private const val DOUBLE_TAP_MS = 500L
+        /** Längste Eingabe bei Kommazahlen. */
+        private const val MAX_DECIMAL = 8
+
+        private val PRAISE = listOf("Super!", "Richtig!", "Toll gemacht!", "Klasse!", "Genau!", "Prima!")
+        fun praise(): String = PRAISE.random()
+
+        /** So lange bleibt „richtig“ stehen; längere Lösungen mit Begründung brauchen mehr Zeit zum Lesen. */
+        fun readingTime(task: Task): Long = if (task.solution.length > 30) 2600 else 1100
+    }
+}
