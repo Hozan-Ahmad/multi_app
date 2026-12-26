@@ -85,8 +85,9 @@ class ProgressActivity : Activity() {
         root.addView(grid(2, legend, 12, 10), fullWidth(8))
 
         if (progress.hardTasks(op).isNotEmpty()) {
+            val calm = Profiles.current(this)?.grade?.isMiddleSchool == true
             root.addView(
-                bigButton("Schwierige Aufgaben üben", Ui.color(op), Ui.edge(op), iconRes = R.drawable.ic_again) {
+                bigButton(if (calm) "Schwierige Aufgaben üben" else "Monster zähmen", Ui.color(op), Ui.edge(op), iconRes = if (calm) R.drawable.ic_again else R.drawable.ic_monster) {
                     startActivity(
                         Intent(this, QuizActivity::class.java)
                             .withOp(op)

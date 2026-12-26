@@ -36,6 +36,10 @@ class QuizActivity : Activity() {
     private class Round(val played: List<Task>, val masteryBefore: Map<Fact, Mastery>, val starsBefore: Int, val totalBefore: Int) {
         val session = QuizSession(played)
 
+        /** Neue Herzen und zahme Monster aus dieser Runde. */
+        var hearts = 0
+        val tamed = mutableListOf<Monster>()
+
         /** War das Tagesziel schon vor dieser Runde geschafft? null, solange die Runde noch nicht gezählt ist. */
         var goalBefore: Boolean? = null
 
@@ -64,6 +68,10 @@ class QuizActivity : Activity() {
     private lateinit var counterView: TextView
     private lateinit var taskView: TaskView
     private lateinit var nextButton: View
+    private lateinit var monsterView: LinearLayout
+
+    /** Volksschule: Schwierige Aufgaben sind Monster zum Zähmen. */
+    private val taming get() = mode == MODE_HARD && !calm
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,7 +113,7 @@ class QuizActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         val facts = when (mode) {
             MODE_TABLE -> Tasks.round(op, table)
-            MODE_HARD -> progress.hardTasks(op).shuffled().take(15)
+            MODE_HARD -> if (calm) progress.hardTasks(op).shuffled().take(15) else monsterRound()
             else -> Tasks.mixed(op, 15)
         }
         if (facts.isEmpty()) {
@@ -114,6 +122,13 @@ class QuizActivity : Activity() {
         }
         resumedAt = SystemClock.elapsedRealtime()
         show(Round(facts, masteryNow(facts), if (mode == MODE_TABLE) progress.stars(op, table) else 0, progress.totalStars()))
+    }
+
+    /** Ist die Runde nicht voll mit Monstern, kommen Aufgaben aus Stufen dazu, die das Kind schon geschafft hat. */
+    private fun monsterRound(): List<Task> {
+        val done = (1..op.units).filter { progress.stars(op, it) > 0 }
+        val fillers = done.flatMap { Tasks.round(op, it) }.shuffled() + Tasks.mixed(op, 2 * Monsters.ROUND)
+        return Monsters.round(progress.hardTasks(op), progress::hearts, fillers, progress.hardKeys())
     }
 
     private fun show(r: Round) {
@@ -150,7 +165,8 @@ class QuizActivity : Activity() {
             MODE_HARD -> "Schwierige Aufgaben"
             else -> "Alles gemischt"
         }
-        root.addView(text(title, 22f, Font.TITLE, accent()), fullWidth(14))
+        monsterView = row().apply { gravity = Gravity.CENTER; minimumHeight = dp(60) }
+        root.addView(if (taming) monsterView else text(title, 22f, Font.TITLE, accent()), fullWidth(if (taming) 8 else 14))
 
         taskView = TaskView(this, op) { check(it) }
         root.addView(taskView, fullWidth(0))
@@ -168,8 +184,37 @@ class QuizActivity : Activity() {
         (barFill.layoutParams as LinearLayout.LayoutParams).weight = f
         (barRest.layoutParams as LinearLayout.LayoutParams).weight = 1f - f
         barFill.requestLayout()
+        if (taming) showMonster(task, progress.hearts(task))
         taskView.show(task)
         nextButton.visibility = View.GONE
+    }
+
+    /** Das Monster dieser Aufgabe mit seinen Herzen; Aufgaben dazwischen haben keines. */
+    private fun showMonster(task: Task, hearts: Int) {
+        monsterView.removeAllViews()
+        if (task.key !in progress.hardKeys() && hearts < Monsters.HEARTS) {
+            monsterView.addView(text("Aufgabe zwischendurch", 20f, Font.TITLE, accent()))
+            monsterView.contentDescription = null
+            return
+        }
+        val monster = Monsters.of(task.key)
+        monsterView.contentDescription = "${monster.label}, $hearts von ${Monsters.HEARTS} Herzen"
+        monsterView.addView(icon(if (hearts >= Monsters.HEARTS) monster.tame else monster.wild, 60))
+        monsterView.addView(text(monster.label, 22f, Font.TITLE, accent()), wrap().apply { marginStart = dp(10); marginEnd = dp(10) })
+        repeat(Monsters.HEARTS) { monsterView.addView(icon(if (it < hearts) R.drawable.heart_on else R.drawable.heart_off, 26)) }
+    }
+
+    /** Ein Herz für ein Monster, das gleich beim ersten Versuch gelöst wurde; gibt den Satz dazu zurück. */
+    private fun giveHeart(task: Task): String? {
+        if (!taming || task in session.missedFacts || task.key !in progress.hardKeys()) return null
+        val hearts = progress.addHeart(task)
+        val monster = Monsters.of(task.key)
+        round?.let {
+            it.hearts++
+            if (hearts >= Monsters.HEARTS) it.tamed += monster
+        }
+        showMonster(task, hearts)
+        return Monsters.heartText(monster, hearts)
     }
 
     private fun check(answer: String) {
@@ -179,8 +224,9 @@ class QuizActivity : Activity() {
         if (correct) {
             sounds.playCorrect()
             taskView.mark(true)
-            taskView.showMessage("${TaskView.praise(calm)} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
-            handler.postDelayed({ showQuestion() }, TaskView.readingTime(task))
+            val heart = giveHeart(task)
+            taskView.showMessage("${TaskView.praise(calm)} ${task.solution}" + if (heart == null) "" else "\n$heart", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+            handler.postDelayed({ showQuestion() }, TaskView.readingTime(task) + if (heart == null) 0 else 900)
         } else {
             taskView.mark(false)
             taskView.showMessage("Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
@@ -196,7 +242,7 @@ class QuizActivity : Activity() {
         val missed = session.missedFacts
         // Falsch beantwortete Aufgaben merken; in der Fehler-Runde ohne Fehler gelöste wieder entfernen.
         progress.addHard(missed)
-        if (mode == MODE_HARD) {
+        if (mode == MODE_HARD && calm) { // in der Volksschule entscheiden die Herzen
             val missedKeys = missed.map { it.key }.toSet()
             progress.removeHard(played.filter { it.key !in missedKeys })
         }
@@ -242,7 +288,7 @@ class QuizActivity : Activity() {
 
         val gain = RoundGain.text(
             known = RoundGain.newlyKnown(round.masteryBefore, masteryNow(played)).map { it.question.replace(' ', '\u00A0') }, // „7 × 8“ nie umbrechen
-            hardSolved = if (mode == MODE_HARD) played.size - missed.size else 0,
+            hardSolved = if (mode == MODE_HARD && calm) played.size - missed.size else 0,
             oldStars = if (calm) 0 else round.starsBefore, // in der Mittelschule steht der Rekord in einer eigenen Karte
             newStars = if (mode == MODE_TABLE) stars else 0,
             recovered = missed.size,
@@ -254,12 +300,23 @@ class QuizActivity : Activity() {
             }, fullWidth(18))
         }
 
+        if (taming) Monsters.roundText(round.tamed, round.hearts)?.let { line ->
+            root.addView(card().apply {
+                if (round.tamed.isNotEmpty()) addView(row().apply {
+                    gravity = Gravity.CENTER
+                    round.tamed.distinct().take(4).forEach { addView(icon(it.tame, 72)) }
+                }, fullWidth(0))
+                addView(text(line, 20f, Font.TITLE, Ui.GREEN_EDGE), fullWidth(6))
+            }, fullWidth(18))
+        }
+
         if (missed.isNotEmpty()) {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT).apply {
                     if (op == Op.FRACTIONS || op == Op.PERCENT) setLineSpacing(dp(8).toFloat(), 1f)
                 }, fullWidth(6))
+                if (!calm) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
             }, fullWidth(18))
         }
 
@@ -269,7 +326,7 @@ class QuizActivity : Activity() {
         familyRoundCard()?.let { root.addView(it, fullWidth(18)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore, calm)), fullWidth(20))
 
-        root.addView(
+        if (!taming || progress.hardTasks(op).isNotEmpty()) root.addView(
             bigButton("Nochmal", accent(), accentEdge(), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { startRound() },
             fullWidth(28),
         )

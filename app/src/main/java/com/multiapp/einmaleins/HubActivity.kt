@@ -70,6 +70,7 @@ class HubActivity : Activity() {
         val stickers = if (album.isEmpty()) null else stickerCard(album, album.count { progress.stickers(it.op) > 0 })
         if (!calm && stickers != null) root.addView(stickers, fullWidth(16))
         if (!calm) root.addView(roomCard("Mein Zimmer", Room.coinsText(progress.room().coins)), fullWidth(16))
+        if (!calm) monsterCard(progress, profile.grade)?.let { root.addView(it, fullWidth(16)) }
         familyStatusCard()?.let { root.addView(it, fullWidth(16)) }
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
@@ -128,6 +129,25 @@ class HubActivity : Activity() {
             addView(text("$collected von ${album.size}", 16f, Font.BODY_BOLD, center = false))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
         addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
+    }
+
+    /** Öffnet die Monster; erst da, wenn es ein wildes oder zahmes gibt. */
+    private fun monsterCard(progress: Progress, grade: Grade): LinearLayout? {
+        val wild = progress.wildMonsters(grade).flatMap { it.second }
+        val tame = Monster.entries.filter { progress.tamed(it) > 0 }
+        if (wild.isEmpty() && tame.isEmpty()) return null
+        val line = if (wild.isEmpty()) "${tame.size} von ${Monster.entries.size} gezähmt" else Monsters.wildText(wild.size)
+        return pressable(Ui.WHITE, Ui.LINE, 24) { startActivity(Intent(this, MonstersActivity::class.java)) }.apply {
+            setPadding(dp(16), dp(10), dp(16), dp(16))
+            contentDescription = "Meine Monster, $line. Öffnen"
+            addView(icon(if (wild.isEmpty()) tame.first().tame else Monsters.of(wild.first().key).wild, 52))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text("Meine Monster", 20f, Font.TITLE, center = false))
+                addView(text(line, 16f, Font.BODY_BOLD, center = false))
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+            addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
+        }
     }
 
     /** Gestrichelte Karte für Themen, die es noch nicht gibt. */

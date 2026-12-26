@@ -43,6 +43,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🛏️ Mein Zimmer (Volksschule):** jede Runde bringt Münzen; damit richtet das Kind das Zimmer seines Tiers ein.
 - **🗺️ Abenteuer:** ein Spiel mit eigener Welt für jedes Thema. Das eigene
   Tier läuft mit jeder richtigen Antwort weiter bis ans Ziel, ohne Uhr und ohne Verlieren. Am Ziel gibt es einen Sticker fürs Album.
+- **👾 Monster zähmen (Volksschule):** In jeder schwierigen Aufgabe steckt ein Monster. Mit 3 Herzen aus 3 Runden ist es zahm.
 - **🍎 Schule spielen (Volksschule):** Das Tier zeigt seine Hausübung, das Kind findet und verbessert die Fehler.
 - **🃏 Memory:** Aufgabe und Ergebnis gehören zusammen, z. B. 3 × 4 und 12. Für Malnehmen, Teilen, Plus und Minus und
   die Uhrzeit, mit eigenem Rekord. Ein falsches Paar zählt nicht als Rechenfehler.
