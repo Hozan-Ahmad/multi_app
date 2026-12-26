@@ -56,8 +56,9 @@ class MainActivity : Activity() {
         if (profiles.size < ProfileRules.MAX_PROFILES) cards += newChildCard()
         root.addView(grid(2, cards, 14, 18, cellHeightDp = 170), fullWidth(20))
 
+        if (profiles.size >= 2) root.addView(duelCard(), fullWidth(24))
         if (profiles.isNotEmpty()) {
-            root.addView(familyStatusCard() ?: familyCard("Familien-Ziel", "Zusammen üben und eine Belohnung bekommen"), fullWidth(24))
+            root.addView(familyStatusCard() ?: familyCard("Familien-Ziel", "Zusammen üben und eine Belohnung bekommen"), fullWidth(if (profiles.size >= 2) 14 else 24))
             root.addView(text("Profil löschen: lange auf das Bild drücken.", 15f, color = Ui.MUTED), fullWidth(24))
         }
         root.addView(text("Version ${BuildConfig.VERSION_NAME}", 14f, color = Ui.MUTED), fullWidth(6))
@@ -71,6 +72,18 @@ class MainActivity : Activity() {
         addView(avatar(profile.avatar, 92, profile.outfit).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
         addView(text(profile.name, 22f, Font.TITLE), wrap(8))
         setOnLongClickListener { confirmDelete(profile); true }
+    }
+
+    private fun duelCard() = pressable(Ui.WHITE, Ui.LINE, 24) { startActivity(Intent(this, DuelActivity::class.java)) }.apply {
+        setPadding(dp(16), dp(10), dp(16), dp(16))
+        contentDescription = "Duell. Zu zweit an einem Handy rechnen"
+        addView(icon(R.drawable.ic_duel, 48, Ui.PINK))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Duell", 20f, Font.TITLE, center = false))
+            addView(text("Zu zweit an einem Handy rechnen", 16f, Font.BODY_BOLD, center = false))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
     }
 
     private fun newChildCard() = LinearLayout(this).apply {
