@@ -50,6 +50,15 @@ sealed interface Picture {
     /** Stellenwerttafel für eine sechsstellige Zahl; Spalte [marked] (0 = HT … 5 = E) ist farbig, -1 = keine. */
     data class PlaceTable(val number: Int, val marked: Int = -1) : Picture
 
+    /** Schriftliche Multiplikation [a] × [b] mit einstelligem [b]: Merkzahlen, Rechnung, Strich und Ergebnis. */
+    data class WrittenTimes(val a: Int, val b: Int) : Picture {
+        /** Die Merkzahl über jeder Ziffer von [a], von links nach rechts; 0 = keine. */
+        fun carries(): List<Int> {
+            var carry = 0
+            return "$a".reversed().map { d -> carry.also { carry = (d.digitToInt() * b + carry) / 10 } }.reversed()
+        }
+    }
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -139,6 +148,7 @@ object Topics {
         Topic("teilen-rest", Op.REMAINDER, Grade.VS3, Explanations.REMAINDER),
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("grosse-zahlen", Op.LARGE_NUMBERS, Grade.VS4, Explanations.LARGE_NUMBERS),
+        Topic("schriftlich-mal", Op.WRITTEN_TIMES, Grade.VS4, Explanations.WRITTEN_TIMES),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),

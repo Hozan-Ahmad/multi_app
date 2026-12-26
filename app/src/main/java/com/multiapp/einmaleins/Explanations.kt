@@ -137,6 +137,34 @@ object Explanations {
         tryIt = TryIt("Runde 72\u00A0400 auf Tausender", listOf(0, 1, 2), 0, "Richtig! Rechts daneben steht eine 4, also abrunden.", "Fast! Rechts neben den Tausendern steht die 4. Also abrunden: 72\u00A0000.", labels = listOf("72\u00A0000", "73\u00A0000", "70\u00A0000")),
     )
 
+    val WRITTEN_TIMES = Explanation(
+        steps = listOf(
+            Step(
+                "Von rechts nach links",
+                Picture.WrittenTimes(213, 3),
+                listOf(p("213 × 3 = "), c("639")),
+                "Fang bei den **Einern** an. Dann kommen die Zehner und die Hunderter.",
+                listOf("**Einer:** 3 × 3 = 9", "**Zehner:** 1 × 3 = 3", "**Hunderter:** 2 × 3 = 6"),
+            ),
+            Step(
+                "Mit Übertrag",
+                Picture.WrittenTimes(247, 3),
+                listOf(p("247 × 3 = "), c("741")),
+                "Ist ein Ergebnis größer als 9, merkst du dir die **Zehner**. Zähl sie bei der nächsten Stelle dazu.",
+                listOf("7 × 3 = 21: schreib **1**, merk dir **2**", "4 × 3 = 12, plus 2 ist 14: schreib **4**, merk dir **1**", "2 × 3 = 6, plus 1 ist 7: schreib **7**"),
+            ),
+            Step(
+                "Zwei Stellen: zerlegen",
+                Picture.None,
+                listOf(p("23 × 14 = "), c("322")),
+                "Zerlege die 14 in **10** und **4**. Rechne zweimal und zähl zusammen.",
+                listOf("23 × 10 = **230**", "23 × 4 = **92**", "230 + 92 = **322**"),
+            ),
+        ),
+        merke = listOf("Rechne von rechts nach links.", "Vergiss die Merkzahl nicht.", "Mal 20: erst mal 2, dann eine Null anhängen."),
+        tryIt = TryIt("128 × 2", listOf(246, 256, 2416), 256, "Richtig! 8 × 2 = 16: schreib 6, merk dir 1. Dann 2 × 2 + 1 = 5.", "Fast! 8 × 2 = 16: schreib 6, merk dir 1. Dann 2 × 2 + 1 = 5 und 1 × 2 = 2: 256."),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

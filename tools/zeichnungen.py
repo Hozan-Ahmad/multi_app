@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_written': ['M7,4 L15,12 M15,4 L7,12', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
     'ic_big': ['M5,19 L5,15 M12,19 L12,10.5 M19,19 L19,5'],
     'ic_remainder': ['M5.5,9 L5.5,9.01 M5.5,15 L5.5,15.01', 'M11,18.5 L11,5.5 L15.3,5.5 A3.4,3.4 0 0,1 15.3,12.3 L11,12.3 M15,12.3 L19,18.5'],
     'ic_double': ['M12,7 L12,18', 'M12,12.5 C10,5.5 3.5,3.5 3.5,8 C3.5,11.5 8,12.5 12,12.5 C7.5,12.5 5,15 6.5,17.8 C8.3,20.5 11.5,17 12,12.5', 'M12,12.5 C14,5.5 20.5,3.5 20.5,8 C20.5,11.5 16,12.5 12,12.5 C16.5,12.5 19,15 17.5,17.8 C15.7,20.5 12.5,17 12,12.5'],
@@ -215,6 +216,14 @@ def tree(x, y, k=1.0, c='#5DBB6A', dark='#48A65A'):
 def fir(x, y, k=1.0, c='#3F9A6B'):
     return [fill(rect(x - 2.5 * k, y - 8 * k, 5 * k, 8 * k), '#A9764A'),
             fill(f'M{x},{y - 52 * k} L{x + 13 * k},{y - 30 * k} L{x - 13 * k},{y - 30 * k} Z M{x},{y - 40 * k} L{x + 17 * k},{y - 8 * k} L{x - 17 * k},{y - 8 * k} Z', c)]
+
+
+def snow_fir(x, y, k):  # Tanne mit Schnee auf den Ästen
+    snow = f'M{x},{y - 52 * k} L{x + 6 * k},{y - 42 * k} L{x + 2 * k},{y - 44 * k} L{x - 2 * k},{y - 41 * k} L{x - 6 * k},{y - 42 * k} Z'
+    for a, b, bottom, h in ((13, 9.5, 30, 6), (17, 12.8, 8, 8)):
+        for side in (-1, 1):
+            snow += f' M{x + side * a * k},{y - bottom * k} L{x + side * b * k},{y - (bottom + h) * k} L{x + side * (b - 3) * k},{y - bottom * k} Z'
+    return fir(x, y, k, '#3C8C74') + [fill(snow, W)]
 
 
 def cloud(x, y, k=1.0): return fill(' '.join([circle(x, y, 7 * k), circle(x + 9 * k, y - 4 * k, 9 * k), circle(x + 19 * k, y, 7 * k), f'M{x},{y} v{7 * k} h{19 * k} v{-7 * k} Z']), W)  # gleiche Drehrichtung wie die Kreise, sonst entstehen Löcher
@@ -436,6 +445,16 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_winter': [fill(rect(0, 0, 360, 120), '#CFE3F8'), fill(circle(318, 20, 10), '#FFF3C4'), cloud(56, 18, .9), cloud(214, 16, .8),
+                     fill('M88,84 L136,26 L168,62 L190,40 L232,84 Z', '#9DB4DA'), fill('M136,26 L118,48 L127,45 L134,52 L142,45 L153,45 Z M190,40 L177,52 L185,51 L191,57 L197,51 L201,51 Z', W),
+                     fill('M0,66 Q50,50 110,66 Q190,54 250,68 Q310,54 360,64 V120 H0 Z', '#E6F0FC'), fill(rect(0, 84, 360, 36), '#F6FAFF')]
+                    + snow_fir(22, 86, .85) + snow_fir(62, 84, .7) + snow_fir(204, 85, .8) + snow_fir(262, 86, .9)
+                    # Iglu
+                    + [box('M112,86 A25,25 0 0,1 162,86 Z', W, '#8FB4DC', 1.6), line('M115,75 H159 M122,66 H152 M137,61 V66 M128,66 V75 M146,66 V75 M121,75 V86 M153,75 V86', '#A9C6E8', 1.3),
+                       box('M128,86 V80 A9,9 0 0,1 146,80 V86 Z', '#4C6FA8', '#8FB4DC', 1.6)]
+                    # Schneeflocken
+                    + [fill(' '.join(circle(x, y, r) for x, y, r in ((12, 34, 1.6), (40, 48, 1.3), (92, 30, 1.7), (108, 52, 1.3), (164, 16, 1.6), (178, 32, 1.3), (238, 40, 1.7), (252, 24, 1.3), (284, 44, 1.6), (300, 12, 1.3), (344, 40, 1.7))), W)]
+                    + way,
     'world_dino': [fill(rect(0, 0, 360, 120), '#FFDCC8'), fill(circle(30, 22, 11), '#FFF3C4')]
                   # Vulkan mit Rauch
                   + [fill(' '.join(circle(x, y, r) for x, y, r in ((168, 16, 6), (176, 11, 8), (187, 8, 6), (163, 23, 4))), '#CDBFC9'),
@@ -516,6 +535,11 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_snowman': [line('M17,36 L5,26 M8,28.5 L4,30 M47,36 L59,26 M56,28.5 L60,30', '#7B4F2C', 2.6),
+                     box(circle(32, 47, 15), W, '#7F9CC9', 2), box(circle(32, 25, 11), W, '#7F9CC9', 2),
+                     fill(circle(28, 23, 1.7) + ' ' + circle(36, 23, 1.7), INK), fill('M32,25 L42,27.5 L32,29 Z', '#F28C28'), line('M27.5,30 Q32,33 36,31', INK, 1.6),
+                     fill(circle(32, 46, 1.7) + ' ' + circle(32, 53, 1.7), INK), line('M23,35.5 Q32,40 41,35.5', '#D6336C', 4.6), line('M39,37 L42,46', '#D6336C', 4.6),
+                     fill(rect(24, 3, 16, 11), '#2B2F74'), fill(rect(24, 10, 16, 3.4), '#D6336C'), line('M19.5,14.5 H44.5', '#2B2F74', 3.4)],
     'goal_dino': [fill('M27,28 l1,-6 l5,5 l3,-5 l4,6 l5,-3 l2,7 l6,-1 l0,7 Z M22,14 l6,-1 l-3,5 l5,1 l-4,5 Z', '#F28C28'),
                   box('M24,46 Q15,34 14,21 Q7,22 4,17 Q2,8 12,6 Q23,5 24,16 Q25,27 36,29 Q52,29 56,43 Q58,51 63,51 Q58,59 50,54 V61 H41 V55 H34 V61 H25 Z', '#7C6BD6', '#4B3C9E', 2),
                   fill('M26,45 Q36,51 48,49 L48,53 H27 Z', '#B4A8F0'), fill(circle(40, 37, 2.6) + ' ' + circle(47, 42, 2) + ' ' + circle(33, 39, 1.8) + ' ' + circle(20, 27, 1.5), '#5A49B8'),
@@ -626,7 +650,8 @@ if '--welten' in sys.argv:
                                         ('world_jungle', 'goal_croc', 'Zahlen vergleichen: Dschungel', 'Krokodil'),
                                         ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling'),
                                         ('world_fair', 'goal_wheel', 'Teilen mit Rest: Jahrmarkt', 'Riesenrad'),
-                                        ('world_dino', 'goal_dino', 'Zahlen bis 1 Million: Dinosaurierland', 'Dinosaurier')]:
+                                        ('world_dino', 'goal_dino', 'Zahlen bis 1 Million: Dinosaurierland', 'Dinosaurier'),
+                                        ('world_winter', 'goal_snowman', 'Schriftlich multiplizieren: Winterland', 'Schneemann')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
