@@ -4,21 +4,36 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import android.text.style.ReplacementSpan
 import kotlin.math.roundToInt
 
 private val FRACTION = Regex("(\\d+|\\?)/(\\d+)")
 
-/** Zeigt jedes „3/8“ im Text als richtigen Bruch mit Bruchstrich; auf Wunsch mit farbigem Zähler. */
+/** Römische Zahlen ab zwei Zeichen, z. B. „XIV“. */
+internal val ROMAN_NUMBER = Regex("\\b[IVXLC]{2,}\\b")
+
+/**
+ * Zeigt jedes „3/8“ im Text als richtigen Bruch mit Bruchstrich; auf Wunsch mit farbigem Zähler.
+ * Römische Zahlen bekommen Abstand zwischen den Zeichen, sonst sieht „IV“ in Fredoka wie ein „N“ aus.
+ */
 fun fractions(text: CharSequence, numerator: Int? = null): CharSequence {
     val found = FRACTION.findAll(text).toList()
-    if (found.isEmpty()) return text
+    val romans = ROMAN_NUMBER.findAll(text).toList()
+    if (found.isEmpty() && romans.isEmpty()) return text
     return SpannableStringBuilder(text).apply {
         for (m in found) {
             val (n, d) = m.destructured
             setSpan(FractionSpan(n, d, numerator), m.range.first, m.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+        for (m in romans) setSpan(SpacedSpan(), m.range.first, m.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
+}
+
+private class SpacedSpan : MetricAffectingSpan() {
+    override fun updateDrawState(tp: TextPaint) { tp.letterSpacing = 0.14f }
+    override fun updateMeasureState(tp: TextPaint) { tp.letterSpacing = 0.14f }
 }
 
 /** Zeichnet Zähler, Bruchstrich und Nenner übereinander. Vorlesen und Kopieren sehen weiter „3/8“. */

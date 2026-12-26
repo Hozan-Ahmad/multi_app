@@ -37,9 +37,9 @@ class WorldsTest {
         assertEquals(listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES), Worlds.album(Grade.VS1) { 0 }.map { it.op })
         val all = listOf(Op.PLUS_MINUS, Op.COMPARE, Op.DOUBLES, Op.SHAPES, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS, Op.CALENDAR)
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS, Worlds.album(Grade.VS3) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.VS4) { 0 }.map { it.op })
-        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.MS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN, Worlds.album(Grade.VS3) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.VS4) { 0 }.map { it.op })
+        assertEquals(all + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test

@@ -248,6 +248,33 @@ object Explanations {
         tryIt = TryIt("60 dag + ? dag = 1 kg", listOf(30, 40, 940), 40, "Richtig! 60 dag + 40 dag = 100 dag = 1 kg", "Fast! 1 kg hat 100 dag. Von 60 bis 100 fehlen 40."),
     )
 
+    val ROMAN = Explanation(
+        steps = listOf(
+            Step(
+                "Fünf Zeichen",
+                Picture.Cards(listOf("I" to "1", "V" to "5", "X" to "10", "L" to "50", "C" to "100")),
+                emptyList(),
+                "Die Römer hatten keine Ziffern wie wir. Sie schrieben Zahlen mit **Buchstaben**.",
+                listOf("Du findest sie auf **Uhren** und an alten Häusern"),
+            ),
+            Step(
+                "Zusammenzählen",
+                Picture.Cards(listOf("X" to "10", "V" to "5", "I" to "1", "I" to "1")),
+                listOf(p("XVII = "), c("17")),
+                "Steht das größere Zeichen **vorne**, zählst du alles zusammen: 10\u00A0+\u00A05\u00A0+\u00A01\u00A0+\u00A01\u00A0=\u00A017.",
+            ),
+            Step(
+                "Kleiner vor größer: abziehen",
+                Picture.Cards(listOf("I" to "1", "V" to "5")),
+                listOf(p("IV = 5 − 1 = "), c("4")),
+                "Vier gleiche Zeichen gibt es nicht. Darum steht das **I vor dem V**: eins weniger als 5.",
+                listOf("**IX** ist 9: eins weniger als 10", "**XL** ist 40: zehn weniger als 50"),
+            ),
+        ),
+        merke = listOf("I\u00A0=\u00A01, V\u00A0=\u00A05, X\u00A0=\u00A010, L\u00A0=\u00A050, C\u00A0=\u00A0100.", "Größeres Zeichen vorne: zusammenzählen.", "Kleineres Zeichen vorne: abziehen."),
+        tryIt = TryIt("Welche Zahl ist XIV?", listOf(14, 16, 15), 14, "Richtig! X ist 10 und IV ist 4, zusammen 14.", "Fast! X ist 10. Bei IV steht das I vorne, das ist 4. Zusammen 14."),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

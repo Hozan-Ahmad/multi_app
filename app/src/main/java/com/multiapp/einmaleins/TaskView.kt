@@ -114,7 +114,7 @@ class TaskView(
             !op.isSchool -> 58f
             op == Op.FRACTIONS && task.question.length <= 17 -> 46f
             task.question.length <= 9 -> 52f
-            task.question.length <= 17 -> 36f
+            task.question.length <= (if (op == Op.ROMAN) 14 else 17) -> 36f // römische Zahlen laufen breiter
             (op == Op.PERCENT || (op == Op.METERS || op == Op.WEIGHTS) && task.choices?.contains("=") != false) && task.question.length <= 24 -> 29f
             else -> 24f
         }

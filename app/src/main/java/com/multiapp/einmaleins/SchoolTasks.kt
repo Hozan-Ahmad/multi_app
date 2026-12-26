@@ -118,6 +118,7 @@ object SchoolTasks {
             Op.WEIGHTS -> weights(level, r)
             Op.SHAPES -> shapes(level, r)
             Op.CALENDAR -> calendar(level, r)
+            Op.ROMAN -> romans(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -147,6 +148,7 @@ object SchoolTasks {
         Op.WEIGHTS -> 23
         Op.SHAPES -> 24
         Op.CALENDAR -> 25
+        Op.ROMAN -> 26
         else -> 16
     }
 
@@ -551,6 +553,60 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private val ROMAN_PARTS = listOf(100 to "C", 90 to "XC", 50 to "L", 40 to "XL", 10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I")
+
+    /** Die Teile einer römischen Zahl von links nach rechts, z. B. 14 = X und IV. */
+    private fun romanParts(n: Int): List<Pair<Int, String>> {
+        var rest = n
+        return ROMAN_PARTS.flatMap { part -> List(rest / part.first) { part }.also { rest %= part.first } }
+    }
+
+    fun roman(n: Int): String = romanParts(n).joinToString("") { it.second }
+
+    private fun romans(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun sum(n: Int) = romanParts(n).joinToString(" + ") { "${it.first}" }
+        fun because(n: Int) = if (romanParts(n).size > 1) nb("${roman(n)} = ${sum(n)} = $n") else nb("${roman(n)} = $n")
+        return when (level) {
+            1, 2, 3 -> {
+                val n = when (level) { 1 -> r.nextInt(1, 13); 2 -> r.nextInt(1, 40); else -> r.nextInt(40, 101) }
+                val pair = romanParts(n).firstOrNull { it.second.length == 2 }
+                Draft(
+                    "Welche Zahl ist ${roman(n)}?", "$n",
+                    if (pair != null) "Schau auf ${pair.second}: Das kleinere Zeichen steht vorne. Zieh es ab, das sind ${pair.first}."
+                    else if (level == 3) "Zähl die Zeichen zusammen: L ist 50, X ist 10, V ist 5, I ist 1." else "Zähl die Zeichen zusammen: X ist 10, V ist 5, I ist 1.",
+                    because(n),
+                )
+            }
+            4 -> {
+                val n = r.nextInt(3, 40)
+                // Typische Fehler: vier gleiche Zeichen, vertauschte Reihenfolge, um eins daneben.
+                val plain = roman(n).replace("IX", "VIIII").replace("IV", "IIII")
+                val turned = if ("IX" in roman(n)) roman(n).replace("IX", "XI") else if ("IV" in roman(n)) roman(n).replace("IV", "VI") else roman(n + 2)
+                val wrong = listOf(plain, turned, roman(n + 1), roman(n - 1)).distinct().filter { it != roman(n) }.take(2)
+                Draft(
+                    "Wie schreibt man $n mit römischen Zeichen?", roman(n),
+                    if (n % 10 == 4 || n % 10 == 9) "Vier gleiche Zeichen gibt es nicht. Stell das I vor das größere Zeichen." else "Beginn mit dem größten Zeichen: X ist 10, V ist 5, I ist 1.",
+                    because(n), (wrong + roman(n)).shuffled(r),
+                )
+            }
+            5 -> {
+                val a = r.nextInt(1, 40)
+                val b = if (r.nextInt(6) == 0) a else generateSequence { (a + r.nextInt(-6, 7)).coerceIn(1, 39) }.first { it != a }
+                Draft(
+                    "${roman(a)}  ?  ${roman(b)}", sign(a, b), "Schreib beide als normale Zahl. Links steht $a.",
+                    nb("${roman(a)} ${sign(a, b)} ${roman(b)}") + ", denn " + nb("$a ${sign(a, b)} $b"), SIGNS,
+                )
+            }
+            else -> {
+                val a = r.nextInt(2, 31); val plus = r.nextBoolean()
+                val b = if (plus) r.nextInt(1, 21) else r.nextInt(1, a)
+                val s = if (plus) "+" else "−"; val result = if (plus) a + b else a - b
+                Draft("${roman(a)} $s ${roman(b)} = ?", "$result", "Rechne mit normalen Zahlen: ${roman(a)} ist $a und ${roman(b)} ist $b.", nb("$a $s $b = $result"))
             }
         }
     }
