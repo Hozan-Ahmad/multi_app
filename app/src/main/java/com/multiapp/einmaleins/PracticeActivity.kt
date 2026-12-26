@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.bar
 import com.multiapp.einmaleins.Ui.bigButton
+import com.multiapp.einmaleins.Ui.card
 import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
@@ -48,6 +49,7 @@ class PracticeActivity : Activity() {
         }, fullWidth(22))
         // In der Mittelschule sind die Spiele ein Zusatz und stehen unter den Stufen.
         val calm = Profiles.current(this)?.grade?.isMiddleSchool == true
+        if (calm) root.addView(rankCard(op, progress), fullWidth(18))
         fun games() {
             Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
             if (op in MemoryTasks.OPS) root.addView(memoryCard(op, progress.memoryRecord(op)), fullWidth(14))
@@ -105,6 +107,23 @@ class PracticeActivity : Activity() {
         }
 
         setContentView(screen(root))
+    }
+
+    /** Alle Abzeichen, die erreichten in Farbe, und was zum nächsten fehlt. */
+    private fun rankCard(op: Op, progress: Progress): LinearLayout = card().apply {
+        val rank = progress.rank(op)
+        val title = if (rank == null) "Noch kein Rang" else "Rang: ${rank.label}"
+        val next = Rank.nextText(progress.totalStars(op), op.maxStars, progress.mixBest(op))
+        contentDescription = "$title. $next"
+        addView(text(title, 20f, Font.TITLE), fullWidth(0))
+        addView(row().apply {
+            gravity = Gravity.CENTER
+            Rank.entries.forEach { r ->
+                val size = dp(if (r == rank) 54 else 40)
+                addView(icon(r.picture, 40).apply { if (rank == null || r > rank) alpha = 0.25f }, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(5); marginEnd = dp(5) })
+            }
+        }, fullWidth(10))
+        addView(text(next, 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(8))
     }
 
     /** 10 Reihen (1 bis 10); ein Tipp öffnet die Reihe zum Ansehen. */

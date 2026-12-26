@@ -2,7 +2,7 @@
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
 Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
-mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster.
+mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster, mit --raenge datei.html die Ränge.
 """
 import math, os, sys
 
@@ -1125,4 +1125,21 @@ if '--monster' in sys.argv:
         f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:12px;background:#fff}svg{width:150px;margin:6px}</style>' + '<br>'.join(
             ''.join(f'<svg viewBox="0 0 64 64">{svg_paths(monster(n, t))}</svg>' for n in MONSTERS) for t in (False, True)) + f'<br><svg viewBox="0 0 24 24">{svg_paths([box(heart(12, 12.5, 1.05), "#E8385C", "#A51C3C", 1.4)])}</svg>')
 
-print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')
+# --- Ränge: Abzeichen mit 1 bis 4 Winkeln, damit man sie auch ohne Farbe unterscheidet; Diamant ist ein Edelstein ---
+def medal(c, light, dark, n):
+    top = 32 - 4 * (n - 1)
+    return [box('M32,3 L57,17 V47 L32,61 L7,47 V17 Z', c, dark, 3), fill('M32,8.500 L52,20 V32 L12,32 V20 Z', light)] + [line(f'M20,{top + 8 * i + 4:.1f} L32,{top + 8 * i - 4:.1f} L44,{top + 8 * i + 4:.1f}', dark, 4.4) for i in range(n)]
+
+
+ranks = {
+    'rank_bronze': medal('#CC8449', '#E3A673', '#74421D', 1), 'rank_silver': medal('#BCC6D8', '#DDE4EF', '#56627A', 2),
+    'rank_gold': medal('#F9BE2E', '#FFDC7A', '#8F5D00', 3), 'rank_platinum': medal('#6CC7C0', '#A9E4DF', '#1F625E', 4),
+    'rank_diamond': [box('M17,8 H47 L61,25 L32,59 L3,25 Z', '#57AEFF', '#1D4FA8', 3), fill('M17,9.500 H47 L43,25 H21 Z', '#CBE8FF'), fill('M21,25 H43 L32,56 Z', '#8CCBFF'), line('M5,25 H59 M17,9 L21,25 L32,57 L43,25 L47,9 M21,25 L32,9 L43,25', '#1D4FA8', 1.8)],
+}
+for name, parts in ranks.items(): write(name, 64, parts)
+
+if '--raenge' in sys.argv:
+    with open(sys.argv[sys.argv.index('--raenge') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><style>body{margin:12px;background:#fff}svg{width:150px;margin:8px}</style>' + ''.join(f'<svg viewBox="0 0 64 64">{svg_paths(p)}</svg>' for p in ranks.values()))
+
+print('geschrieben:', len(ranks) + 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')

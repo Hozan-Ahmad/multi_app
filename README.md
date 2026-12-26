@@ -51,6 +51,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **📊 Fortschritts-Tafel:** alle Aufgaben als 10×10-Tafel – grün = sitzt (3× hintereinander richtig), gelb = wackelt noch, rot = schwierig, grau = noch nicht geübt.
 - **📅 Schularbeit-Trainer (Mittelschule):** Datum und Themen eintragen; die App zeigt, was heute dran ist und wie weit man ist.
 - **📈 Eigener Rekord (Mittelschule):** Jede Stufe zeigt die letzten Runden und den Rekord; eine Uhr gibt es nur auf Wunsch.
+- **💎 Ränge (Mittelschule):** Jedes Thema hat einen Rang von Bronze bis Diamant und zeigt, was zum nächsten fehlt.
 - **🎒 Ruhigeres Aussehen (Mittelschule):** Schularbeit zuerst, sachliche Texte, Sticker und Kleiderschrank unten unter „Extras“.
 - **🎯 Tagesziel & 🔥 Serie:** 2 Runden pro Tag; die Serie zählt die Tage, an denen das Ziel geschafft wurde.
   Ein Pausentag pro Woche ist erlaubt: Wer nur einen Tag verpasst, behält seine Serie.

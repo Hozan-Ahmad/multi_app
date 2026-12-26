@@ -54,7 +54,7 @@ class MonstersActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             addView(text(op.title, 20f, Font.TITLE, Ui.color(op), center = false))
             addView(text(Monsters.wildText(tasks.size), 16f, Font.BODY_BOLD, center = false))
-            addView(row().apply { tasks.take(5).forEach { addView(icon(Monsters.of(it.key).wild, 44), wrap().apply { marginEnd = dp(4) }) } }, wrap(6))
+            addView(row().apply { tasks.take(5).forEach { addView(icon(Monsters.of(it.key).wild, 44), LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(4) }) } }, wrap(6))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
     }
