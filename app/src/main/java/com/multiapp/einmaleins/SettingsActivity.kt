@@ -43,6 +43,14 @@ class SettingsActivity : Activity() {
             render(profile)
         }, fullWidth(26))
 
+        // Von selbst liest die App nur, wenn der Ton an ist; der Lautsprecher in der Aufgabe geht immer.
+        if (!profile.grade.isMiddleSchool && progress.soundOn) {
+            root.addView(switchRow(R.drawable.ic_speak, if (progress.readAloud) "Jede Aufgabe wird vorgelesen" else "Jede Aufgabe vorlesen", progress.readAloud) {
+                progress.readAloud = !progress.readAloud
+                render(profile)
+            }, fullWidth(20))
+        }
+
         if (profile.grade.isMiddleSchool) {
             root.addView(switchRow(R.drawable.ic_clock, if (progress.timeOn) "Zeit messen ist an" else "Zeit messen ist aus", progress.timeOn) {
                 progress.timeOn = !progress.timeOn
