@@ -41,6 +41,14 @@
             android:name=".QuizActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".AdventureActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".StickersActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ProgressActivity"
             android:screenOrientation="portrait" />
         <activity

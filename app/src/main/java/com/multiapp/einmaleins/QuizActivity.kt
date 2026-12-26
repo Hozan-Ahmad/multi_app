@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.multiapp.einmaleins.Ui.Font
@@ -18,13 +17,10 @@ import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.goalCard
-import com.multiapp.einmaleins.Ui.grid
 import com.multiapp.einmaleins.Ui.icon
 import com.multiapp.einmaleins.Ui.iconButton
 import com.multiapp.einmaleins.Ui.itemPicture
 import com.multiapp.einmaleins.Ui.op
-import com.multiapp.einmaleins.Ui.outlined
-import com.multiapp.einmaleins.Ui.pressable
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 import com.multiapp.einmaleins.Ui.screen
@@ -50,20 +46,12 @@ class QuizActivity : Activity() {
     private var mode = MODE_TABLE
     private var table = 0
     private var op = Op.MULTIPLY
-    private var input = ""
-    private var locked = false
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var barFill: View
     private lateinit var barRest: View
     private lateinit var counterView: TextView
-    private lateinit var questionView: TextView
-    private lateinit var pictureBox: FrameLayout
-    private lateinit var answerView: TextView
-    private lateinit var tipButton: View
-    private lateinit var messageView: TextView
-    private lateinit var keypad: View
-    private lateinit var choiceBox: LinearLayout
+    private lateinit var taskView: TaskView
     private lateinit var nextButton: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,59 +129,8 @@ class QuizActivity : Activity() {
         }
         root.addView(text(title, 22f, Font.TITLE, accent()), fullWidth(14))
 
-        questionView = text("", 58f, Font.TITLE_BOLD)
-        answerView = text("", 44f, Font.TITLE_BOLD)
-        root.addView(card(30).apply {
-            setPadding(dp(16), dp(20), dp(16), dp(25))
-            addView(questionView, fullWidth(0))
-            pictureBox = FrameLayout(context)
-            addView(pictureBox, fullWidth(0))
-            addView(answerView, LinearLayout.LayoutParams(dp(if (op.isSchool) 230 else 150), dp(if (op.isSchool) 64 else 76)).apply { topMargin = dp(12) })
-        }, fullWidth(14))
-
-        tipButton = pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 18) {
-            if (!locked) session.current?.let { showMessage(it.hint(), Ui.HINT_BG, Ui.INK) }
-        }.apply {
-            setPadding(dp(22), dp(8), dp(22), dp(14))
-            addView(icon(R.drawable.ic_bulb, 26, Ui.INK))
-            addView(text("Tipp", 19f, Font.TITLE), wrap().apply { marginStart = dp(10) })
-        }
-        messageView = text("", 18f, Font.BODY_BOLD).apply { setPadding(dp(16), dp(14), dp(16), dp(14)) }
-        root.addView(FrameLayout(this).apply {
-            minimumHeight = dp(if (op.isSchool) 70 else 92)
-            addView(tipButton, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(58), Gravity.CENTER))
-            addView(messageView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        }, fullWidth(12))
-
-        // Mit Komma: 4 Spalten und „Fertig“ breit darunter – so bleibt über der Tastatur Platz für Zeichnungen.
-        val names = if (op.isSchool) listOf("1", "2", "3", "⌫", "4", "5", "6", if (op.hasMinus) "−" else ",", "7", "8", "9", "0")
-        else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
-        val keys = names.map { key ->
-            when (key) {
-                "⌫" -> pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey(key) }.apply {
-                    contentDescription = "Löschen"
-                    addView(icon(R.drawable.ic_back, 30, Ui.INK))
-                }
-                "✓" -> doneButton()
-                else -> pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
-                    setPadding(0, 0, 0, dp(6))
-                    if (key == ",") {
-                        contentDescription = "Komma"
-                        if (!op.hasComma) visibility = View.INVISIBLE
-                    }
-                    if (key == "−") contentDescription = "Minus"
-                    addView(text(key, 30f, Font.TITLE))
-                }
-            }
-        }
-        keypad = if (op.isSchool) LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(grid(4, keys, 10, 8, cellHeightDp = 60), fullWidth(0))
-            addView(doneButton(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(62)).apply { topMargin = dp(10) })
-        } else grid(3, keys, 12, 12, cellHeightDp = 68)
-        root.addView(keypad, fullWidth(12))
-        choiceBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(choiceBox, fullWidth(12))
+        taskView = TaskView(this, op) { check(it) }
+        root.addView(taskView, fullWidth(0))
 
         nextButton = bigButton("Weiter", accent(), accentEdge(), heightDp = 72, sizeSp = 24f) { showQuestion() }
         root.addView(nextButton, fullWidth(12))
@@ -201,103 +138,30 @@ class QuizActivity : Activity() {
         setContentView(screen(root))
     }
 
-    private fun doneButton() = pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey("✓") }.apply {
-        setPadding(0, 0, 0, dp(6))
-        addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
-    }
-
-    /** Antworten zum Antippen: kurze nebeneinander, lange untereinander. */
-    private fun showChoices(choices: List<String>) {
-        choiceBox.removeAllViews()
-        val short = choices.all { it.length <= 4 || '/' in it || ':' in it }
-        val buttons = choices.map { choice ->
-            pressable(Ui.WHITE, Ui.LINE, 20) { if (!locked) check(choice) }.apply {
-                contentDescription = when (choice) { "<" -> "kleiner als"; ">" -> "größer als"; "=" -> "gleich"; else -> choice }
-                addView(text(fractions(choice), if (choices.all { it.length <= 2 || '/' in it }) 36f else if (short) 26f else 22f, Font.TITLE))
-            }
-        }
-        choiceBox.addView(grid(if (short) choices.size else 1, buttons, 12, 10, cellHeightDp = if (short) 88 else 70), fullWidth(0))
-    }
-
-    private fun showMessage(message: String, bg: Int, fg: Int) {
-        tipButton.visibility = View.GONE
-        messageView.visibility = View.VISIBLE
-        messageView.text = fractions(message)
-        messageView.setTextColor(fg)
-        messageView.background = rounded(bg, 20)
-    }
-
-    private fun setAnswerBox(border: Int, fill: Int) {
-        answerView.background = outlined(fill, border, 4, 20)
-    }
-
     private fun showQuestion() {
         val task = session.current ?: return showResult()
-        input = ""
-        locked = false
         counterView.text = "${session.solved} von ${session.total}"
         val f = session.solved.toFloat() / session.total
         (barFill.layoutParams as LinearLayout.LayoutParams).weight = f
         (barRest.layoutParams as LinearLayout.LayoutParams).weight = 1f - f
         barFill.requestLayout()
-        questionView.text = fractions(task.question)
-        questionView.textSize = when {
-            op == Op.PLUS_MINUS_1000 -> 48f
-            !op.isSchool -> 58f
-            op == Op.FRACTIONS && task.question.length <= 17 -> 46f
-            task.question.length <= 9 -> 52f
-            task.question.length <= 17 -> 36f
-            (op == Op.PERCENT || op == Op.METERS && task.choices?.contains("=") != false) && task.question.length <= 24 -> 29f
-            else -> 24f
-        }
-        pictureBox.removeAllViews()
-        if (task.picture != Picture.None) {
-            pictureBox.addView(PictureView(this, task.picture, accent()).apply { setPadding(0, dp(12), 0, 0) })
-        }
-        val choices = task.choices
-        choiceBox.visibility = if (choices != null) View.VISIBLE else View.GONE
-        if (choices != null) showChoices(choices)
-        answerView.visibility = if (choices != null) View.GONE else View.VISIBLE
-        answerView.text = ""
-        answerView.setTextColor(Ui.INK)
-        setAnswerBox(Ui.DASH, 0xFFF6F9FF.toInt())
-        tipButton.visibility = View.VISIBLE
-        messageView.visibility = View.GONE
-        keypad.visibility = if (choices != null) View.GONE else View.VISIBLE
+        taskView.show(task)
         nextButton.visibility = View.GONE
-    }
-
-    private fun onKey(key: String) {
-        if (locked) return
-        when (key) {
-            "⌫" -> input = input.dropLast(1)
-            "✓" -> {
-                if (input.any { it.isDigit() }) check(input)
-                return
-            }
-            "−" -> input = SchoolTask.toggleMinus(input)
-            "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
-            else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
-        }
-        answerView.text = input
     }
 
     private fun check(answer: String) {
         val task = session.current ?: return
-        locked = true
         val correct = session.answer(answer)
         if (task is Fact) progress.record(task, correct)
         if (correct) {
             sounds.playCorrect()
-            setAnswerBox(Ui.GREEN, Ui.GREEN_LIGHT)
-            showMessage("${PRAISE.random()} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
-            // Längere Lösungen mit Begründung brauchen mehr Zeit zum Lesen.
-            handler.postDelayed({ showQuestion() }, if (task.solution.length > 30) 2600 else 1100)
+            taskView.mark(true)
+            taskView.showMessage("${TaskView.praise()} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+            handler.postDelayed({ showQuestion() }, TaskView.readingTime(task))
         } else {
-            setAnswerBox(Ui.ORANGE, Ui.ORANGE_LIGHT)
-            showMessage("Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
-            keypad.visibility = View.GONE
-            choiceBox.visibility = View.GONE
+            taskView.mark(false)
+            taskView.showMessage("Fast! Richtig ist ${task.solution}.\nDiese Aufgabe kommt gleich nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            taskView.hideInput()
             nextButton.visibility = View.VISIBLE
         }
     }
@@ -358,12 +222,7 @@ class QuizActivity : Activity() {
 
         Profiles.current(this)?.let { root.addView(wardrobeCard(it.grade, round.totalBefore), fullWidth(18)) }
 
-        val goalLine = when {
-            !goalBefore && goal.goalReached(today) -> goal.line(today)
-            !goal.goalReached(today) -> "Noch ${DailyGoal.GOAL - goal.roundsOn(today)} Runde bis zum Tagesziel!"
-            else -> "Tagesziel heute schon geschafft – super fleißig!"
-        }
-        root.addView(goalCard(goal.roundsOn(today), goalLine), fullWidth(20))
+        root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, goalBefore)), fullWidth(20))
 
         root.addView(
             bigButton("Nochmal", accent(), accentEdge(), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { startRound() },
@@ -402,10 +261,5 @@ class QuizActivity : Activity() {
         const val MODE_TABLE = "table"
         const val MODE_MIX = "mix"
         const val MODE_HARD = "hard"
-
-        /** Längste Eingabe bei Kommazahlen. */
-        private const val MAX_DECIMAL = 8
-
-        private val PRAISE = listOf("Super!", "Richtig!", "Toll gemacht!", "Klasse!", "Genau!", "Prima!")
     }
 }

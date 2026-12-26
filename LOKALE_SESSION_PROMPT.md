@@ -9,7 +9,7 @@ Ich möchte an meiner Android-App „Einmaleins-Held“ lokal auf diesem PC weit
 - Paketname: `com.multiapp.einmaleins`
 - Tests: `./gradlew test` (JUnit in `app/src/test`)
 - Jede Version (debug und release) wird mit `app/einmaleins.keystore` signiert. Nur so lassen sich Updates über die installierte App installieren.
-- Automatische Updates: Bei jedem Push auf `main` baut GitHub Actions (`.github/workflows/build.yml`) die App und veröffentlicht ein Release `v<Laufnummer>` mit `einmaleins-held.apk`. Die App prüft beim Start das neueste Release und bietet das Update an. Die Versionsnummer (versionCode) kommt aus der Umgebungsvariable `VERSION_CODE`. Fehlt sie, ist sie 1.
+- Automatische Updates: Jeder Pull Request und jeder Push auf `main` wird von GitHub Actions (`.github/workflows/build.yml`) nur getestet und gebaut. Erst der Knopf „Run workflow“ (Actions → APK bauen, Branch `main`) veröffentlicht ein Release `v<Laufnummer>` mit `einmaleins-held.apk`. Die App prüft beim Start das neueste Release und bietet das Update an. Die Versionsnummer (versionCode) kommt aus der Umgebungsvariable `VERSION_CODE`. Fehlt sie, ist sie 1.
 
 ## Bitte einrichten
 
@@ -28,7 +28,7 @@ Stelle zuerst fest, welches Betriebssystem dieser PC hat, und prüfe, was schon 
 - **Die App nie deinstallieren** und nie `adb uninstall` oder `pm clear` benutzen. Dabei würden die Sterne und der Fortschritt meiner Kinder gelöscht. Immer `adb install -r` verwenden.
 - Den Signierschlüssel `app/einmaleins.keystore` nicht ändern oder neu erzeugen. Sonst funktionieren die Updates auf dem Handy nicht mehr.
 - Die Dateinamen der gespeicherten Daten (`progress`, `progress_<id>`, `profiles`) und den Namen `MainActivity` (das ist der Startbildschirm) nicht ändern. Sonst gehen Fortschritt oder das App-Symbol verloren.
-- Änderungen auf einem eigenen Branch machen, danach `./gradlew test` ausführen, die App aufs Handy installieren, damit ich sie ausprobieren kann, und dann einen Pull Request auf GitHub öffnen. Erst wenn ich „übernehmen“ sage, in `main` mergen. Dann veröffentlicht GitHub das Update automatisch für alle Geräte.
+- Änderungen auf einem eigenen Branch machen, danach `./gradlew test` ausführen, die App aufs Handy installieren, damit ich sie ausprobieren kann, und dann einen Pull Request auf GitHub öffnen. Erst wenn ich „übernehmen“ sage, in `main` mergen. Ein Update für alle Geräte veröffentlicht GitHub erst, wenn der Knopf „Run workflow“ auf `main` gedrückt wird. Das nur tun, wenn ich es ausdrücklich sage.
 - Keine neuen Bibliotheken, keine Werbung, keine zusätzlichen Berechtigungen ohne meine Zustimmung.
 - Lege nach der Einrichtung eine Datei `CLAUDE.md` im Projekt an, mit den wichtigsten Punkten von oben (Projekt, Befehle, Regeln). Frag mich vorher und lade sie über einen Pull Request hoch.
 

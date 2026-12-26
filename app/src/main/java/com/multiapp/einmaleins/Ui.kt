@@ -289,6 +289,14 @@ object Ui {
             if (item.slot == Slot.HEAD) translationY = -dp(sizeDp) * 1.45f * 13 / 64
         }
 
+    /** Sticker eines Abenteuers: das Ziel der Welt in einem Kreis; blass, solange er nicht gesammelt ist. */
+    fun Context.sticker(world: World, sizeDp: Int, collected: Boolean = true): View = FrameLayout(this).apply {
+        background = outlined(0xFFFFF0C7.toInt(), WHITE, 3, (sizeDp + 1) / 2)
+        addView(icon(world.goal, 0), FrameLayout.LayoutParams(dp(sizeDp * 5 / 8), dp(sizeDp * 5 / 8), Gravity.CENTER))
+        if (!collected) alpha = 0.4f
+        layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+    }
+
     /** Ordnet [cells] in Zeilen mit [columns] gleich breiten Spalten an. */
     fun Context.grid(columns: Int, cells: List<View>, gapDp: Int, rowGapDp: Int, cellHeightDp: Int? = null): LinearLayout =
         LinearLayout(this).apply {

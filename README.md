@@ -21,6 +21,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **Sterne:** 3 Sterne ohne Fehler, 2 Sterne bei höchstens 2 Fehlern. Die besten Sterne pro Reihe werden gespeichert.
 - **👒 Tier anziehen:** Sterne schalten Kleidung und ein Zuhause für das eigene Tier frei (die erste Brille ab 2 Sternen).
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
+- **🗺️ Abenteuer:** ein Spiel zu Multiplizieren, Uhrzeit sowie Euro und Cent (weitere Themen folgen). Das eigene Tier läuft mit
+  jeder richtigen Antwort weiter bis ans Ziel, ohne Uhr und ohne Verlieren. Am Ziel gibt es einen Sticker fürs Album.
 - **💪 „Das hast du geschafft“:** Nach der Runde steht dort, was besser geworden ist, z. B. „Diese Aufgaben kannst du jetzt: 7 × 8“.
 - **📊 Fortschritts-Tafel:** alle Aufgaben als 10×10-Tafel – grün = sitzt (3× hintereinander richtig), gelb = wackelt noch, rot = schwierig, grau = noch nicht geübt.
 - **🎯 Tagesziel & 🔥 Serie:** 2 Runden pro Tag; die Serie zählt die Tage, an denen das Ziel geschafft wurde.
@@ -48,9 +50,11 @@ Das Aussehen („Mathe-Held“) wurde mit Claude Design entworfen: große, gut l
 
 ## Automatische Updates
 
-Jede Änderung, die in `main` landet, wird von GitHub Actions gebaut und als neues Release veröffentlicht
-(Versionsnummer = Nummer des Laufs). Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version,
-erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
+Jede Änderung wird von GitHub Actions getestet und gebaut, aber noch nicht veröffentlicht. Eine neue Version
+erscheint erst per Knopf: auf GitHub **Actions → APK bauen → Run workflow**, Branch `main` auswählen und starten.
+So kommen mehrere Änderungen zusammen als ein Update (Versionsnummer = Nummer des Laufs).
+
+Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version, erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
 Sterne und gespeicherte Aufgaben bleiben erhalten. Dafür muss das GitHub-Projekt öffentlich sein.
 
 Alle Versionen sind mit `app/einmaleins.keystore` signiert, damit Android sie als Update derselben App akzeptiert.

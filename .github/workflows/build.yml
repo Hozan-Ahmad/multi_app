@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Knopf „Run workflow“ auf GitHub: veröffentlicht eine neue Version.
   workflow_dispatch:
 
 permissions:
@@ -32,9 +33,9 @@ jobs:
         with:
           name: Einmaleins-Held-APK
           path: einmaleins-held.apk
-      # Nur Versionen auf main werden veröffentlicht – von dort holt sich die App ihre Updates.
+      # Nur per Knopf und nur von main: So kommen mehrere Änderungen zusammen als ein Update in die App.
       - name: Neue Version veröffentlichen
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

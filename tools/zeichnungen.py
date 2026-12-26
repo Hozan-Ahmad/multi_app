@@ -1,7 +1,8 @@
 """Erzeugt Held, Tiere und Symbole der App als Android-Vektorbilder (app/src/main/res/drawable).
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
-Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen.
+Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
+mit --welten datei.html eine Seite mit den Welten der Abenteuer.
 """
 import math, os, sys
 
@@ -26,11 +27,11 @@ def fill(d, color): return dict(d=d, fill=color)
 def line(d, color, w, join='round'): return dict(d=d, stroke=color, w=w, join=join)
 
 
-def write(name, size, parts, dp=None, transform=None):
+def write(name, size, parts, dp=None, transform=None, height=None):
     out = [f'<?xml version="1.0" encoding="utf-8"?>\n<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->\n'
            f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-           f'    android:width="{dp or size}dp" android:height="{dp or size}dp"\n'
-           f'    android:viewportWidth="{size}" android:viewportHeight="{size}">']
+           f'    android:width="{dp or size}dp" android:height="{height or dp or size}dp"\n'
+           f'    android:viewportWidth="{size}" android:viewportHeight="{height or size}">']
     pad = '    '
     if transform:  # (Faktor, x, y): alles verkleinert an diese Stelle setzen
         k, x, y = transform
@@ -193,6 +194,92 @@ wear96 = {
 for name, parts in wear64.items(): write(name, 64, parts)
 for name, parts in wear96.items(): write(name, 96, parts)
 
+# --- Abenteuer: Welten (360 × 120, der Weg liegt auf y = 100), Ziele und Truhe (64, Boden bei y = 62) ---
+def rect(x, y, w, h): return f'M{x},{y} h{w} v{h} h{-w} Z'
+
+
+def box(d, color, edge, w=1.6): return dict(d=d, fill=color, stroke=edge, w=w)
+
+
+def tree(x, y, k=1.0, c='#5DBB6A', dark='#48A65A'):
+    return [fill(rect(x - 3 * k, y - 20 * k, 6 * k, 20 * k), '#A9764A'),
+            fill(' '.join([circle(x - 9 * k, y - 25 * k, 10 * k), circle(x + 9 * k, y - 25 * k, 10 * k), circle(x, y - 36 * k, 13 * k)]), c),
+            fill(circle(x - 4 * k, y - 38 * k, 3 * k) + ' ' + circle(x + 8 * k, y - 26 * k, 3 * k), dark)]
+
+
+def fir(x, y, k=1.0, c='#3F9A6B'):
+    return [fill(rect(x - 2.5 * k, y - 8 * k, 5 * k, 8 * k), '#A9764A'),
+            fill(f'M{x},{y - 52 * k} L{x + 13 * k},{y - 30 * k} L{x - 13 * k},{y - 30 * k} Z M{x},{y - 40 * k} L{x + 17 * k},{y - 8 * k} L{x - 17 * k},{y - 8 * k} Z', c)]
+
+
+def cloud(x, y, k=1.0): return fill(' '.join([circle(x, y, 7 * k), circle(x + 9 * k, y - 4 * k, 9 * k), circle(x + 19 * k, y, 7 * k), f'M{x},{y} v{7 * k} h{19 * k} v{-7 * k} Z']), W)  # gleiche Drehrichtung wie die Kreise, sonst entstehen Löcher
+
+
+def house(x, w, h, c, roof):
+    top = 78 - h
+    return [fill(rect(x, top, w, h), c), fill(f'M{x - 3},{top} L{x + w / 2},{top - 13} L{x + w + 3},{top} Z', roof),
+            fill(' '.join(rect(x + w * f - 3, top + 7, 6, 8) for f in (.28, .72)), '#FFF6DC')]
+
+
+def awning(x, y, w, n, a, b, h=9):
+    s = w / n
+    return [fill(f'M{x + i * s:.1f},{y} h{s:.1f} v{h} a{s / 2:.1f},{s / 2:.1f} 0 0,1 {-s:.1f},0 Z', a if i % 2 == 0 else b) for i in range(n)]
+
+
+SKY, PATH, PATH2 = '#D3EDFF', '#F3DDB0', '#DDBF85'
+way = [fill('M0,89 Q180,85 360,89 L360,111 Q180,113 0,111 Z', PATH), line('M0,111 Q180,113 360,111', PATH2, 2)]
+worlds = {
+    'world_forest': [fill(rect(0, 0, 360, 120), SKY), fill(circle(34, 20, 10), YEL), cloud(84, 20), cloud(214, 16, .8),
+                     fill('M0,62 Q60,36 130,58 Q200,34 270,56 Q320,42 360,54 L360,120 L0,120 Z', '#A9DDAF')]
+                    + fir(62, 84, .8) + tree(112, 84, .85) + fir(162, 82, .95) + tree(214, 84, .8, '#7CCB72', '#5DBB6A') + fir(262, 84, .85)
+                    + [fill('M0,82 Q180,74 360,82 L360,120 L0,120 Z', '#7CCB84')] + way
+                    + flower(28, 85, W) + flower(136, 83, PINK) + flower(190, 82, W) + flower(240, 83, PINK),
+    'world_station': [fill(rect(0, 0, 360, 120), '#DDEBFB'), cloud(40, 20), cloud(236, 18, .9)]
+                     + house(8, 34, 34, '#F2C9A8', '#C96F4A') + house(48, 30, 26, '#C9D8F2', '#6C86BD') + house(232, 34, 30, '#F6DDA0', '#C98A2B')
+                     + [fill(rect(92, 34, 128, 44), '#F7E7CF'), fill('M84,34 L156,12 L228,34 Z', '#B4553F'),
+                        fill(' '.join(f'M{x},78 v-20 a8,8 0 0,1 16,0 v20 Z' for x in (100, 124, 172, 196)), '#8FB7E8'),
+                        box(circle(156, 29, 7.5), W, INK, 2), line('M156,29 L156,24.5 M156,29 L159.5,30.5', INK, 1.8),
+                        fill(rect(148, 54, 16, 24), '#8A5A3C'),
+                        fill(rect(0, 78, 360, 42), '#C3CCDD'), fill(rect(0, 78, 360, 4), '#EEF2FA')] + way,
+    'world_market': [fill(rect(0, 0, 360, 120), '#FFEFD2'), fill(circle(326, 17, 9), YEL), cloud(24, 18, .9), cloud(192, 14, .8)]
+                    + house(4, 40, 40, '#F7C6B4', '#C4614D') + house(50, 36, 32, '#BFE3DC', '#3F9488') + house(146, 38, 36, '#D9CDF3', '#7D67C0')
+                    + house(236, 40, 40, '#F9DA94', '#CC8D22')
+                    + [fill(rect(0, 78, 360, 42), '#E9D3AE')]
+                    + [p for x, a in ((94, '#E2574C'), (190, '#2F8FD8')) for p in
+                       [line(f'M{x + 3},50 L{x + 3},82 M{x + 39},50 L{x + 39},82', '#9A6A41', 2.6), fill(rect(x, 66, 42, 16), '#C98F5B'),
+                        fill(' '.join(circle(x + 7 + 7 * i, 65, 3.8) for i in range(5)), '#F28C28' if x == 94 else '#5DBB6A')] + awning(x - 3, 42, 48, 6, a, W)]
+                    + way,
+}
+goals = {
+    'goal_treehouse': [fill('M27,62 L29,30 L37,30 L40,62 Z', '#9A6A41'),
+                       fill(' '.join([circle(14, 22, 12), circle(50, 22, 12), circle(32, 13, 13), circle(22, 28, 9), circle(44, 28, 9)]), '#48A65A'),
+                       fill(rect(12, 41, 40, 4), '#7B4F2C'), box(rect(17, 23, 30, 18), '#F0B665', '#B97A2C'),
+                       box('M13,24 L32,9 L51,24 Z', '#D9483B', '#A32C22'), fill('M28,41 v-9 a4,4 0 0,1 8,0 v9 Z', '#7B4F2C'),
+                       fill(circle(22.5, 32, 2.8) + ' ' + circle(41.5, 32, 2.8), '#FFF3C4'),
+                       line('M44,45 L44,62 M51,45 L51,62 M44,50 L51,50 M44,56 L51,56', '#7B4F2C', 2)],
+    'goal_train': [fill(circle(15, 9, 4) + ' ' + circle(22, 5, 3), '#B7C3DA'), fill('M10,14 h10 l-2,14 h-6 Z', INK),
+                   box(rect(6, 27, 32, 23), '#D9483B', '#A32C22'), box(rect(36, 15, 24, 35), BLUE, '#1C3AA6'),
+                   fill(rect(33, 11, 30, 5), INK), box(rect(41, 21, 14, 12), '#D8ECFF', '#1C3AA6', 1.4),
+                   fill(rect(6, 36, 30, 4), YEL), fill(circle(7, 32, 3), '#FFF3C4'), fill('M6,48 L6,58 L0,58 Z', INK), fill(rect(4, 48, 58, 4), INK),
+                   box(circle(15, 55, 6.5) + ' ' + circle(31, 55, 6.5) + ' ' + circle(50, 55, 6.5), '#5B6B95', INK, 2.4),
+                   fill(circle(15, 55, 2) + ' ' + circle(31, 55, 2) + ' ' + circle(50, 55, 2), YEL)],
+    'goal_stand': [line('M9,20 L9,60 M55,20 L55,60', '#7B4F2C', 3.4), fill(rect(9, 26, 46, 16), '#FFF6DC'),
+                   fill(circle(17, 38, 4.4) + ' ' + circle(25, 38, 4.4) + ' ' + circle(21, 32.5, 4.4), '#D9483B'),
+                   fill(circle(39, 38, 4.4) + ' ' + circle(47, 38, 4.4) + ' ' + circle(43, 32.5, 4.4), '#F28C28'),
+                   box(rect(5, 42, 54, 20), '#C98F5B', '#7B4F2C'), box(circle(32, 52, 7), YEL, YEL2, 1.8),
+                   line('M35,49.2 A4,4 0 1,0 35,54.8 M27,51 L32.5,51 M27,53.4 L32.5,53.4', '#7A5200', 1.5)]
+                  + awning(3, 6, 58, 6, '#17915B', W, 12) + [fill(rect(3, 4, 58, 4), '#0F6E44')],
+}
+chests = {
+    'chest_closed': [box('M8,36 v-4 a14,14 0 0,1 14,-14 h20 a14,14 0 0,1 14,14 v4 Z', '#C9853F', '#7B4F2C', 3), box(rect(8, 36, 48, 25), '#B06F30', '#7B4F2C', 3),
+                     fill(rect(15, 20, 6, 40) + ' ' + rect(43, 20, 6, 40), YEL), box(rect(26, 31, 12, 13), YEL, YEL2, 2), fill(circle(32, 37, 2.4), INK)],
+    'chest_open': [box('M8,28 L12,8 a4,4 0 0,1 4,-3 h32 a4,4 0 0,1 4,3 L56,28 Z', '#8A5527', '#7B4F2C', 3),
+                   fill(' '.join(circle(x, y, 7) for x, y in ((18, 32), (32, 28), (46, 32))), YEL), fill(small_star(32, 20, 10), '#FFE08A'),
+                   box(rect(8, 36, 48, 25), '#B06F30', '#7B4F2C', 3), fill(rect(15, 37, 6, 23) + ' ' + rect(43, 37, 6, 23), YEL), box(rect(26, 38, 12, 11), YEL, YEL2, 2)],
+}
+for name, parts in worlds.items(): write(name, 360, parts, height=120)
+for name, parts in {**goals, **chests}.items(): write(name, 64, parts)
+
 # Wo Brille (x, y, Größe) und Hut (x, y, Größe, Drehung) sitzen – in den Maßen des Tierbilds (64).
 ANKER = {
     'animal_fox': ((32, 33, 1.0), (32, 18, .75, 0)),
@@ -245,4 +332,34 @@ if '--uebersicht' in sys.argv:
         f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:16px;background:#EEF4FF;font:bold 15px sans-serif;color:#1B2559}'
                 'svg{width:116px;display:block}td{padding:5px}</style><table>' + rows + '</table>')
 
-print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96), 'Bilder')
+
+def scene(world, goal, field, animal, wear, color):
+    """Eine Welt mit Weg, Truhe, Ziel und Tier auf [field] – dieselben Maße wie später in der App."""
+    x = lambda k: 24 + 25 * k
+    s = f'<svg viewBox="0 0 360 120" class="welt">{svg_paths(worlds[world])}<g transform="translate(290 34) scale(1.09)">{svg_paths(goals[goal])}</g>'
+    for k in range(10):
+        if k == 5:
+            s += f'<g transform="translate({x(k) - 13} 82) scale(.41)">{svg_paths(chests["chest_open" if field >= 5 else "chest_closed"])}</g>'
+        elif k == 0:
+            s += svg_paths([fill(circle(x(k), 100, 5), PATH2)])
+        elif k <= field:
+            s += svg_paths([box(circle(x(k), 100, 8), '#17915B', W, 2), line(f'M{x(k) - 3.4},100.4 l2.4,2.6 l4.6,-5', W, 2)])
+        else:
+            s += svg_paths([box(circle(x(k), 100, 8), W, '#8A6D3B', 2)])
+    return s + f'<svg x="{x(field) - 21}" y="52" width="42" height="42"><circle cx="21" cy="21" r="21" fill="#FFFFFF"/><svg x="2" y="2" width="38" height="38">{dressed(animal, wear, color)}</svg></svg></svg>'
+
+
+if '--welten' in sys.argv:
+    rows = ''
+    for world, goal, title, sticker in [('world_forest', 'goal_treehouse', 'Multiplizieren: Wald', 'Baumhaus'),
+                                        ('world_station', 'goal_train', 'Uhrzeit: Bahnhof', 'Zug'), ('world_market', 'goal_stand', 'Euro und Cent: Markt', 'Marktstand')]:
+        views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
+                 (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
+        rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
+        rows += ''.join(f'<div class="sticker" style="opacity:{o}"><svg viewBox="-10 -10 84 84">{svg_paths([fill(circle(32, 32, 41), W), fill(circle(32, 32, 38), "#FFF0C7")])}'
+                        f'<g transform="translate(6 5) scale(.8)">{svg_paths(goals[goal])}</g></svg>{sticker}</div>' for o in (1, .35)) + '</div>'
+    with open(sys.argv[sys.argv.index('--welten') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:20px;background:#EEF4FF;font:bold 16px sans-serif;color:#1B2559}h2{margin:14px 0 8px}'
+                '.reihe{display:flex;gap:14px;align-items:center}.welt{width:480px;border-radius:20px;display:block}.sticker{width:110px;text-align:center}</style>' + rows)
+
+print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests), 'Bilder')

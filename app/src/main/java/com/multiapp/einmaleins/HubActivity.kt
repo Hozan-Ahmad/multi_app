@@ -17,6 +17,7 @@ import com.multiapp.einmaleins.Ui.pressable
 import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.row
 import com.multiapp.einmaleins.Ui.screen
+import com.multiapp.einmaleins.Ui.sticker
 import com.multiapp.einmaleins.Ui.text
 import com.multiapp.einmaleins.Ui.withOp
 import com.multiapp.einmaleins.Ui.wrap
@@ -62,6 +63,8 @@ class HubActivity : Activity() {
         val goal = progress.dailyGoal()
         val today = progress.today()
         root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(22))
+        val album = Worlds.album(profile.grade) { progress.stickers(it) }
+        if (album.isNotEmpty()) root.addView(stickerCard(album, album.count { progress.stickers(it.op) > 0 }), fullWidth(16))
         root.addView(text("Was möchtest du üben?", 21f, Font.TITLE, center = false), fullWidth(24))
 
         val (own, review) = Topics.forGrade(profile.grade)
@@ -78,6 +81,22 @@ class HubActivity : Activity() {
     }
 
     private fun openWardrobe() = startActivity(Intent(this, WardrobeActivity::class.java))
+
+    /** Öffnet das Sticker-Album; zeigt, wie viele Sticker schon gesammelt sind. */
+    private fun stickerCard(album: List<World>, collected: Int) = pressable(Ui.WHITE, Ui.LINE, 24) {
+        startActivity(Intent(this, StickersActivity::class.java))
+    }.apply {
+        setPadding(dp(16), dp(10), dp(16), dp(16))
+        contentDescription = "Meine Sticker, $collected von ${album.size}. Album öffnen"
+        val shown = album.firstOrNull { Progress(context).stickers(it.op) > 0 }
+        addView(sticker(shown ?: album.first(), 52, collected = shown != null))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("Meine Sticker", 20f, Font.TITLE, center = false))
+            addView(text("$collected von ${album.size}", 16f, Font.BODY_BOLD, center = false))
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        addView(icon(R.drawable.ic_chevron, 24, Ui.INK))
+    }
 
     /** Gestrichelte Karte für Themen, die es noch nicht gibt. */
     private fun soon(message: String) = text(message, 17f, color = Ui.MUTED).apply {
