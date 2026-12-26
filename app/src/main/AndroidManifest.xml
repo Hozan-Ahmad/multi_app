@@ -45,6 +45,10 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".HomeworkActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".MemoryActivity"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />

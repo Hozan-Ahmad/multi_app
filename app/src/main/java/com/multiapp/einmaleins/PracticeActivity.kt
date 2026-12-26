@@ -52,7 +52,10 @@ class PracticeActivity : Activity() {
             Worlds.forOp(op)?.let { root.addView(adventureCard(it), fullWidth(22)) }
             if (op in MemoryTasks.OPS) root.addView(memoryCard(op, progress.memoryRecord(op)), fullWidth(14))
         }
-        if (!calm) games()
+        if (!calm) {
+            games()
+            if (op in HomeworkTasks.OPS) root.addView(homeworkCard(op), fullWidth(14))
+        }
         root.addView(
             text(
                 when (op) {
@@ -164,16 +167,22 @@ class PracticeActivity : Activity() {
         }
 
     private fun memoryCard(op: Op, record: Int?): LinearLayout {
-        val picture = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            background = rounded(Ui.WHITE, 28)
-            addView(icon(R.drawable.ic_memory, 36, Ui.INDIGO))
-            layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
-        }
         val line = if (record == null) "Finde ${Memory.PAIRS} Paare" else "Dein Rekord: $record Versuche"
-        return gameCard("Memory spielen", line, picture, Ui.INDIGO, Ui.INDIGO_EDGE) {
+        return gameCard("Memory spielen", line, gamePicture(R.drawable.ic_memory, Ui.INDIGO), Ui.INDIGO, Ui.INDIGO_EDGE) {
             startActivity(Intent(this, MemoryActivity::class.java).withOp(op))
         }
+    }
+
+    private fun homeworkCard(op: Op) =
+        gameCard("Schule spielen", "Finde die Fehler von deinem Tier", gamePicture(R.drawable.ic_homework, Ui.OCHRE), Ui.OCHRE, Ui.OCHRE_EDGE) {
+            startActivity(Intent(this, HomeworkActivity::class.java).withOp(op))
+        }
+
+    private fun gamePicture(iconRes: Int, tint: Int) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER
+        background = rounded(Ui.WHITE, 28)
+        addView(icon(iconRes, 36, tint))
+        layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
     }
 
     private fun gameCard(title: String, line: String, picture: View, face: Int, edge: Int, open: () -> Unit) =
