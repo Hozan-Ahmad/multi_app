@@ -22,7 +22,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     NEGATIVES("Negative Zahlen", "🌡️", "−", "stars_neg_", 6),
     PYTHAGORAS("Satz des Pythagoras", "📐", "²", "stars_pyth_", 6),
     COMPARE("Zahlen vergleichen", "🐊", "<", "stars_comp_", 6),
-    DOUBLES("Verdoppeln und Halbieren", "🦋", "×2", "stars_dbl_", 6);
+    DOUBLES("Verdoppeln und Halbieren", "🦋", "×2", "stars_dbl_", 6),
+    REMAINDER("Teilen mit Rest", "🎡", ":", "stars_rest_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -31,7 +32,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     val isSchool: Boolean get() = this == GEOMETRY || this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC ||
         this == FRACTIONS || this == PERCENT || this == CLOCK || this == MONEY ||
         this == AREA || this == METERS || this == NEGATIVES || this == PYTHAGORAS || this == COMPARE ||
-        this == DOUBLES
+        this == DOUBLES || this == REMAINDER
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -60,6 +61,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         PYTHAGORAS -> PYTHAGORAS_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         COMPARE -> COMPARE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DOUBLES -> DOUBLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         NEGATIVES -> NEGATIVE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         METERS -> METER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         AREA -> AREA_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -83,6 +85,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val PYTHAGORAS_LEVELS = listOf("Quadratzahlen", "Wurzeln", "Hypotenuse", "Kathete", "Rechtwinklig?", "Textaufgaben")
         val COMPARE_LEVELS = listOf("Wo sind mehr?", "Bis 10", "Bis 20", "Kleinste und größte Zahl", "Nachbarzahlen", "Erst rechnen")
         val DOUBLE_LEVELS = listOf("Verdoppeln mit Bild", "Halbieren mit Bild", "Verdoppeln", "Halbieren", "Gerade oder ungerade?", "Fast verdoppelt")
+        val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
         val PM_LEVELS = listOf("Plus bis 10", "Minus bis 10", "Plus über die 10", "Minus über die 10")
         val PM100_LEVELS = listOf(
             "Zehner dazu", "Zehner weg", "Plus bis 100", "Minus bis 100", "Plus über den Zehner", "Minus über den Zehner",

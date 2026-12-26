@@ -35,6 +35,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.HundredsTensOnes -> 68f
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
+        is Picture.Shared -> 82f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -79,6 +80,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 bar(canvas, px(52f), px(36f), picture.d2, picture.n2, Ui.PINK)
             }
             is Picture.TwoGroups -> twoGroups(canvas, picture)
+            is Picture.Shared -> shared(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -204,6 +206,27 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun shared(canvas: Canvas, s: Picture.Shared) {
+        val d = px(16f); val step = px(21f); val pad = px(9f); val gap = px(8f)
+        val box = step + d + 2 * pad; val high = px(76f)
+        val restGap = if (s.rest > 0) px(18f) + d else 0f
+        val left = (width - s.groups * box - (s.groups - 1) * gap - restGap) / 2f
+        val cy = (height - paddingTop) / 2f
+        fun column(count: Int, cols: Int, x: Float, c: Int) {
+            val rows = (count + cols - 1) / cols
+            val top = cy - ((rows - 1) * step) / 2f
+            fill.color = c
+            for (i in 0 until count) canvas.drawCircle(x + i % cols * step, top + i / cols * step, d / 2f, fill)
+        }
+        stroke.color = Ui.DASH; stroke.strokeWidth = px(2.5f)
+        for (g in 0 until s.groups) {
+            val x = left + g * (box + gap)
+            canvas.drawRoundRect(x, cy - high / 2f, x + box, cy + high / 2f, px(12f), px(12f), stroke)
+            column(s.perGroup, 2, x + pad + d / 2f, color)
+        }
+        column(s.rest, 1, left + s.groups * (box + gap) + px(10f) + d / 2f, Ui.PINK)
+    }
+
     private fun twoGroups(canvas: Canvas, g: Picture.TwoGroups) {
         val d = px(20f); val step = px(26f); val gap = px(if (g.mouth) 58f else 36f)
         fun wide(count: Int) = minOf(count, 5) * step - px(6f)

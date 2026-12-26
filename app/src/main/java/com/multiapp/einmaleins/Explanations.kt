@@ -83,6 +83,33 @@ object Explanations {
         tryIt = TryIt("Das Doppelte von 8", listOf(10, 16, 18), 16, "Richtig! 8 + 8 = 16.", "Fast! Nimm die 8 zweimal: 8 + 8 = 16."),
     )
 
+    val REMAINDER = Explanation(
+        steps = listOf(
+            Step(
+                "Etwas bleibt übrig",
+                Picture.Shared(4, 3, 2),
+                listOf(p("14 : 4 = "), c("3"), p(" Rest "), Piece("2", colored = true, second = true)),
+                "14 Äpfel für 4 Kinder: Jedes Kind bekommt **3**. Es bleiben **2** Äpfel übrig, das ist der **Rest**.",
+            ),
+            Step(
+                "Die Reihe hilft",
+                Picture.Shared(4, 3, 2),
+                listOf(p("3 × 4 = 12")),
+                "Frag dich: **Wie oft passt die 4 in die 14?** 3 × 4 = 12 passt noch. 4 × 4 = 16 ist zu groß.",
+                listOf("**Von 12 bis 14** fehlen noch 2. Also: Rest 2."),
+            ),
+            Step(
+                "Der Rest ist immer kleiner",
+                Picture.None,
+                emptyList(),
+                "Teilst du durch 4, kann der Rest nur **0, 1, 2 oder 3** sein. Ist er größer, bekommt jedes Kind noch einen Apfel.",
+                listOf("**Probe:** 3 × 4 + 2 = 14. Stimmt!"),
+            ),
+        ),
+        merke = listOf("Der Rest ist das, was übrig bleibt.", "Der Rest ist immer kleiner als die Zahl, durch die du teilst.", "Mach die Probe: malnehmen und den Rest dazu."),
+        tryIt = TryIt("17 : 5", listOf(0, 1, 2), 1, "Richtig! 3 × 5 = 15, dann fehlen noch 2 bis 17.", "Fast! 3 × 5 = 15 passt in die 17. Es bleiben 2 übrig: 3 Rest 2.", labels = listOf("2 Rest 7", "3 Rest 2", "3 Rest 1")),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(
