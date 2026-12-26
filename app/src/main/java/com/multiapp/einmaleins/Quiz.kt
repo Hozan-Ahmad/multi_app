@@ -37,7 +37,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     DIVISIBILITY("Teilbarkeit", "🏎️", "", "stars_teiler_", 6),
     POWERS("Potenzen", "🔬", "", "stars_potenz_", 6),
     VOLUME("Volumen", "🏊", "", "stars_volumen_", 6),
-    EVERYDAY("Mathe im Alltag", "🛒", "", "stars_alltag_", 6);
+    EVERYDAY("Mathe im Alltag", "🛒", "", "stars_alltag_", 6),
+    FRACTION_CALC("Rechnen mit Brüchen", "🍫", "/", "stars_bruchrechnen_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -49,7 +50,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         this == DOUBLES || this == REMAINDER || this == LARGE_NUMBERS || this == WRITTEN_TIMES || this == WRITTEN_DIVIDE ||
         this == WEIGHTS || this == SHAPES || this == CALENDAR || this == ROMAN || this == ANGLES ||
         this == EQUATIONS || this == DATA || this == DIVISIBILITY || this == POWERS || this == VOLUME ||
-        this == EVERYDAY
+        this == EVERYDAY || this == FRACTION_CALC
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -57,6 +58,9 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
 
     /** Nur dieses Thema braucht die Minus-Taste; sie steht dort, wo sonst das Komma ist. */
     val hasMinus: Boolean get() = this == NEGATIVES
+
+    /** Hier tippt man Brüche ein; der Bruchstrich steht dort, wo sonst das Komma ist. */
+    val hasSlash: Boolean get() = this == FRACTION_CALC
 
     /** Name, unter dem die Sterne einer Reihe (bzw. Stufe) gespeichert sind. Nicht ändern, sonst gehen Sterne verloren. */
     fun starsKey(table: Int): String = "$starsPrefix$table"
@@ -80,6 +84,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         DOUBLES -> DOUBLE_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         EVERYDAY -> EVERYDAY_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        FRACTION_CALC -> FRACTION_CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         VOLUME -> VOLUME_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         POWERS -> POWER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         DIVISIBILITY -> DIVISIBILITY_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -118,6 +123,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val DOUBLE_LEVELS = listOf("Verdoppeln mit Bild", "Halbieren mit Bild", "Verdoppeln", "Halbieren", "Gerade oder ungerade?", "Fast verdoppelt")
         val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
         val EVERYDAY_LEVELS = listOf("Einkaufen", "Angebote", "Rezepte", "Rabatt", "Handy-Tarife", "Sparen und Wege")
+        val FRACTION_CALC_LEVELS = listOf("Erweitern und kürzen", "Vergleichen", "Plus", "Minus", "Mal", "Geteilt")
         val VOLUME_LEVELS = listOf("Würfel zählen", "Quader", "Würfel", "Oberfläche", "Umwandeln", "Textaufgaben")
         val POWER_LEVELS = listOf("Ausrechnen", "Kurz schreiben", "Nullen zählen", "Mit Minus", "Rechenregeln", "Große Zahlen")
         val DIVISIBILITY_LEVELS = listOf("Teilbar?", "Teiler finden", "Primzahlen", "Größter Teiler", "Kleinstes Vielfaches", "Textaufgaben")

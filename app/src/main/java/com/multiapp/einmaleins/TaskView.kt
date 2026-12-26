@@ -42,7 +42,8 @@ class TaskView(
 
     private val questionView = context.text("", 58f, Font.TITLE_BOLD)
     private val pictureBox = FrameLayout(context)
-    private val answerView = context.text("", if (compact) 36f else 44f, Font.TITLE_BOLD)
+    /** Brüche stehen übereinander und brauchen mehr Höhe. */
+    private val answerView = context.text("", if (op.hasSlash) (if (compact) 28f else 32f) else if (compact) 36f else 44f, Font.TITLE_BOLD)
     private val tipButton: View = context.pressable(Ui.YELLOW, Ui.YELLOW_EDGE, 18) {
         if (!locked) task?.let { showMessage(it.hint(), Ui.HINT_BG, Ui.INK) }
     }.apply {
@@ -96,7 +97,7 @@ class TaskView(
     private fun dp(value: Int): Int = context.dp(value)
 
     private fun buildKeypad(): View {
-        val names = if (wideKeypad) listOf("1", "2", "3", "⌫", "4", "5", "6", if (op.hasMinus) "−" else ",", "7", "8", "9", "0")
+        val names = if (wideKeypad) listOf("1", "2", "3", "⌫", "4", "5", "6", if (op.hasMinus) "−" else if (op.hasSlash) "/" else ",", "7", "8", "9", "0")
         else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
         val keys = names.map { key ->
             when (key) {
@@ -112,6 +113,7 @@ class TaskView(
                         if (!op.hasComma) visibility = View.INVISIBLE
                     }
                     if (key == "−") contentDescription = "Minus"
+                    if (key == "/") contentDescription = "Bruchstrich"
                     addView(context.text(key, 30f, Font.TITLE))
                 }
             }
@@ -136,7 +138,7 @@ class TaskView(
         val size = when {
             op == Op.PLUS_MINUS_1000 -> 48f
             !op.isSchool -> 58f
-            op == Op.FRACTIONS && task.question.length <= 17 -> 46f
+            (op == Op.FRACTIONS || op == Op.FRACTION_CALC) && task.question.length <= 17 -> 46f
             op == Op.EQUATIONS && '\n' in task.question -> 36f
             task.question.length <= 9 -> 52f
             task.question.length <= (if (op == Op.ROMAN) 14 else 17) -> 36f // römische Zahlen laufen breiter
@@ -224,14 +226,15 @@ class TaskView(
         when (key) {
             "⌫" -> input = input.dropLast(1)
             "✓" -> {
-                if (input.any { it.isDigit() }) submit(input)
+                if (if (op.hasSlash) SchoolTask.fraction(input) != null else input.any { it.isDigit() }) submit(input)
                 return
             }
             "−" -> input = SchoolTask.toggleMinus(input)
+            "/" -> input = SchoolTask.addSlash(input)
             "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
             else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
         }
-        answerView.text = input
+        answerView.text = fractions(input)
     }
 
     /** Jede Antwort zählt nur einmal, auch bei doppeltem Tippen. */
