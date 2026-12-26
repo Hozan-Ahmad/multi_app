@@ -125,6 +125,7 @@ object SchoolTasks {
             Op.DIVISIBILITY -> divisibility(level, r)
             Op.POWERS -> powers(level, r)
             Op.VOLUME -> volume(level, r)
+            Op.EVERYDAY -> everyday(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -161,6 +162,7 @@ object SchoolTasks {
         Op.DIVISIBILITY -> 30
         Op.POWERS -> 31
         Op.VOLUME -> 32
+        Op.EVERYDAY -> 33
         else -> 16
     }
 
@@ -565,6 +567,113 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    /** Euro aus Cent: 450 → „4,50“, 600 → „6“. */
+    private fun euros(cents: Int) = if (cents % 100 == 0) "${cents / 100}" else "${cents / 100},${(cents % 100).toString().padStart(2, '0')}"
+
+    /** Ware mit Einzahl und Mehrzahl und dem üblichen Preis in Zehn-Cent-Stücken. */
+    private class Ware(val one: String, val many: String, val from: Int, val to: Int)
+
+    private val WARES = listOf(
+        Ware("Heft", "Hefte", 8, 20), Ware("Semmel", "Semmeln", 4, 9), Ware("Riegel", "Riegel", 6, 15),
+        Ware("Saft", "Säfte", 12, 25), Ware("Joghurt", "Joghurts", 6, 13), Ware("Kinokarte", "Kinokarten", 70, 110),
+    )
+
+    private fun everyday(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun money(cents: Int) = nb("${euros(cents)} €")
+        return when (level) {
+            1 -> {
+                val ware = WARES.random(r); val one = r.nextInt(ware.from, ware.to + 1) * 10
+                val n = r.nextInt(2, 7); val wanted = (2..10).filter { it != n }.random(r)
+                Draft(
+                    "$n ${ware.many} kosten ${money(n * one)}. Wie viel Euro kosten $wanted ${ware.many}?", euros(wanted * one),
+                    "Rechne zuerst den Preis für 1: ${nb("${euros(n * one)} : $n = ${euros(one)}")}. Dann mal $wanted.",
+                    "$wanted ${ware.many}: ${nb("$wanted · ${euros(one)} = ${euros(wanted * one)} €")}",
+                )
+            }
+            2 -> {
+                val ware = WARES.random(r)
+                // Mehr Stück kosten zusammen immer mehr, sonst sieht man die Antwort ohne Rechnen.
+                val (a, b) = generateSequence { List(2) { r.nextInt(2, 11) to r.nextInt(ware.from, ware.to + 1) * 10 } }
+                    .first { (a, b) -> a.first != b.first && a.second != b.second && (a.first > b.first) == (a.first * a.second > b.first * b.second) && a.first * a.second != b.first * b.second }
+                val best = if (a.second < b.second) "Angebot A" else "Angebot B"
+                val (low, high) = listOf(a.second, b.second).sorted()
+                fun offer(o: Pair<Int, Int>) = "${o.first} ${ware.many} um ${money(o.first * o.second)}"
+                Draft(
+                    "A: ${offer(a)}\nB: ${offer(b)}\nWo ist ${nb("1 ${ware.one}")} billiger?", best,
+                    "Rechne bei beiden den Preis für 1 aus: ${nb("${euros(a.first * a.second)} : ${a.first}")} und ${nb("${euros(b.first * b.second)} : ${b.first}")}.",
+                    "$best: 1 ${ware.one} um ${money(low)} statt ${money(high)}", listOf("Angebot A", "Angebot B"),
+                )
+            }
+            3 -> {
+                val (unit, food, step) = listOf(Triple("g", "Mehl", 25), Triple("g", "Nudeln", 25), Triple("g", "Reis", 20), Triple("g", "Käse", 10), Triple("g", "Zucker", 10), Triple("ml", "Milch", 25)).random(r)
+                val each = step * r.nextInt(2, 7); val people = listOf(2, 3, 4, 6).random(r); val wanted = (1..10).filter { it != people }.random(r)
+                Draft(
+                    "Ein Rezept für $people Personen braucht ${nb("${people * each} $unit")} $food. Wie viel $unit brauchst du für $wanted ${if (wanted == 1) "Person" else "Personen"}?", "${wanted * each}",
+                    "Rechne zuerst für 1 Person: ${nb("${people * each} : $people = $each")}." + if (wanted > 1) " Dann mal $wanted." else "",
+                    "$food für $wanted: ${nb("$wanted · $each = ${wanted * each} $unit")}",
+                )
+            }
+            4 -> {
+                val thing = listOf("Eine Jacke", "Ein Spiel", "Ein Rucksack", "Eine Hose", "Ein Ball", "Eine Tasche").random(r)
+                val p = listOf(10, 20, 25, 30, 40, 50).random(r); val price = whole(p, r, max = 120); val off = price * p / 100
+                if (r.nextBoolean()) {
+                    val rest = r.nextInt(1, 21); val have = price - off + rest
+                    Draft(
+                        "$thing kostet ${nb("$price €")}. Es gibt ${pct(p)} Rabatt. Du hast ${nb("$have €")}. Wie viel Euro bleiben dir übrig?", "$rest",
+                        "Rechne zuerst den neuen Preis aus: ${pct(p)} von $price sind $off, also ${nb("$price − $off")}.",
+                        "Neuer Preis ${price - off} €, es bleiben ${nb("$have − ${price - off} = $rest €")}",
+                    )
+                } else Draft(
+                    "$thing hat ${nb("$price €")} gekostet. Jetzt sind es ${nb("${price - off} €")}. Wie viel Prozent Rabatt sind das?", "$p",
+                    "Du sparst ${nb("$price − ${price - off} = $off €")}. Teile das durch den alten Preis und rechne mal 100.",
+                    "${nb("$off : $price")} = ${pct(p)} Rabatt",
+                )
+            }
+            5 -> {
+                val base = r.nextInt(3, 13); val perGb = r.nextInt(1, 4); val gb = r.nextInt(2, 11); val cost = base + perGb * gb
+                val plan = "${nb("$base €")} im Monat und ${nb("$perGb €")} pro GB"
+                val sum = nb("$base + $gb · $perGb")
+                when (r.nextInt(4)) {
+                    0 -> Draft(
+                        "Dein Tarif kostet $plan. Du brauchst ${nb("$gb GB")}. Wie viel Euro zahlst du im Monat?", "$cost",
+                        "Rechne zuerst die GB: ${nb("$gb · $perGb = ${gb * perGb}")}. Dann kommen die ${nb("$base €")} dazu.", "$sum = ${nb("$cost €")}",
+                    )
+                    1 -> {
+                        val new = r.nextInt(6, 20); val old = new + r.nextInt(2, 11)
+                        Draft(
+                            "Dein Tarif kostet ${nb("$old €")} im Monat, ein neuer nur ${nb("$new €")}. Wie viel Euro sparst du in einem Jahr?", "${(old - new) * 12}",
+                            "Im Monat sparst du ${nb("$old − $new = ${old - new} €")}. Ein Jahr hat zwölf Monate.", "Im Jahr: ${nb("12 · ${old - new} = ${(old - new) * 12} €")}",
+                        )
+                    }
+                    else -> {
+                        val flat = cost + listOf(-4, -3, -2, -1, 1, 2, 3, 4).filter { cost + it > base }.random(r)
+                        val best = if (cost < flat) "Tarif A" else "Tarif B"
+                        Draft(
+                            "Tarif A: $plan\nTarif B: ${nb("$flat €")} im Monat, alles dabei\nDu brauchst ${nb("$gb GB")}. Was ist billiger?", best,
+                            "Rechne aus, was Tarif A kostet: $sum.", "$best: A kostet $cost €, B kostet $flat €", listOf("Tarif A", "Tarif B"),
+                        )
+                    }
+                }
+            }
+            else -> if (r.nextBoolean()) {
+                val thing = listOf("Ein Skateboard", "Ein Spiel", "Ein Ball", "Eine Uhr", "Ein Rucksack", "Eine Jacke").random(r)
+                val weekly = r.nextInt(3, 16); val weeks = r.nextInt(3, 13); val have = r.nextInt(2, 13) * 5; val price = have + weekly * weeks
+                Draft(
+                    "$thing kostet ${nb("$price €")}. Du hast schon ${nb("$have €")} und sparst jede Woche ${nb("$weekly €")}. Nach wie vielen Wochen reicht es?", "$weeks",
+                    "Dir fehlen noch ${nb("$price − $have = ${price - have} €")}. Teile das durch $weekly.", "${nb("${price - have} : $weekly = $weeks")} Wochen",
+                )
+            } else {
+                val (by, speed) = listOf("dem Rad" to 10, "dem Rad" to 12, "dem Rad" to 15, "dem Rad" to 20, "dem E-Scooter" to 20, "dem Bus" to 30).random(r)
+                val each = 60 / speed; val km = (2..speed * 3 / 2).filter { it != speed }.random(r)
+                Draft(
+                    "Mit $by kommst du in ${nb("1 Stunde")} ${nb("$speed km")} weit. Wie viele Minuten brauchst du für ${nb("$km km")}?", "${km * each}",
+                    "Eine Stunde hat 60 Minuten. Für ${nb("1 km")} brauchst du ${nb("60 : $speed = $each")} Minuten.", "$km km: ${nb("$km · $each = ${km * each}")} Minuten",
+                )
             }
         }
     }

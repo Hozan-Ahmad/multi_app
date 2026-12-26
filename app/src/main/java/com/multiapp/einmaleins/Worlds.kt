@@ -31,6 +31,7 @@ object Worlds {
         World(Op.DECIMAL_CALC, R.drawable.world_stage, R.drawable.goal_guitar, "Gitarre", "bei der Gitarre"),
         World(Op.AREA, R.drawable.world_camp, R.drawable.goal_tent, "Zelt", "am Zelt"),
         World(Op.PERCENT, R.drawable.world_cinema, R.drawable.goal_popcorn, "Popcorn", "beim Popcorn"),
+        World(Op.EVERYDAY, R.drawable.world_city, R.drawable.goal_scooter, "E-Scooter", "beim E-Scooter"),
         World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
         World(Op.DIVISIBILITY, R.drawable.world_race, R.drawable.goal_racecar, "Rennauto", "beim Rennauto"),
         World(Op.NEGATIVES, R.drawable.world_arctic, R.drawable.goal_igloo, "Iglu", "am Iglu"),

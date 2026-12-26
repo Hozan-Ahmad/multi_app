@@ -226,6 +226,7 @@ object Topics {
         Topic("dezimalzahlen-rechnen", Op.DECIMAL_CALC, Grade.MS1, SchoolExplanations.DECIMAL_CALC),
         Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
+        Topic("alltag", Op.EVERYDAY, Grade.MS2, Explanations.EVERYDAY),
         Topic("winkel", Op.ANGLES, Grade.MS2, Explanations.ANGLES),
         Topic("teilbarkeit", Op.DIVISIBILITY, Grade.MS2, Explanations.DIVISIBILITY),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
