@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="62dp"
+    android:viewportWidth="48" android:viewportHeight="62">
+    <path
+        android:pathData="M24,42 V20"
+        android:strokeColor="#3F9A6B"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M24,34 Q12,32 10,24 Q22,22 24,34 Z M24,38 Q36,36 38,28 Q26,26 24,38 Z"
+        android:fillColor="#5DBB6A" />
+    <path
+        android:pathData="M27.5,14.0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M23.25,21.361215932167728 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M14.75,21.36121593216773 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M10.5,14.000000000000002 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M14.749999999999996,6.638784067832274 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z M23.25,6.638784067832272 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"
+        android:fillColor="#F06A9B" />
+    <path
+        android:pathData="M18.6,14 a5.4,5.4 0 1,0 10.8,0 a5.4,5.4 0 1,0 -10.8,0 Z"
+        android:fillColor="#FFC53D" />
+    <path
+        android:pathData="M10,40 H38 L34,60 H14 Z"
+        android:fillColor="#E9782A"
+        android:strokeColor="#A64B08"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

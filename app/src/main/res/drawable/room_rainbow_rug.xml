@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="54dp"
+    android:viewportWidth="180" android:viewportHeight="54">
+    <path
+        android:pathData="M2.0,27 a88.0,25.0 0 1,0 176.0,0 a88.0,25.0 0 1,0 -176.0,0 Z"
+        android:fillColor="#E0455A" />
+    <path
+        android:pathData="M16.666666666666657,27 a73.33333333333334,20.833333333333336 0 1,0 146.66666666666669,0 a73.33333333333334,20.833333333333336 0 1,0 -146.66666666666669,0 Z"
+        android:fillColor="#F28C28" />
+    <path
+        android:pathData="M31.33333333333333,27 a58.66666666666667,16.666666666666668 0 1,0 117.33333333333334,0 a58.66666666666667,16.666666666666668 0 1,0 -117.33333333333334,0 Z"
+        android:fillColor="#FFC53D" />
+    <path
+        android:pathData="M46.0,27 a44.0,12.5 0 1,0 88.0,0 a44.0,12.5 0 1,0 -88.0,0 Z"
+        android:fillColor="#4FB477" />
+    <path
+        android:pathData="M60.666666666666664,27 a29.333333333333336,8.333333333333334 0 1,0 58.66666666666667,0 a29.333333333333336,8.333333333333334 0 1,0 -58.66666666666667,0 Z"
+        android:fillColor="#3FA3DB" />
+    <path
+        android:pathData="M75.33333333333334,27 a14.666666666666664,4.166666666666666 0 1,0 29.33333333333333,0 a14.666666666666664,4.166666666666666 0 1,0 -29.33333333333333,0 Z"
+        android:fillColor="#8A63D2" />
+</vector>

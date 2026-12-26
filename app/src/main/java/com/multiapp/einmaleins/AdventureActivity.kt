@@ -174,6 +174,7 @@ class AdventureActivity : Activity() {
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
             }, fullWidth(18))
         }
+        coinCard(progress, arrival.goalBefore)?.let { root.addView(it, fullWidth(18)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, arrival.goalBefore)), fullWidth(20))
         root.addView(
             bigButton("Nochmal spielen", Ui.color(world.op), Ui.edge(world.op), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { start() },
