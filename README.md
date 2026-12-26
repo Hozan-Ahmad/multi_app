@@ -84,8 +84,15 @@ So kommen mehrere Änderungen zusammen als ein Update (Versionsnummer = Nummer d
 Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version, erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
 Sterne und gespeicherte Aufgaben bleiben erhalten. Dafür muss das GitHub-Projekt öffentlich sein.
 
-Alle Versionen sind mit `app/einmaleins.keystore` signiert, damit Android sie als Update derselben App akzeptiert.
-Der Schlüssel liegt bewusst im Projekt (diese App speichert keine schützenswerten Daten).
+### Signierschlüssel
+
+Android nimmt ein Update nur an, wenn es zum Schlüssel der installierten App passt. Echte Versionen signiert GitHub
+beim Veröffentlichen mit zwei Schlüsseln (`tools/apk-signieren.sh`):
+
+- **Neuer Schlüssel** (geheim, ab Android 9): liegt nur in der GitHub-Umgebung `release` und in den Sicherungskopien.
+  Geht er verloren, sind keine Updates mehr möglich. Er gehört nie ins Projekt.
+- **Alter Schlüssel** `app/einmaleins.keystore` (öffentlich): weist den neuen Schlüssel als Nachfolger aus und wird für
+  Android 7 bis 8.1 gebraucht, das keinen Schlüsselwechsel kennt. Diese Geräte sind dadurch weniger geschützt.
 
 ## Selbst bauen
 
@@ -94,3 +101,5 @@ Mit Android Studio den Ordner öffnen und auf ▶ drücken, oder im Terminal:
 ```
 ./gradlew assembleDebug
 ```
+
+Das ergibt die eigene App **„Mathe-Held Test“**. Sie liegt neben der echten App und hat eigene Daten.

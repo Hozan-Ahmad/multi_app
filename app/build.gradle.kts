@@ -18,7 +18,8 @@ android {
         buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/Hozan-Ahmad/multi_app/releases/latest\"")
     }
 
-    // Alle Versionen werden mit demselben Schlüssel signiert, damit Updates über die alte App installiert werden können.
+    // Der alte, öffentliche Schlüssel: hier nur noch für die Test-App. Echte Versionen signiert GitHub
+    // mit dem neuen, geheimen Schlüssel (siehe tools/apk-signieren.sh).
     signingConfigs {
         create("app") {
             storeFile = file("einmaleins.keystore")
@@ -33,12 +34,14 @@ android {
     }
 
     buildTypes {
+        // Eigene App „Mathe-Held Test“ neben der echten: kommt den Daten der Kinder nicht in die Quere.
         debug {
+            applicationIdSuffix = ".test"
+            buildConfigField("String", "UPDATE_URL", "\"\"") // Die Test-App sucht nicht nach Updates.
             signingConfig = signingConfigs.getByName("app")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("app")
         }
     }
     compileOptions {

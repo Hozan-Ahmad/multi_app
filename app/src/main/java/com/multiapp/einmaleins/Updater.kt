@@ -43,7 +43,7 @@ object Updater {
     private val main = Handler(Looper.getMainLooper())
 
     fun checkOnce(activity: Activity) {
-        if (checkedThisRun) return
+        if (checkedThisRun || BuildConfig.UPDATE_URL.isEmpty()) return
         checkedThisRun = true
         Thread {
             val release = runCatching { Release.parse(httpGet(BuildConfig.UPDATE_URL)) }.getOrNull()
