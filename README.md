@@ -48,9 +48,11 @@ Das Aussehen („Mathe-Held“) wurde mit Claude Design entworfen: große, gut l
 
 ## Automatische Updates
 
-Jede Änderung, die in `main` landet, wird von GitHub Actions gebaut und als neues Release veröffentlicht
-(Versionsnummer = Nummer des Laufs). Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version,
-erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
+Jede Änderung wird von GitHub Actions getestet und gebaut, aber noch nicht veröffentlicht. Eine neue Version
+erscheint erst per Knopf: auf GitHub **Actions → APK bauen → Run workflow**, Branch `main` auswählen und starten.
+So kommen mehrere Änderungen zusammen als ein Update (Versionsnummer = Nummer des Laufs).
+
+Die App fragt beim Start bei GitHub nach; gibt es eine neuere Version, erscheint „Neue Version da! 🎉“ – ein Tippen auf **Aktualisieren** lädt sie und öffnet die Android-Installation.
 Sterne und gespeicherte Aufgaben bleiben erhalten. Dafür muss das GitHub-Projekt öffentlich sein.
 
 Alle Versionen sind mit `app/einmaleins.keystore` signiert, damit Android sie als Update derselben App akzeptiert.
