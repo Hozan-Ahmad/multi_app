@@ -555,6 +555,34 @@ object Explanations {
         tryIt = TryIt("Wie groß ist der Mittelwert von 2, 4 und 9?", listOf(4, 5, 15), 5, "Richtig! 2 + 4 + 9 = 15 und 15 : 3 = 5", "Fast! Zähl zusammen, das sind 15. Teile dann durch 3."),
     )
 
+    val POWERS = Explanation(
+        steps = listOf(
+            Step(
+                "Was ist eine Potenz?",
+                Picture.Cards(listOf("2" to "", "2" to "", "2" to "")),
+                listOf(p("2 · 2 · 2 = "), c("2³")),
+                "Eine Potenz ist eine **kurze Schreibweise** für malnehmen mit derselben Zahl.",
+                listOf("**Basis:** die Zahl unten, hier 2", "**Hochzahl:** steht oben und sagt, wie oft, hier 3", "**Mit Minus:** (−2)² = 4, aber (−2)³\u00A0=\u00A0−8"),
+            ),
+            Step(
+                "Gleiche Basis",
+                Picture.Cards(listOf("2³" to "", "2⁴" to "")),
+                listOf(p("2³ · 2⁴ = "), c("2⁷")),
+                "Beim **Malnehmen** rechnest du die Hochzahlen **plus**. Die Basis bleibt gleich.",
+                listOf("**Beim Teilen** rechnest du die Hochzahlen minus: 2⁵ : 2³ = 2²"),
+            ),
+            Step(
+                "Zehnerpotenzen",
+                Picture.Cards(listOf("1" to "", "0" to "", "0" to "", "0" to "", "0" to "")),
+                listOf(p("10⁴ = "), c("10000")),
+                "Die Hochzahl sagt, **wie viele Nullen** nach der 1 kommen.",
+                listOf("**Große Zahlen kurz:** 45000 = 4,5\u00A0·\u00A010⁴"),
+            ),
+        ),
+        merke = listOf("Die Hochzahl sagt, wie oft die Basis vorkommt.", "Mal: Hochzahlen plus. Geteilt: Hochzahlen minus.", "10 hoch 4 ist eine 1 mit 4 Nullen."),
+        tryIt = TryIt("Wie viel ist 3²?", listOf(6, 9, 5), 9, "Richtig! 3 · 3 = 9", "Fast! 3² heißt 3 · 3, das ist 9."),
+    )
+
     val CLOCK = Explanation(
         steps = listOf(
             Step(

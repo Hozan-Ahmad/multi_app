@@ -37,6 +37,7 @@ object Worlds {
         World(Op.EQUATIONS, R.drawable.world_detective, R.drawable.goal_safe, "Tresor", "am Tresor"),
         World(Op.PYTHAGORAS, R.drawable.world_egypt, R.drawable.goal_pyramid, "Pyramide", "an der Pyramide"),
         World(Op.DATA, R.drawable.world_stadium, R.drawable.goal_cup, "Pokal", "beim Pokal"),
+        World(Op.POWERS, R.drawable.world_lab, R.drawable.goal_microscope, "Mikroskop", "beim Mikroskop"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer; neue Themen bekommen gleich eine Welt. */

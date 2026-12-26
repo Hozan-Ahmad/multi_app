@@ -229,6 +229,7 @@ object Topics {
         Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
         Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
+        Topic("potenzen", Op.POWERS, Grade.MS4, Explanations.POWERS),
     )
 
     fun byOp(op: Op): Topic = ALL.first { it.op == op }
