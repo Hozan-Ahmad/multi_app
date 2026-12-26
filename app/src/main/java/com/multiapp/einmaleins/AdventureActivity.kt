@@ -184,6 +184,7 @@ class AdventureActivity : Activity() {
                 if (!profile.grade.isMiddleSchool) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
             }, fullWidth(18))
         }
+        treasureStepCard(progress)?.let { root.addView(it, fullWidth(18)) }
         coinCard(progress, arrival.goalBefore)?.let { root.addView(it, fullWidth(18)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(18)) }
         root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, arrival.goalBefore)), fullWidth(20))

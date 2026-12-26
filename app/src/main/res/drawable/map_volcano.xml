@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="220dp"
+    android:viewportWidth="360" android:viewportHeight="220">
+    <path
+        android:pathData="M0,0 h360 v220 h-360 Z"
+        android:fillColor="#7CC4DC" />
+    <path
+        android:pathData="M14,30 q5,-5 10,0 q5,5 10,0 M44,64 q5,-5 10,0 q5,5 10,0 M16,104 q5,-5 10,0 q5,5 10,0 M92,24 q5,-5 10,0 q5,5 10,0 M318,170 q5,-5 10,0 q5,5 10,0 M330,200 q5,-5 10,0 q5,5 10,0 M306,14 q5,-5 10,0 q5,5 10,0 M24,138 q5,-5 10,0 q5,5 10,0"
+        android:strokeColor="#4E9FBE"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M22,186 Q18,160 48,150 Q70,142 74,112 Q80,70 124,62 Q150,56 172,40 Q214,18 262,30 Q318,36 334,76 Q346,112 316,136 Q296,150 294,176 Q280,206 226,206 Q190,214 150,206 Q90,212 58,206 Q26,206 22,186 Z"
+        android:strokeColor="#D7F0FA"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M22,186 Q18,160 48,150 Q70,142 74,112 Q80,70 124,62 Q150,56 172,40 Q214,18 262,30 Q318,36 334,76 Q346,112 316,136 Q296,150 294,176 Q280,206 226,206 Q190,214 150,206 Q90,212 58,206 Q26,206 22,186 Z"
+        android:fillColor="#DDC7A0"
+        android:strokeColor="#8A6A45"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M84,142 L120,80 Q132,74 144,80 L176,142 Z"
+        android:fillColor="#8C6A5A" />
+    <path
+        android:pathData="M116,87 Q132,76 148,87 L156,102 L146,98 L140,116 L132,100 L124,110 L118,99 L108,101 Z"
+        android:fillColor="#F2672E" />
+    <path
+        android:pathData="M119,82 a13,4 0 1,0 26,0 a13,4 0 1,0 -26,0 Z"
+        android:fillColor="#FFC53D" />
+    <path
+        android:pathData="M127,62 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z M135,54 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z M149,47 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 Z"
+        android:fillColor="#CCFFFFFF" />
+    <path
+        android:pathData="M92,158 Q92.5,147.0 95.5,138.0"
+        android:strokeColor="#A9764A"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M95.5,138.0 Q102.0,131.5 107.5,139.0 Q101.0,136.0 95.5,138.0 Z M95.5,138.0 Q90.0,131.5 84.5,139.0 Q90.5,136.0 95.5,138.0 Z M95.5,138.0 Q104.0,136.5 105.0,145.5 Q100.0,140.0 95.5,138.0 Z M95.5,138.0 Q87.5,136.5 87.0,145.5 Q91.5,140.0 95.5,138.0 Z M95.5,138.0 Q94.0,133.5 98.0,130.5 Q98.5,135.5 95.5,138.0 Z"
+        android:fillColor="#3FA563" />
+    <path
+        android:pathData="M93.2,139.5 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z M95.7,139.75 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 Z"
+        android:fillColor="#7B4F2C" />
+    <path
+        android:pathData="M212,72 Q212.6,58.8 216.2,48.0"
+        android:strokeColor="#A9764A"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M216.2,48.0 Q224.0,40.2 230.6,49.2 Q222.79999999999998,45.6 216.2,48.0 Z M216.2,48.0 Q209.6,40.2 203.0,49.2 Q210.2,45.6 216.2,48.0 Z M216.2,48.0 Q226.39999999999998,46.2 227.6,57.0 Q221.6,50.4 216.2,48.0 Z M216.2,48.0 Q206.6,46.2 206.0,57.0 Q211.39999999999998,50.4 216.2,48.0 Z M216.2,48.0 Q214.39999999999998,42.6 219.2,39.0 Q219.79999999999998,45.0 216.2,48.0 Z"
+        android:fillColor="#3FA563" />
+    <path
+        android:pathData="M213.44,49.8 a1.56,1.56 0 1,0 3.12,0 a1.56,1.56 0 1,0 -3.12,0 Z M216.44,50.1 a1.56,1.56 0 1,0 3.12,0 a1.56,1.56 0 1,0 -3.12,0 Z"
+        android:fillColor="#7B4F2C" />
+    <path
+        android:pathData="M254,190 a8,5 0 1,0 16,0 a8,5 0 1,0 -16,0 Z M269,193 a5,3.5 0 1,0 10,0 a5,3.5 0 1,0 -10,0 Z"
+        android:fillColor="#8C6A5A" />
+</vector>

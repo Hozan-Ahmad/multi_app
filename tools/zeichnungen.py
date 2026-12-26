@@ -2,7 +2,7 @@
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
 Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
-mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster, mit --raenge datei.html die Ränge.
+mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster, mit --raenge datei.html die Ränge, mit --karten datei.html die Schatzkarten.
 """
 import math, os, sys
 
@@ -1144,4 +1144,46 @@ if '--raenge' in sys.argv:
     with open(sys.argv[sys.argv.index('--raenge') + 1], 'w') as f:
         f.write('<!DOCTYPE html><style>body{margin:12px;background:#fff}svg{width:150px;margin:8px}</style>' + ''.join(f'<svg viewBox="0 0 64 64">{svg_paths(p)}</svg>' for p in ranks.values()))
 
-print('geschrieben:', len(ranks) + 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')
+# --- Schatzkarte der Woche: 360 × 220; Felder und Wege wie in TreasureView.kt, dort werden sie auch gezeichnet ---
+MAP_STATIONS = [(42, 186), (112, 176), (182, 190), (246, 158), (190, 112), (288, 84)]
+MAP_BENDS = [(78, 164), (148, 196), (226, 188), (222, 124), (232, 76)]
+
+
+def treasure_map(sea, wave, land, edge, decor):
+    coast = 'M22,186 Q18,160 48,150 Q70,142 74,112 Q80,70 124,62 Q150,56 172,40 Q214,18 262,30 Q318,36 334,76 Q346,112 316,136 Q296,150 294,176 Q280,206 226,206 Q190,214 150,206 Q90,212 58,206 Q26,206 22,186 Z'
+    waves = ' '.join(f'M{x},{y} q5,-5 10,0 q5,5 10,0' for x, y in ((14, 30), (44, 64), (16, 104), (92, 24), (318, 170), (330, 200), (306, 14), (24, 138)))
+    return [fill(rect(0, 0, 360, 220), sea), line(waves, wave, 2.4), line(coast, '#D7F0FA', 12), box(coast, land, edge, 3)] + decor
+
+
+def snow_hill(x, y, w, h): return [fill(f'M{x},{y} L{x + w / 2},{y - h} L{x + w},{y} Z', '#8FA6C6'), fill(f'M{x + w * .3},{y - h * .6} L{x + w / 2},{y - h} L{x + w * .7},{y - h * .6} L{x + w * .58},{y - h * .48} L{x + w / 2},{y - h * .58} L{x + w * .4},{y - h * .46} Z', W)]
+
+
+treasure_maps = {
+    'map_palm': treasure_map('#8FD3EE', '#5FB4DA', '#F5DFA6', '#C9A25A',
+        [fill('M96,120 Q100,82 136,78 Q168,72 170,96 Q160,128 124,136 Q98,138 96,120 Z', '#A9D98B'), fill('M226,52 Q250,38 262,52 Q256,64 236,64 Z', '#A9D98B')]
+        + palm(112, 128, .9) + palm(138, 118, 1.0) + palm(158, 72, .7) + palm(276, 192, .55)),
+    'map_volcano': treasure_map('#7CC4DC', '#4E9FBE', '#DDC7A0', '#8A6A45',
+        [fill('M84,142 L120,80 Q132,74 144,80 L176,142 Z', '#8C6A5A'), fill('M116,87 Q132,76 148,87 L156,102 L146,98 L140,116 L132,100 L124,110 L118,99 L108,101 Z', '#F2672E'), fill(ellipse(132, 82, 13, 4), YEL)]
+        + [fill(' '.join([circle(134, 62, 7), circle(144, 54, 9), circle(156, 47, 7)]), '#CCFFFFFF')] + palm(92, 158, .5) + palm(212, 72, .6) + [fill(ellipse(262, 190, 8, 5) + ' ' + ellipse(274, 193, 5, 3.500), '#8C6A5A')]),
+    'map_snow': treasure_map('#A9D6F0', '#7DB9DE', '#E1ECF8', '#8FAED0',
+        snow_hill(88, 140, 60, 64) + snow_hill(126, 142, 48, 44) + snow_fir(214, 78, .7) + snow_fir(170, 82, .55) + snow_fir(268, 194, .55) + snow_fir(92, 160, .5)),
+}
+treasure_maps = {n: [q for d in ds for q in (d if isinstance(d, list) else [d])] for n, ds in treasure_maps.items()}
+for name, parts in treasure_maps.items(): write(name, 360, parts, height=220)
+write('map_small', 64, [box('M6,14 L24,8 L40,14 L58,8 V50 L40,56 L24,50 L6,56 Z', '#F5DFA6', '#8A6A45', 3), line('M24,9 V49 M40,15 V55', '#C9A25A', 2), dict(d='M13,44 Q20,30 29,36 Q36,41 40,32', stroke='#8A6A45', w=3), line('M44,20 L52,29 M52,20 L44,29', '#D92D3A', 4)])
+
+if '--karten' in sys.argv:
+    def map_scene(parts, step):
+        s = f'<svg viewBox="0 0 360 220">{svg_paths(parts)}'
+        for i, (bx, by) in enumerate(MAP_BENDS):
+            (x1, y1), (x2, y2) = MAP_STATIONS[i], MAP_STATIONS[i + 1]
+            s += f'<path d="M{x1},{y1} Q{bx},{by} {x2},{y2}" fill="none" stroke="{"#D92D3A" if i < step else "#8A6D3B"}" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round"/>'
+        for i, (x, y) in enumerate(MAP_STATIONS[1:5], 1): s += f'<circle cx="{x}" cy="{y}" r="9" fill="{"#2F9E5B" if i <= step else W}" stroke="#8A6D3B" stroke-width="2"/>'
+        x, y = MAP_STATIONS[5]
+        s += f'<g transform="translate({x - 23} {y - 32}) scale(.72)">{svg_paths(chests["chest_open" if step == 5 else "chest_closed"])}</g>'
+        x, y = MAP_STATIONS[step]
+        return s + f'<circle cx="{x}" cy="{y - 24 - (26 if step == 5 else 0)}" r="22" fill="#F28C28" fill-opacity=".7"/></svg>'
+    with open(sys.argv[sys.argv.index('--karten') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><style>body{margin:8px;background:#fff}svg{width:440px;margin:4px}</style>' + ''.join(map_scene(p, st) for p in treasure_maps.values() for st in (0, 4, 5)))
+
+print('geschrieben:', len(treasure_maps) + 1 + len(ranks) + 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')

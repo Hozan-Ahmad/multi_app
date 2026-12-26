@@ -267,9 +267,11 @@ class DuelActivity : Activity() {
         val before = progress.dailyGoal().goalReached(progress.today())
         val goal = progress.roundFinished()
         val reached = goal.goalReached(progress.today())
+        val map = progress.treasureMap()
         listOfNotNull(
             if (p.grade.isMiddleSchool) null else "+${Room.earned(!before && reached)} Münzen",
             if (reached) "Tagesziel geschafft" else "Tagesziel: ${goal.roundsOn(progress.today())} von ${DailyGoal.GOAL} Runden",
+            if (!p.grade.isMiddleSchool && map.justMoved) map.movedText() else null,
         ).joinToString(" · ")
     }.also { g.rewards = it }
 

@@ -60,6 +60,10 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".TreasureActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".StickersActivity"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />

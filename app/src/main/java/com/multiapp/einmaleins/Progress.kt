@@ -142,6 +142,10 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
         prefs.edit().putString("woche_tage", weekLog().answer(today(), op, right).format()).apply()
     }
 
+    // --- Schatzkarte der Woche (Volksschule) ---
+
+    fun treasureMap(): TreasureMap = TreasureMap(weekLog(), today())
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */
@@ -169,19 +173,21 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
         lastPauseDay = prefs.getLong("goal_pause", DailyGoal.NO_PAUSE),
     )
 
-    /** Zählt eine fertige Runde und gibt Münzen und eine Murmel fürs Familien-Glas; gibt den neuen Stand zurück. */
+    /** Zählt eine fertige Runde und gibt Münzen (auch die von der Schatzkarte) und eine Murmel fürs Familien-Glas; gibt den neuen Stand zurück. */
     fun roundFinished(): DailyGoal {
+        val today = today()
         val before = dailyGoal()
-        val goal = before.onRoundFinished(today())
-        val justReached = !before.goalReached(today()) && goal.goalReached(today())
+        val goal = before.onRoundFinished(today)
+        val justReached = !before.goalReached(today) && goal.goalReached(today)
+        val week = weekLog().round(today)
         prefs.edit()
             .putLong("goal_day", goal.day)
             .putInt("goal_rounds", goal.roundsToday)
             .putLong("goal_last", goal.lastGoalDay)
             .putInt("goal_streak", goal.streak)
             .putLong("goal_pause", goal.lastPauseDay)
-            .putInt("coins", room().coins + Room.earned(justReached))
-            .putString("woche_tage", weekLog().round(today()).format())
+            .putInt("coins", room().coins + Room.earned(justReached) + TreasureMap(week, today).found)
+            .putString("woche_tage", week.format())
             .apply()
         family.roundFinished()
         return goal
