@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_divisor': ['M12,3.5 L12,9 M12,9 L5.5,14 M12,9 L18.5,14 M5.5,14 L5.5,20 M18.5,14 L18.5,20'],
     'ic_data': ['M5,19.5 L5,13 M12,19.5 L12,5 M19,19.5 L19,9.5'],
     'ic_equation': ['M3.5,8 L10,16 M10,8 L3.5,16', 'M13.5,10 L20.5,10 M13.5,14.2 L20.5,14.2'],
     'ic_angle': ['M19.5,19 L4.5,19 L15,5', 'M12.5,19 A8,8 0 0,0 9.3,12.6'],
@@ -545,6 +546,18 @@ worlds = {
                    # Obelisk mit Zeichen
                    + [box('M206,86 L208.500,42 L213,34 L217.500,42 L220,86 Z', '#F3DCA8', '#A97F3C', 1.6), line('M211,50 h4 M211,57 l2,-3 l2,3 M211,64 h4 M213,68 v5 M211,79 q2,-4 4,0', '#A97F3C', 1.5)]
                    + way,
+    'world_race': [fill(rect(0, 0, 360, 120), '#D3EAFB'), cloud(112, 16, .9), cloud(262, 18, .7), fill('M0,70 Q80,40 170,62 Q260,44 360,62 V80 H0 Z', '#A5D49B'), fill(rect(0, 74, 360, 46), '#6D7690')]
+                  # Tribüne mit Dach
+                  + [fill('M14,74 V46 L92,34 V74 Z', '#EEF3FB'), fill('M8,42 L98,26 V33 L8,49 Z', '#D6336C'), line('M20,46 V74 M88,36 V74', '#8794B5', 2.2)]
+                  + [fill(' '.join(circle(x + k * 6, 70 - row * 9, 2.5) for row in range(3) for x in range(28 + row % 2 * 3, 78, 18)), c) for k, c in enumerate(('#F28C28', '#2C6FD1', '#3F9A6B'))]
+                  # Randstein
+                  + [fill(rect(0, 76, 360, 7), W), fill(' '.join(rect(x, 76, 14, 7) for x in range(0, 360, 28)), '#E03A4E')]
+                  # Startbogen mit Karomuster
+                  + [line('M128,80 V28 M220,80 V28', '#54678C', 4), box(rect(122, 18, 104, 18), W, '#27315E', 2), fill(' '.join(rect(124 + 10 * i, 20 + 7 * (i % 2), 10, 7) for i in range(10)), '#27315E')]
+                  # Ampel, Reifenstapel, Hütchen
+                  + [line('M174,36 V42', '#27315E', 2.4), box(rect(160, 42, 28, 11), '#27315E', '#141A38', 1.4), fill(circle(166, 47.5, 3), '#E03A4E'), fill(circle(174, 47.5, 3), YEL), fill(circle(182, 47.5, 3), '#5FD6A2')]
+                  + [box(ellipse(x, y, 9, 4.2), '#27315E', '#8794B5', 1.4) for x, n in ((246, 3), (266, 2)) for y in (82 - 6 * i for i in range(n))]
+                  + cone(104, 86) + cone(144, 86) + way,
     'world_stadium': [fill(rect(0, 0, 360, 120), '#CFE8FB'), cloud(60, 14, .8), cloud(250, 12, .7),
                       # Tribüne mit Zuschauern
                       fill('M0,32 Q180,20 360,32 V76 H0 Z', '#6C86BD'), fill('M0,27 Q180,15 360,27 V34 Q180,22 0,34 Z', '#3F5790'), line('M0,48 Q180,38 360,48 M0,62 Q180,54 360,62', '#54699F', 2)]
@@ -750,6 +763,9 @@ goals = {
     'goal_igloo': [box('M4,58 Q4,18 32,18 Q60,18 60,58 Z', '#EAF6FE', '#5B8DB8', 2.400), line('M8,40 H56 M14,28 H50 M4.500,50 H18 M46,50 H59.500 M32,18 V28 M21,28 V40 M43,28 V40 M12,40 V50 M52,40 V50 M32,28 V34', '#9CC3DE', 1.8), box('M18,58 V48 Q18,36 32,36 Q46,36 46,48 V58 Z', W, '#5B8DB8', 2.200), fill('M24,58 V49 Q24,42 32,42 Q40,42 40,49 V58 Z', '#27466E'),
                    line('M46,20 V6', '#8A5A33', 2), fill('M46,6 L58,10 L46,14 Z', '#D6336C')],
     'goal_pyramid': [box('M32,8 L62,59 H2 Z', '#F0C063', '#A97428', 2.200), fill('M32,8 L61,58 H40 Z', '#D9A145'), fill('M32,8 L39.100,20 H24.900 Z', '#FFE27A'), line('M20,29 H34 M14,39 H37 M8,49 H22 M27,20 V29 M22,29 V39 M30,29 V39 M17,39 V49', '#A97428', 1.4), fill('M24,59 L26,47 H36 L38,59 Z', '#5E3A1C')],
+    'goal_racecar': [box('M2,24 H14 V29 H10 L12,38 H6 L5,29 H2 Z', '#1C3AA6', '#141A38', 1.6), box('M6,46 L8,36 Q20,30 26,33 L30,24 H37 L40,33 Q54,34 62,44 V49 H8 Z', '#E03A4E', '#8C1F1F', 2.2), fill(circle(33.5, 24, 6), YEL), fill('M33,22 h7 v4 h-7 Z', '#27315E'),
+                     box(circle(24, 41, 5.4), W, '#8C1F1F', 1.4), line('M22.600,39.200 L24.600,37.900 V44', '#27315E', 2), line('M31,45 H52', YEL, 2.4),
+                     box(circle(15, 50, 9), '#27315E', '#141A38', 1.6), fill(circle(15, 50, 4), '#C9D3EA'), box(circle(49, 51, 8), '#27315E', '#141A38', 1.6), fill(circle(49, 51, 3.4), '#C9D3EA')],
     'goal_cup': [line('M17,12 H8 Q7,27 20,30 M47,12 H56 Q57,27 44,30', '#E0A100', 4), box('M15,6 H49 Q49,34 36,39 V46 H28 V39 Q15,34 15,6 Z', YEL, '#B97A00', 2.2), fill('M20,10 h5 q0,14 5,22 q-10,-6 -10,-22 Z', '#FFE9A8'),
                  fill('M34,12.500 L36.300,17.300 L41.500,18 L37.700,21.600 L38.600,26.800 L34,24.300 L29.400,26.800 L30.300,21.600 L26.500,18 L31.700,17.300 Z', '#E8590C'),
                  box('M22,46 H42 V51 H22 Z', '#E0A100', '#B97A00', 1.6), box('M16,51 H48 V60 H16 Z', '#8A5A33', '#5E3A1C', 2), fill(rect(25, 53.5, 14, 4), YEL)],
@@ -911,7 +927,8 @@ if '--welten' in sys.argv:
                                         ('world_harbor', 'goal_lighthouse', 'Normale und Parallele: Hafen', 'Leuchtturm'), ('world_airport', 'goal_plane', 'Längenmaße: Flughafen', 'Flugzeug'),
                                         ('world_robots', 'goal_robot', 'Dezimalzahlen: Roboterfabrik', 'Roboter'), ('world_stage', 'goal_guitar', 'Rechnen mit Dezimalzahlen: Konzert', 'Gitarre'),
                                         ('world_camp', 'goal_tent', 'Umfang und Fläche: Zeltplatz', 'Zelt'), ('world_cinema', 'goal_popcorn', 'Prozentrechnen: Kino', 'Popcorn'),
-                                        ('world_arctic', 'goal_igloo', 'Negative Zahlen: Arktis', 'Iglu'), ('world_egypt', 'goal_pyramid', 'Satz des Pythagoras: Ägypten', 'Pyramide')]:
+                                        ('world_arctic', 'goal_igloo', 'Negative Zahlen: Arktis', 'Iglu'), ('world_egypt', 'goal_pyramid', 'Satz des Pythagoras: Ägypten', 'Pyramide'),
+                                        ('world_race', 'goal_racecar', 'Teilbarkeit: Rennstrecke', 'Rennauto')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

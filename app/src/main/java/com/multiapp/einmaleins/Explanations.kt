@@ -414,6 +414,34 @@ object Explanations {
         tryIt = TryIt("Ein Dreieck hat 40° und 60°. Wie groß ist der dritte Winkel?", listOf(80, 100, 260), 80, "Richtig! 180° − 40° − 60° = 80°", "Fast! Alle drei haben zusammen 180°: 180° − 40° − 60° = 80°."),
     )
 
+    val DIVISIBILITY = Explanation(
+        steps = listOf(
+            Step(
+                "Ist eine Zahl teilbar?",
+                Picture.Cards(listOf("3" to "", "5" to "", "4" to "")),
+                listOf(p("3 + 5 + 4 = "), c("12")),
+                "Das ist die **Ziffernsumme** von 354. 12 ist durch 3 teilbar, also ist auch **354 durch 3 teilbar**.",
+                listOf("**Durch 3 oder 9:** Schau auf die Ziffernsumme.", "**Durch 2, 5 oder 10:** Schau auf die letzte Ziffer.", "**Durch 4:** Schau auf die letzten zwei Ziffern."),
+            ),
+            Step(
+                "Teiler und Primzahlen",
+                Picture.Cards(listOf("1" to "", "2" to "", "3" to "", "6" to "")),
+                listOf(p("6 : 3 = "), c("2")),
+                "Das sind alle **Teiler** von 6: Beim Teilen bleibt kein Rest.",
+                listOf("**Primzahl:** hat genau zwei Teiler, 1 und sich selbst. Zum Beispiel 2, 3, 5, 7, 11 und\u00A013."),
+            ),
+            Step(
+                "ggT und kgV",
+                Picture.Cards(listOf("4" to "", "8" to "", "12" to "kgV", "16" to "")),
+                emptyList(),
+                "Die Reihe von 4: **12** ist die erste Zahl, die auch durch 6 teilbar ist. Das ist das **kleinste gemeinsame Vielfache** von 4 und 6.",
+                listOf("**ggT:** der größte gemeinsame Teiler. Von 12 und 18 ist das die 6."),
+            ),
+        ),
+        merke = listOf("Teilbar heißt: Es bleibt kein Rest.", "ggT: die größte Zahl, die beide teilt.", "kgV: die kleinste Zahl, die in beiden Reihen steht."),
+        tryIt = TryIt("Wie groß ist das kgV von 2 und 3?", listOf(1, 6, 12), 6, "Richtig! 6 : 2 = 3 und 6 : 3 = 2", "Fast! Die Reihe von 3 ist 3, 6, 9. Die 6 ist zuerst auch durch 2 teilbar."),
+    )
+
     val NEGATIVES = Explanation(
         steps = listOf(
             Step(
