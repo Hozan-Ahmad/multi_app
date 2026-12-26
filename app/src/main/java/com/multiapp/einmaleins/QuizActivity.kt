@@ -33,7 +33,7 @@ import com.multiapp.einmaleins.Ui.wrap
 class QuizActivity : Activity() {
 
     /** Die laufende Runde mit dem Stand davor; jede Antwort wird sofort gespeichert, darum muss er vorher gemerkt werden. */
-    private class Round(val played: List<Task>, val masteryBefore: Map<Fact, Mastery>, val starsBefore: Int, val totalBefore: Int) {
+    private class Round(val played: List<Task>, val masteryBefore: Map<Fact, Mastery>, val starsBefore: Int, val totalBefore: Int, val rankBefore: Rank?) {
         val session = QuizSession(played)
 
         /** Neue Herzen und zahme Monster aus dieser Runde. */
@@ -114,14 +114,14 @@ class QuizActivity : Activity() {
         val facts = when (mode) {
             MODE_TABLE -> Tasks.round(op, table)
             MODE_HARD -> if (calm) progress.hardTasks(op).shuffled().take(15) else monsterRound()
-            else -> Tasks.mixed(op, 15)
+            else -> Tasks.mixed(op, Rank.MIX_ROUND)
         }
         if (facts.isEmpty()) {
             finish()
             return
         }
         resumedAt = SystemClock.elapsedRealtime()
-        show(Round(facts, masteryNow(facts), if (mode == MODE_TABLE) progress.stars(op, table) else 0, progress.totalStars()))
+        show(Round(facts, masteryNow(facts), if (mode == MODE_TABLE) progress.stars(op, table) else 0, progress.totalStars(), progress.rank(op)))
     }
 
     /** Ist die Runde nicht voll mit Monstern, kommen Aufgaben aus Stufen dazu, die das Kind schon geschafft hat. */
@@ -251,6 +251,7 @@ class QuizActivity : Activity() {
         val goalBefore = round.goalBefore ?: progress.dailyGoal().goalReached(progress.today()).also {
             round.goalBefore = it
             progress.roundFinished()
+            if (mode == MODE_MIX) progress.saveMix(op, session.firstTry)
             if (mode == MODE_TABLE) {
                 progress.recordExam(op, table, Exam.percent(session.firstTry, session.total))
                 val seconds = if (calm && progress.timeOn) ((round.activeMs + SystemClock.elapsedRealtime() - resumedAt) / 1000).toInt().coerceAtLeast(1) else 0
@@ -275,6 +276,15 @@ class QuizActivity : Activity() {
             text(if (calm) "beim ersten Versuch richtig" else "$line\nBeim ersten Versuch richtig: ${session.firstTry} von ${session.total}", 18f),
             fullWidth(if (calm) 2 else 8),
         )
+
+        val rank = progress.rank(op)
+        if (calm && rank != null && rank != round.rankBefore) {
+            root.addView(card().apply {
+                addView(icon(rank.picture, 84))
+                addView(text("Neuer Rang: ${rank.label}", 22f, Font.TITLE), fullWidth(6))
+                addView(text(Rank.nextText(progress.totalStars(op), op.maxStars, progress.mixBest(op)), 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(4))
+            }, fullWidth(18))
+        }
 
         if (calm) round.record?.let { (before, now) ->
             root.addView(card().apply {

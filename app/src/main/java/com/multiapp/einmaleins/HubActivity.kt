@@ -76,10 +76,10 @@ class HubActivity : Activity() {
 
         val (own, review) = Topics.forGrade(profile.grade)
         if (own.isEmpty()) root.addView(soon("Themen für die ${profile.grade.label} kommen bald"), fullWidth(16))
-        for (t in own) root.addView(opCard(t.op, progress.totalStars(t.op)), fullWidth(16))
+        for (t in own) root.addView(opCard(t.op, progress.totalStars(t.op), if (calm) progress.rank(t.op) else null), fullWidth(16))
         if (review.isNotEmpty()) {
             root.addView(text("Wiederholen", 21f, Font.TITLE, center = false), fullWidth(24))
-            for (t in review) root.addView(opCard(t.op, progress.totalStars(t.op)), fullWidth(16))
+            for (t in review) root.addView(opCard(t.op, progress.totalStars(t.op), if (calm) progress.rank(t.op) else null), fullWidth(16))
         }
 
         root.addView(soon("Weitere Übungen kommen bald"), fullWidth(16))
@@ -157,12 +157,12 @@ class HubActivity : Activity() {
         setPadding(dp(12), dp(10), dp(12), dp(10))
     }
 
-    private fun opCard(op: Op, stars: Int) = pressable(Ui.color(op), Ui.edge(op), 26) {
+    private fun opCard(op: Op, stars: Int, rank: Rank?) = pressable(Ui.color(op), Ui.edge(op), 26) {
         startActivity(Intent(this, PracticeActivity::class.java).withOp(op))
     }.apply {
         minimumHeight = dp(118)
         setPadding(dp(18), dp(14), dp(18), dp(20))
-        contentDescription = "${op.title}, $stars von ${op.maxStars} Sternen"
+        contentDescription = "${op.title}, $stars von ${op.maxStars} Sternen" + if (rank == null) "" else ", Rang ${rank.label}"
         addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER
             background = rounded(Ui.WHITE, 20)
@@ -176,6 +176,7 @@ class HubActivity : Activity() {
                 addView(text("$stars von ${op.maxStars}", 17f, Font.BODY_BOLD, Ui.WHITE), wrap().apply { marginStart = dp(6) })
             }, wrap(4))
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
+        if (rank != null) addView(icon(rank.picture, 44), wrap().apply { marginEnd = dp(8) })
         addView(icon(R.drawable.ic_chevron, 28, Ui.WHITE))
     }
 }

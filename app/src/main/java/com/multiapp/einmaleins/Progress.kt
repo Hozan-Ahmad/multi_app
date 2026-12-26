@@ -26,6 +26,17 @@ class Progress(context: Context) {
     /** Alle Sterne aus allen Themen; danach richtet sich, welche Kleidung frei ist. */
     fun totalStars(): Int = Op.entries.sumOf { totalStars(it) }
 
+    // --- Rang (Mittelschule) ---
+
+    /** Meiste richtige beim ersten Versuch in einer gemischten Runde dieses Themas. */
+    fun mixBest(op: Op): Int = prefs.getInt("mix_best_${op.name}", 0)
+
+    fun saveMix(op: Op, firstTry: Int) {
+        if (firstTry > mixBest(op)) prefs.edit().putInt("mix_best_${op.name}", firstTry).apply()
+    }
+
+    fun rank(op: Op): Rank? = Rank.of(totalStars(op), op.maxStars, mixBest(op))
+
     // --- Sticker aus den Abenteuern ---
 
     /** Wie oft das Kind im Abenteuer dieses Themas schon am Ziel war. */
