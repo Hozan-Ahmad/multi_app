@@ -172,6 +172,7 @@ class AdventureActivity : Activity() {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
+                if (!profile.grade.isMiddleSchool) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
             }, fullWidth(18))
         }
         coinCard(progress, arrival.goalBefore)?.let { root.addView(it, fullWidth(18)) }

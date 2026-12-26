@@ -2,7 +2,7 @@
 
 Dieselben Formen wie im Entwurf in Claude Design. Aufruf: python3 tools/zeichnungen.py
 Mit --uebersicht datei.html entsteht zusätzlich eine Seite mit allen Tieren und aller Kleidung zum Prüfen,
-mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers.
+mit --welten datei.html eine Seite mit den Welten der Abenteuer, mit --zimmer datei.html das Zimmer des Tiers, mit --monster datei.html die Monster.
 """
 import math, os, sys
 
@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_monster': ['M12,6.500 C17,6.500 19.500,11 19.500,15 V20.500 L17,18.500 L14.500,20.500 L12,18.500 L9.500,20.500 L7,18.500 L4.500,20.500 V15 C4.500,11 7,6.500 12,6.500 Z M8.500,7.500 L6.500,3.500 M15.500,7.500 L17.500,3.500', circle(9.5, 13, .9), circle(14.5, 13, .9)],
     'ic_cart': ['M2.5,4 H5.5 L8,15.5 H18.5 L21,7 H6.2', circle(9.5, 19.5, 1.4), circle(17, 19.5, 1.4)],
     'ic_cuboid': ['M3.5,9 H15 V20 H3.5 Z M3.5,9 L8.5,4 H20.5 L15,9 M20.5,4 V15 L15,20'],
     'ic_power': ['M4.5,10 L13,20 M13,10 L4.5,20', 'M16,5.5 A2.300,2.300 0 0,1 20.300,6.600 L16,12 H20.800'],
@@ -1074,4 +1075,54 @@ if '--zimmer' in sys.argv:
     with open(sys.argv[sys.argv.index('--zimmer') + 1], 'w') as f:
         f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:12px;background:#EEF4FF}.zimmer{width:620px;border-radius:24px;margin:6px}</style>' + rows)
 
-print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 3, 'Bilder')
+# --- Monster: jede schwierige Aufgabe ist eines. Wild schaut es grimmig, zahm lacht es. ---
+def heart(x, y, k): return f'M{x},{y + 7 * k:.1f} C{x - 12 * k:.1f},{y - 1 * k:.1f} {x - 6 * k:.1f},{y - 9 * k:.1f} {x},{y - 3 * k:.1f} C{x + 6 * k:.1f},{y - 9 * k:.1f} {x + 12 * k:.1f},{y - 1 * k:.1f} {x},{y + 7 * k:.1f} Z'
+
+
+def ring(cx, cy, r1, r2, n):  # Zacken rundherum
+    return poly([(cx + (r1 if i % 2 else r2) * math.cos(math.pi * i / n), cy + (r1 if i % 2 else r2) * math.sin(math.pi * i / n)) for i in range(2 * n)])
+
+
+EGG = 'M32,12 C48,12 54,28 54,40 C54,54 46,58 32,58 C18,58 10,54 10,40 C10,28 16,12 32,12 Z'
+MONSTERS = {  # Name: (Farbe, dunkel, Körper, Augen, Mund-Höhe, hinter dem Körper, auf dem Körper)
+    'blubb': ('#6CCB5F', '#2F8F4E', EGG, [(32, 31, 10)], 48, [line('M24,16 L19,6 M40,16 L45,6', '#2F8F4E', 2.6), fill(circle(19, 6, 3.6) + ' ' + circle(45, 6, 3.6), YEL)], []),
+    'zottel': ('#9B7BE0', '#5E3FB0', 'M32,12 C46,12 52,24 52,36 L56,44 L50,46 L52,56 L44,52 L40,60 L32,54 L24,60 L20,52 L12,56 L14,46 L8,44 L12,36 C12,24 18,12 32,12 Z', [(24, 31, 7), (40, 31, 7)], 45,
+               [fill('M18,20 Q8,14 12,4 Q18,12 26,14 Z M46,20 Q56,14 52,4 Q46,12 38,14 Z', '#F2D9A0')], []),
+    'zacki': ('#F59042', '#B95413', ring(32, 35, 20, 27, 12), [(20, 33, 5), (32, 27, 6), (44, 33, 5)], 45, [], []),
+    'flauschi': ('#F79AC0', '#C44B83', ' '.join(circle(32 + 14 * math.cos(k * math.pi / 4), 37 + 13 * math.sin(k * math.pi / 4), 10.5) for k in range(8)) + ' ' + circle(32, 37, 16), [(25, 34, 6), (39, 34, 6)], 47,
+                 [fill('M17,24 Q10,4 20,5 Q28,10 27,22 Z M47,24 Q54,4 44,5 Q36,10 37,22 Z', '#C44B83')], []),
+    'knubbel': ('#5BA8F0', '#2468B0', circle(32, 36, 23), [(32, 31, 11)], 50, [fill('M20,18 L16,5 L28,14 Z M44,18 L48,5 L36,14 Z', '#F2D9A0'), fill(ellipse(22, 59, 7, 3.5) + ' ' + ellipse(42, 59, 7, 3.5), '#2468B0')], []),
+    'glupschi': ('#C3D94E', '#7C9120', 'M32,26 C48,26 56,38 56,48 C56,57 46,59 32,59 C18,59 8,57 8,48 C8,38 16,26 32,26 Z', [(20, 14, 9), (44, 14, 9)], 45, [line('M24,34 L20,18 M40,34 L44,18', '#7C9120', 6)], []),
+    'grummel': ('#46B8A8', '#1E7468', 'M18,14 H46 Q54,14 54,22 V50 Q54,58 46,58 H18 Q10,58 10,50 V22 Q10,14 18,14 Z', [(23, 31, 7), (41, 31, 7)], 46, [fill(rect(5, 32, 8, 12) + ' ' + rect(51, 32, 8, 12), '#1E7468')], [line('M22,14 V20 M32,14 V21 M42,14 V20', '#1E7468', 2.6)]),
+    'kicher': ('#FFD34D', '#C08A00', 'M32,8 C42,8 44,24 50,36 C56,50 50,58 32,58 C14,58 8,50 14,36 C20,24 22,8 32,8 Z', [(25, 31, 6.5), (39, 31, 6.5)], 46, [], [line('M27,13 Q32,16 37,13', '#C08A00', 2.2)]),
+    'tupfi': ('#EE6A6A', '#A92F3C', circle(32, 36, 23), [(24, 32, 7), (40, 32, 7)], 48, [line('M32,14 Q32,4 40,5', '#A92F3C', 2.8)], [fill(' '.join(circle(x, y, r) for x, y, r in ((32, 19, 3), (14, 40, 2.6), (50, 40, 2.6), (20, 51, 2.4), (44, 51, 2.4))), '#FFD7D7')]),
+    'wackel': ('#5CCBE8', '#1F7F9E', 'M32,12 C50,12 54,26 54,40 V58 Q49,50 43,58 Q37,50 32,58 Q27,50 21,58 Q15,50 10,58 V40 C10,26 14,12 32,12 Z', [(20, 31, 5), (32, 26, 6), (44, 31, 5)], 43, [], []),
+}
+
+
+def monster(name, tame):
+    c, dark, body, eyes, my, behind, on = MONSTERS[name]
+    parts = behind + ([fill(body, c)] if name == 'flauschi' else [box(body, c, dark, 2.2)]) + on
+    for x, y, r in eyes:
+        parts += [box(circle(x, y, r), W, dark, 1.4), fill(circle(x, y + (0 if tame else r * .15), r * .52), INK), fill(circle(x + r * .2, y - r * .2, r * .18), W)]
+        if not tame:  # Augenlid, innen tiefer: grimmig
+            tilt = 0 if len(eyes) == 1 or abs(x - 32) < 1 else (.35 if x < 32 else -.35)
+            parts.append(line(f'M{x - r:.1f},{y - r * (.75 + tilt):.1f} L{x + r:.1f},{y - r * (.75 - tilt):.1f}', dark, 3.2))
+    if tame:
+        return parts + [box(f'M23,{my - 2} Q32,{my + 1} 41,{my - 2} Q39,{my + 7} 32,{my + 7} Q25,{my + 7} 23,{my - 2} Z', '#7A1F3D', dark, 1.2), fill(f'M27.500,{my + 5} Q32,{my + 1.5} 36.500,{my + 5} Q32,{my + 8} 27.500,{my + 5} Z', '#FF8FA8'),
+                        fill(ellipse(16.5, my - 4, 3.4, 2.2) + ' ' + ellipse(47.5, my - 4, 3.4, 2.2), '#66FF5C7A')]
+    return parts + [line(f'M23,{my + 3} L27,{my} L32,{my + 3} L37,{my} L41,{my + 3}', INK, 2.4), fill(f'M25.500,{my + 1} L27,{my - 3.5} L29,{my + 1.200} Z M35,{my + 1.200} L37,{my - 3.5} L38.500,{my + 1} Z', W)]
+
+
+for name in MONSTERS:
+    write(f'monster_{name}', 64, monster(name, True))
+    write(f'monster_{name}_wild', 64, monster(name, False))
+write('heart_on', 24, [box(heart(12, 12.5, 1.05), '#E8385C', '#A51C3C', 1.4)])
+write('heart_off', 24, [box(heart(12, 12.5, 1.05), '#EEF2FC', '#9FB0DC', 1.4)])
+
+if '--monster' in sys.argv:
+    with open(sys.argv[sys.argv.index('--monster') + 1], 'w') as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:12px;background:#fff}svg{width:150px;margin:6px}</style>' + '<br>'.join(
+            ''.join(f'<svg viewBox="0 0 64 64">{svg_paths(monster(n, t))}</svg>' for n in MONSTERS) for t in (False, True)) + f'<br><svg viewBox="0 0 24 24">{svg_paths([box(heart(12, 12.5, 1.05), "#E8385C", "#A51C3C", 1.4)])}</svg>')
+
+print('geschrieben:', 5 + len(icons) + 1 + len(animals) + len(wear64) + len(wear96) + len(worlds) + len(goals) + len(chests) + len(room) + len(furniture) + 2 * len(MONSTERS) + 2 + 3, 'Bilder')

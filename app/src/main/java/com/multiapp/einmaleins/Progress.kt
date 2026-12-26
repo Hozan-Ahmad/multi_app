@@ -179,6 +179,35 @@ class Progress(context: Context) {
         prefs.edit().putStringSet("hard", set).apply()
     }
 
+    // --- Monster (Volksschule): jede schwierige Aufgabe ist eines ---
+
+    fun hearts(task: Task): Int = prefs.getInt("monster_herz_${task.key}", 0)
+
+    /** Ein Herz mehr; beim letzten ist das Monster zahm und die Aufgabe nicht mehr schwierig. Gibt den neuen Stand zurück. */
+    fun addHeart(task: Task): Int {
+        val hearts = hearts(task) + 1
+        if (hearts < Monsters.HEARTS) {
+            prefs.edit().putInt("monster_herz_${task.key}", hearts).apply()
+        } else {
+            val monster = Monsters.of(task.key)
+            prefs.edit()
+                .putStringSet("hard", hardKeys() - task.key)
+                .remove("monster_herz_${task.key}")
+                .putInt("monster_${monster.id}", tamed(monster) + 1)
+                .apply()
+        }
+        return hearts
+    }
+
+    /** Wie oft das Kind diese Art schon gezähmt hat. */
+    fun tamed(monster: Monster): Int = prefs.getInt("monster_${monster.id}", 0)
+
+    /** Wilde Monster in den Themen dieser und der früheren Klassen. */
+    fun wildMonsters(grade: Grade): List<Pair<Op, List<Task>>> {
+        val (own, review) = Topics.forGrade(grade)
+        return (own + review).map { it.op to hardTasks(it.op) }.filter { it.second.isNotEmpty() }
+    }
+
     fun removeHard(facts: Collection<Task>) {
         if (facts.isEmpty()) return
         val set = prefs.getStringSet("hard", emptySet())!!.toMutableSet()

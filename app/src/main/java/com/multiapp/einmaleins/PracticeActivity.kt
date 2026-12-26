@@ -79,7 +79,7 @@ class PracticeActivity : Activity() {
         val hard = progress.hardTasks(op).size
         if (hard > 0) {
             root.addView(
-                bigButton("Schwierige Aufgaben ($hard)", Ui.WHITE, Ui.LINE, Ui.INK, R.drawable.ic_again) {
+                bigButton(if (calm) "Schwierige Aufgaben ($hard)" else "Monster zähmen ($hard)", Ui.WHITE, Ui.LINE, Ui.INK, if (calm) R.drawable.ic_again else R.drawable.ic_monster) {
                     startQuiz(op, QuizActivity.MODE_HARD, 0)
                 },
                 fullWidth(20),
