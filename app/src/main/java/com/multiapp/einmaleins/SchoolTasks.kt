@@ -122,6 +122,7 @@ object SchoolTasks {
             Op.ANGLES -> angles(level, r)
             Op.EQUATIONS -> equations(level, r)
             Op.DATA -> data(level, r)
+            Op.DIVISIBILITY -> divisibility(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -155,6 +156,7 @@ object SchoolTasks {
         Op.ANGLES -> 27
         Op.EQUATIONS -> 28
         Op.DATA -> 29
+        Op.DIVISIBILITY -> 30
         else -> 16
     }
 
@@ -559,6 +561,84 @@ object SchoolTasks {
             else -> {
                 val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
                 draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
+            }
+        }
+    }
+
+    private fun divisibility(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
+        /** Zwei verschiedene Zahlen mit einem gemeinsamen Teiler größer als 1. */
+        fun withDivisor(): Pair<Int, Int> {
+            val g = r.nextInt(2, 10); val x = r.nextInt(1, 7)
+            val y = (1..6).filter { it != x && gcd(it, x) == 1 }.random(r)
+            return g * x to g * y
+        }
+        /** Zwei verschiedene Zahlen, deren kleinstes gemeinsames Vielfaches höchstens 60 ist. */
+        fun withMultiple(): Pair<Int, Int> {
+            val a = r.nextInt(3, 13)
+            return a to (3..12).filter { it != a && a * it / gcd(a, it) <= 60 }.random(r)
+        }
+        val yesNo = listOf("Ja", "Nein")
+        return when (level) {
+            1 -> {
+                val d = listOf(2, 3, 4, 5, 9, 10).random(r); val yes = r.nextBoolean()
+                val n = generateSequence { r.nextInt(30, 1000) }.first { (it % d == 0) == yes }
+                val tip = when (d) {
+                    2 -> "Schau auf die letzte Ziffer. Ist sie gerade?"
+                    5 -> "Schau auf die letzte Ziffer. Ist sie 0 oder 5?"
+                    10 -> "Schau auf die letzte Ziffer. Ist sie 0?"
+                    4 -> "Schau nur auf die letzten zwei Ziffern. Sind sie durch 4 teilbar?"
+                    else -> "Rechne die Ziffernsumme: ${nb("$n".toList().joinToString(" + "))}. Ist sie durch $d teilbar?"
+                }
+                Draft("Ist $n durch $d teilbar?", if (yes) "Ja" else "Nein", tip, (if (yes) "Ja, " else "Nein, ") + nb("$n : $d = ${n / d}") + if (yes) "" else nb(" Rest ${n % d}"), yesNo)
+            }
+            2 -> {
+                val n = listOf(12, 16, 18, 20, 24, 27, 28, 30, 32, 35, 36, 40, 42, 45, 48, 50, 54, 56, 60, 63, 64, 72).random(r)
+                val right = (2..minOf(12, n - 1)).filter { n % it == 0 }.random(r)
+                val wrong = (2..12).filter { n % it != 0 }.shuffled(r).take(2)
+                Draft(
+                    "Welche Zahl ist ein Teiler von $n?", "$right", "Teile $n durch jede Zahl. Bei einem Teiler bleibt kein Rest.",
+                    "$right, denn " + nb("$n : $right = ${n / right}"), (wrong + right).sorted().map { "$it" },
+                )
+            }
+            3 -> {
+                val primes = (2..60).filter { n -> (2 until n).none { n % it == 0 } }
+                val yes = r.nextBoolean()
+                // Bei „Nein“ öfter ungerade Zahlen, sonst wäre es zu leicht.
+                val n = if (yes) primes.random(r) else (4..60).filter { it !in primes && (it % 2 == 1 || it % 6 == 4) }.random(r)
+                val d = (2..n).first { n % it == 0 }
+                Draft(
+                    "Ist $n eine Primzahl?", if (yes) "Ja" else "Nein", "Eine Primzahl ist nur durch 1 und sich selbst teilbar. Probier 2, 3, 5 und 7.",
+                    if (yes) "Ja, $n ist nur durch 1 und $n teilbar" else "Nein, " + nb("$n = $d · ${n / d}"), yesNo,
+                )
+            }
+            4 -> {
+                val (a, b) = withDivisor(); val g = gcd(a, b)
+                Draft(
+                    "Wie groß ist der ggT von $a und\u00A0$b?", "$g", "Schreib alle Teiler von ${minOf(a, b)} auf. Welcher ist der größte, der auch ${maxOf(a, b)} teilt?",
+                    "$g, denn " + nb("$a : $g = ${a / g}") + " und " + nb("$b : $g = ${b / g}"),
+                )
+            }
+            5 -> {
+                val (a, b) = withMultiple(); val m = a * b / gcd(a, b); val big = maxOf(a, b)
+                Draft(
+                    "Wie groß ist das kgV von $a und\u00A0$b?", "$m", "Geh die Reihe von $big durch: $big, ${2 * big}, ${3 * big} … Welche Zahl ist zuerst durch ${minOf(a, b)} teilbar?",
+                    "$m, denn " + nb("$m : $a = ${m / a}") + " und " + nb("$m : $b = ${m / b}"),
+                )
+            }
+            else -> if (r.nextBoolean()) {
+                val (a, b) = withMultiple(); val m = a * b / gcd(a, b)
+                Draft(
+                    "Bus\u00A0A fährt alle $a\u00A0min, Bus\u00A0B alle $b\u00A0min. Jetzt fahren beide. Nach wie vielen Minuten wieder beide?", "$m",
+                    "Gesucht ist das kgV von $a und $b.", "$m, das kgV von $a und $b",
+                )
+            } else {
+                val (a, b) = withDivisor(); val g = gcd(a, b)
+                Draft(
+                    "Aus $a roten und $b blauen Perlen machst du gleiche Ketten. Nichts bleibt übrig. Wie viele höchstens?", "$g",
+                    "Gesucht ist der ggT von $a und $b.", "$g, der ggT von $a und $b",
+                )
             }
         }
     }

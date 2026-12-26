@@ -32,6 +32,7 @@ object Worlds {
         World(Op.AREA, R.drawable.world_camp, R.drawable.goal_tent, "Zelt", "am Zelt"),
         World(Op.PERCENT, R.drawable.world_cinema, R.drawable.goal_popcorn, "Popcorn", "beim Popcorn"),
         World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
+        World(Op.DIVISIBILITY, R.drawable.world_race, R.drawable.goal_racecar, "Rennauto", "beim Rennauto"),
         World(Op.NEGATIVES, R.drawable.world_arctic, R.drawable.goal_igloo, "Iglu", "am Iglu"),
         World(Op.EQUATIONS, R.drawable.world_detective, R.drawable.goal_safe, "Tresor", "am Tresor"),
         World(Op.PYTHAGORAS, R.drawable.world_egypt, R.drawable.goal_pyramid, "Pyramide", "an der Pyramide"),

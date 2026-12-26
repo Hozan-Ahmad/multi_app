@@ -224,6 +224,7 @@ object Topics {
         Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
         Topic("winkel", Op.ANGLES, Grade.MS2, Explanations.ANGLES),
+        Topic("teilbarkeit", Op.DIVISIBILITY, Grade.MS2, Explanations.DIVISIBILITY),
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
         Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
