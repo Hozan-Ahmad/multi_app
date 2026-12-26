@@ -20,16 +20,29 @@ class WorldsTest {
     }
 
     @Test
+    fun everyTopicOfTheFirstTwoGradesHasAWorld() {
+        val missing = Topics.ALL.filter { it.grade <= Grade.VS2 && Worlds.forOp(it.op) == null }
+        assertTrue("ohne Welt: $missing", missing.isEmpty())
+    }
+
+    @Test
+    fun picturesAndStickersAreAllDifferent() {
+        for (part in listOf<(World) -> Any>({ it.background }, { it.goal }, { it.sticker })) {
+            assertEquals(Worlds.ALL.size, Worlds.ALL.map(part).distinct().size)
+        }
+    }
+
+    @Test
     fun albumShowsOwnAndEarlierTopics() {
-        assertTrue(Worlds.album(Grade.VS1) { 0 }.isEmpty())
-        val all = listOf(Op.MULTIPLY, Op.CLOCK, Op.MONEY)
+        assertEquals(listOf(Op.PLUS_MINUS), Worlds.album(Grade.VS1) { 0 }.map { it.op })
+        val all = listOf(Op.PLUS_MINUS, Op.MULTIPLY, Op.DIVIDE, Op.PLUS_MINUS_100, Op.CLOCK, Op.MONEY, Op.METERS)
         assertEquals(all, Worlds.album(Grade.VS2) { 0 }.map { it.op })
         assertEquals(all, Worlds.album(Grade.MS4) { 0 }.map { it.op })
     }
 
     @Test
     fun collectedStickersOfOtherGradesStayVisible() {
-        assertEquals(listOf(Op.CLOCK), Worlds.album(Grade.VS1) { if (it == Op.CLOCK) 1 else 0 }.map { it.op })
+        assertEquals(listOf(Op.PLUS_MINUS, Op.CLOCK), Worlds.album(Grade.VS1) { if (it == Op.CLOCK) 1 else 0 }.map { it.op })
     }
 
     @Test

@@ -3,12 +3,16 @@ package com.multiapp.einmaleins
 /** Die Welt, durch die das Tier im Abenteuer eines Themas läuft. Das Ziel ist zugleich der [sticker]. */
 data class World(val op: Op, val background: Int, val goal: Int, val sticker: String, val atGoal: String)
 
-/** Alle Welten. Eine neue Welt braucht nur einen Eintrag hier und zwei Bilder aus tools/zeichnungen.py. */
+/** Alle Welten in der Reihenfolge der Themen. Eine neue Welt braucht nur einen Eintrag hier und zwei Bilder aus tools/zeichnungen.py. */
 object Worlds {
     val ALL: List<World> = listOf(
+        World(Op.PLUS_MINUS, R.drawable.world_farm, R.drawable.goal_tractor, "Traktor", "am Traktor"),
         World(Op.MULTIPLY, R.drawable.world_forest, R.drawable.goal_treehouse, "Baumhaus", "am Baumhaus"),
+        World(Op.DIVIDE, R.drawable.world_island, R.drawable.goal_ship, "Schatzschiff", "am Schatzschiff"),
+        World(Op.PLUS_MINUS_100, R.drawable.world_ocean, R.drawable.goal_submarine, "U-Boot", "am U-Boot"),
         World(Op.CLOCK, R.drawable.world_station, R.drawable.goal_train, "Zug", "am Zug"),
         World(Op.MONEY, R.drawable.world_market, R.drawable.goal_stand, "Marktstand", "am Marktstand"),
+        World(Op.METERS, R.drawable.world_building, R.drawable.goal_crane, "Kran", "am Kran"),
     )
 
     /** null = zu diesem Thema gibt es noch kein Abenteuer. */
