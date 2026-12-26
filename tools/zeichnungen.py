@@ -93,6 +93,7 @@ icons = {
     'ic_meter': ['M8,3 L16,3 L16,21 L8,21 Z', 'M8,7.5 L12.5,7.5 M8,12 L11,12 M8,16.5 L12.5,16.5'],
     'ic_thermo': ['M9.5,13.5 L9.5,5.5 A2.5,2.5 0 0,1 14.5,5.5 L14.5,13.5 A4.3,4.3 0 1,1 9.5,13.5 Z', 'M12,9 L12,17'],
     'ic_triangle': ['M5,4.5 L5,19 L19.5,19 Z', 'M5,15 L9,15 L9,19'],
+    'ic_long_divide': ['M12,4.6 L12,4.61 M12,11 L12,11.01', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
     'ic_written': ['M7,4 L15,12 M15,4 L7,12', 'M4,16 L20,16', 'M12,20.5 L20,20.5'],
     'ic_big': ['M5,19 L5,15 M12,19 L12,10.5 M19,19 L19,5'],
     'ic_remainder': ['M5.5,9 L5.5,9.01 M5.5,15 L5.5,15.01', 'M11,18.5 L11,5.5 L15.3,5.5 A3.4,3.4 0 0,1 15.3,12.3 L11,12.3 M15,12.3 L19,18.5'],
@@ -445,6 +446,15 @@ worlds = {
                   + [line('M26,68 Q27,78 28,87 M38,76 Q34,82 28,87 M17,79 Q22,84 28,87', '#8794B5', 1.1)]
                   + light_chain(0, 6, 88, 9) + light_chain(88, 6, 92, 8) + light_chain(180, 6, 92, 9)
                   + way,
+    'world_knights': [fill(rect(0, 0, 360, 120), SKY), fill(circle(26, 18, 10), YEL), cloud(60, 20, .9), cloud(206, 15, .8),
+                      fill('M0,64 Q70,40 150,64 Q230,44 300,62 Q340,54 360,60 V120 H0 Z', '#BFE3A6'), fill(rect(0, 80, 360, 40), '#8CCB74')]
+                     + tree(20, 86, .75) + tree(186, 84, .7, '#7CCB72', '#5DBB6A') + tree(268, 86, .8)
+                     + show_tent(44, 87, 46, 40, '#2C6FD1', W) + show_tent(206, 87, 46, 40, '#C93A4B', W)
+                     # Zaun mit Schilden
+                     + [line('M104,68 H172 M104,78 H172', '#A9764A', 3), line('M108,62 V87 M138,62 V87 M168,62 V87', '#8A5A33', 3.6)]
+                     + [box(f'M{x - 7},64 Q{x},67 {x + 7},64 V73 Q{x + 6},81 {x},84 Q{x - 6},81 {x - 7},73 Z', c, INK, 1.4) for x, c in ((123, '#F2B632'), (153, '#7C6BD6'))]
+                     + [line('M123,66 V82 M117.5,72 H128.5', '#C93A4B', 2.4), fill(small_star(153, 73, 5), YEL)]
+                     + way,
     'world_winter': [fill(rect(0, 0, 360, 120), '#CFE3F8'), fill(circle(318, 20, 10), '#FFF3C4'), cloud(56, 18, .9), cloud(214, 16, .8),
                      fill('M88,84 L136,26 L168,62 L190,40 L232,84 Z', '#9DB4DA'), fill('M136,26 L118,48 L127,45 L134,52 L142,45 L153,45 Z M190,40 L177,52 L185,51 L191,57 L197,51 L201,51 Z', W),
                      fill('M0,66 Q50,50 110,66 Q190,54 250,68 Q310,54 360,64 V120 H0 Z', '#E6F0FC'), fill(rect(0, 84, 360, 36), '#F6FAFF')]
@@ -535,6 +545,11 @@ goals = {
                   + [p for i, c in enumerate(('#D9483B', YEL, '#17915B', PINK, '#F28C28', '#9B6BE0', '#D9483B', '#17915B')) for x, y in [(round(32 + 21 * math.cos(i * math.tau / 8), 1), round(28 + 21 * math.sin(i * math.tau / 8), 1))]
                      for p in [box(f'M{x - 5},{y} H{x + 5} V{y + 3} a5,4 0 0,1 -10,0 Z', c, INK, 1.3), line(f'M{x - 5},{y} Q{x},{y - 7} {x + 5},{y}', INK, 1.3)]]
                   + [box(circle(32, 28, 4.4), YEL, YEL2, 1.8)],
+    'goal_castle': [line('M12,12 V3 M52,12 V3', INK, 1.6), fill('M12,2.5 l8,2.7 l-8,2.7 Z M52,2.5 l8,2.7 l-8,2.7 Z', '#F2B632'),
+                    box('M17,61 V29 H22 V33 H27 V29 H37 V33 H42 V29 H47 V61 Z', '#C3CCDE', '#5B6B95', 2),
+                    box('M5,61 V25 H19 V61 Z M45,61 V25 H59 V61 Z', '#DCE3F0', '#5B6B95', 2), box('M2.5,25 L12,9 L21.5,25 Z M42.5,25 L52,9 L61.5,25 Z', '#C93A4B', '#8A1F2E', 2),
+                    fill('M10,39 V34 A2,2 0 0,1 14,34 V39 Z M50,39 V34 A2,2 0 0,1 54,34 V39 Z', '#2B2F74'),
+                    box('M25,61 V49 A7,7 0 0,1 39,49 V61 Z', '#8A5A33', '#5E3A1C', 2), line('M32,43 V60', '#5E3A1C', 1.4), line('M8,46 h4 M51,49 h4 M9,54 h4 M50,56 h4 M21,39 h4 M38,38 h4', '#9AA7C4', 1.6)],
     'goal_snowman': [line('M17,36 L5,26 M8,28.5 L4,30 M47,36 L59,26 M56,28.5 L60,30', '#7B4F2C', 2.6),
                      box(circle(32, 47, 15), W, '#7F9CC9', 2), box(circle(32, 25, 11), W, '#7F9CC9', 2),
                      fill(circle(28, 23, 1.7) + ' ' + circle(36, 23, 1.7), INK), fill('M32,25 L42,27.5 L32,29 Z', '#F28C28'), line('M27.5,30 Q32,33 36,31', INK, 1.6),
@@ -651,7 +666,8 @@ if '--welten' in sys.argv:
                                         ('world_garden', 'goal_butterfly', 'Verdoppeln und Halbieren: Blumengarten', 'Schmetterling'),
                                         ('world_fair', 'goal_wheel', 'Teilen mit Rest: Jahrmarkt', 'Riesenrad'),
                                         ('world_dino', 'goal_dino', 'Zahlen bis 1 Million: Dinosaurierland', 'Dinosaurier'),
-                                        ('world_winter', 'goal_snowman', 'Schriftlich multiplizieren: Winterland', 'Schneemann')]:
+                                        ('world_winter', 'goal_snowman', 'Schriftlich multiplizieren: Winterland', 'Schneemann'),
+                                        ('world_knights', 'goal_castle', 'Schriftlich dividieren: Ritterland', 'Burg')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)

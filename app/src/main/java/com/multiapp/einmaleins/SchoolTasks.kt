@@ -114,6 +114,7 @@ object SchoolTasks {
             Op.REMAINDER -> remainder(level, r)
             Op.LARGE_NUMBERS -> largeNumbers(level, r)
             Op.WRITTEN_TIMES -> writtenTimes(level, r)
+            Op.WRITTEN_DIVIDE -> writtenDivide(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -139,6 +140,7 @@ object SchoolTasks {
         Op.REMAINDER -> 19
         Op.LARGE_NUMBERS -> 20
         Op.WRITTEN_TIMES -> 21
+        Op.WRITTEN_DIVIDE -> 22
         else -> 16
     }
 
@@ -496,6 +498,53 @@ object SchoolTasks {
             else -> {
                 val a = twoDigits(); val b = generateSequence { r.nextInt(12, 50) }.first { it % 10 != 0 }
                 draft(a, b, "Zerlege: ${nb("$a × ${b / 10 * 10}")} und ${nb("$a × ${b % 10}")}. Zähl beides zusammen.")
+            }
+        }
+    }
+
+    /** Schriftlich dividieren: das Kind rechnet auf Papier und tippt das Ergebnis ein. */
+    private fun writtenDivide(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun draft(n: Int, d: Int, tip: String) = Draft("${grouped(n)} : $d", "${n / d}", tip, nb("${grouped(n)} : $d = ${n / d}"))
+        fun twoDigits(until: Int) = generateSequence { r.nextInt(11, until) }.first { it % 10 != 0 }
+        /** Der Anfang der Rechnung: erste Ziffer teilen, dann die nächste herunterholen. */
+        fun start(n: Int, d: Int): String {
+            val first = n / 100; val rest = first % d; val next = n / 10 % 10
+            val zero = if ('0' in "${n / d}") " Passt es nicht hinein, schreib eine 0." else ""
+            return if (rest > 0) "Fang links an: ${nb("$first : $d = ${first / d} Rest $rest")}. Mit der $next wird daraus ${rest * 10 + next}.$zero"
+            else "Fang links an: ${nb("$first : $d = ${first / d}")}. Hol dann die $next herunter.$zero"
+        }
+        return when (level) {
+            1 -> {
+                val d = r.nextInt(2, 10); val digit = r.nextInt(2, 10); val hundreds = r.nextBoolean()
+                val zeros = if (hundreds) "zwei Nullen" else "eine Null"
+                draft(d * digit * if (hundreds) 100 else 10, d, "Rechne ${nb("${d * digit} : $d = $digit")} und häng $zeros an.")
+            }
+            2 -> {
+                val d = r.nextInt(2, 9); val q = twoDigits(99 / d + 1); val tens = q / 10 * 10 * d
+                draft(q * d, d, "Zerlege ${q * d} in $tens und ${q * d - tens}. Teil beides durch $d.")
+            }
+            3 -> {
+                val d = r.nextInt(2, 5); val max = 9 / d
+                val q = generateSequence { r.nextInt(1, max + 1) * 100 + r.nextInt(0, max + 1) * 10 + r.nextInt(0, max + 1) }.first { it % 100 != 0 }
+                draft(q * d, d, start(q * d, d))
+            }
+            4 -> {
+                val (q, d) = generateSequence { r.nextInt(2, 10).let { d -> r.nextInt(100, 999 / d + 1) to d } }
+                    .first { (q, d) -> q * d / 100 % d > 0 || q * d / 10 % d > 0 }
+                draft(q * d, d, start(q * d, d))
+            }
+            5 -> {
+                val d = r.nextInt(3, 10); val rest = r.nextInt(1, d); val q = r.nextInt(100, (999 - rest) / d + 1); val n = q * d + rest
+                val wrong = generateSequence { r.nextInt(1, d) }.first { it != rest }
+                Draft(
+                    "$n : $d", "$q Rest $rest", "${start(n, d)} Der Rest muss kleiner sein als $d.", nb("$n : $d = $q Rest $rest"),
+                    listOf("$q Rest $rest", "${q - 1} Rest ${rest + d}", "$q Rest $wrong").shuffled(r),
+                )
+            }
+            else -> {
+                val tens = r.nextInt(2, 10); val q = generateSequence { twoDigits(100) }.first { it > 11 }
+                draft(q * tens * 10, tens * 10, "Streich bei beiden Zahlen eine Null: ${nb("${q * tens} : $tens")}.")
             }
         }
     }

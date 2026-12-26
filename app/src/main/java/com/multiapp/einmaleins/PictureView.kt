@@ -38,6 +38,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
         is Picture.WrittenTimes -> 112f
+        is Picture.WrittenDivide -> 126f
         is Picture.TwoGroups -> maxOf((maxOf(picture.left, picture.right) + 4) / 5 * 26f, 56f) + 4f
         is Picture.HundredGrid -> 158f
         is Picture.Clock -> 172f
@@ -85,6 +86,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Shared -> shared(canvas, picture)
             is Picture.PlaceTable -> placeTable(canvas, picture)
             is Picture.WrittenTimes -> writtenTimes(canvas, picture)
+            is Picture.WrittenDivide -> writtenDivide(canvas, picture)
             is Picture.HundredGrid -> {
                 val cell = px(15f); val size = px(13.5f); val left = (width - 10 * cell) / 2f
                 for (i in 0 until 100) {
@@ -210,6 +212,19 @@ class PictureView(context: Context, private val picture: Picture, private val co
     }
 
     /** Links Stäbe aus 10 Würfeln, rechts die Einer in Spalten zu 5. */
+    private fun writtenDivide(canvas: Canvas, t: Picture.WrittenDivide) {
+        val n = "${t.n}"; val quotient = "${t.n / t.d}"; val columns = n.length + 3 + quotient.length
+        val step = minOf(px(28f), width / (columns + .5f)); val left = (width - columns * step) / 2f
+        fun put(s: String, column: Int, row: Int, c: Int) = name(canvas, s, left + (column + .5f) * step, px(20f + row * 29f), c, if (row == 0) 28f else 24f)
+        "$n:${t.d}=$quotient".forEachIndexed { i, s -> put("$s", i, 0, if (i >= n.length + 3) color else Ui.INK) }
+        val partials = t.partials()
+        partials.forEachIndexed { row, (column, value) ->
+            val s = "$value"; val last = row == partials.lastIndex
+            // Farbig ist der Rest, dunkel die heruntergeholte Ziffer.
+            s.forEachIndexed { i, digit -> put("$digit", column - s.length + 1 + i, row + 1, if (last || i < s.length - 1) color else Ui.INK) }
+        }
+    }
+
     private fun writtenTimes(canvas: Canvas, t: Picture.WrittenTimes) {
         val step = px(30f); val a = "${t.a}"; val result = "${t.a * t.b}"
         val left = (width - (a.length + 2) * step) / 2f

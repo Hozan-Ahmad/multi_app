@@ -59,6 +59,22 @@ sealed interface Picture {
         }
     }
 
+    /** Schriftliche Division [n] : [d] mit einstelligem [d] in der kurzen Form. */
+    data class WrittenDivide(val n: Int, val d: Int) : Picture {
+        /** Was unter der Zahl steht: Spalte der letzten Ziffer und Wert (Rest mit heruntergeholter Ziffer), zuletzt der Rest allein. */
+        fun partials(): List<Pair<Int, Int>> {
+            val out = mutableListOf<Pair<Int, Int>>()
+            var rest = 0; var started = false
+            "$n".forEachIndexed { i, digit ->
+                val value = rest * 10 + digit.digitToInt()
+                if (started) out += i to value
+                started = started || value >= d
+                rest = value % d
+            }
+            return out + ("$n".length - 1 to rest)
+        }
+    }
+
     /** Hunderterfeld (10×10 Kästchen), die ersten [filled] sind angemalt. */
     data class HundredGrid(val filled: Int) : Picture
 
@@ -149,6 +165,7 @@ object Topics {
         Topic("brueche", Op.FRACTIONS, Grade.VS4, Explanations.FRACTIONS),
         Topic("grosse-zahlen", Op.LARGE_NUMBERS, Grade.VS4, Explanations.LARGE_NUMBERS),
         Topic("schriftlich-mal", Op.WRITTEN_TIMES, Grade.VS4, Explanations.WRITTEN_TIMES),
+        Topic("schriftlich-geteilt", Op.WRITTEN_DIVIDE, Grade.VS4, Explanations.WRITTEN_DIVIDE),
         Topic("normale-parallele", Op.GEOMETRY, Grade.MS1, SchoolExplanations.GEOMETRY),
         Topic("laengenmasse", Op.LENGTHS, Grade.MS1, SchoolExplanations.LENGTHS),
         Topic("dezimalzahlen", Op.DECIMALS, Grade.MS1, SchoolExplanations.DECIMALS),
