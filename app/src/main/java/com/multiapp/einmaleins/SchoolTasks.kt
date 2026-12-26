@@ -40,9 +40,9 @@ data class SchoolTask(
     override val key: String get() = "t|${op.name}|$level|$seed"
     override fun hint(): String = tip
 
-    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen; beim Vergleichen schon. */
+    /** Ohne Zeichnung oder Satz wäre die Lösung allein in der Liste nicht zu verstehen; beim Vergleichen und Verdoppeln schon. */
     override val review: String get() = when {
-        picture != Picture.None && op != Op.COMPARE -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
+        picture != Picture.None && op != Op.COMPARE && op != Op.DOUBLES -> "${op.tableTitle(level)}: Aufgaben mit Zeichnung"
         op == Op.GEOMETRY -> "$question → $answer"
         op == Op.PYTHAGORAS && choices != null ->
             question.substringAfter("Seiten ").substringBefore(". Ist") + if (answer == "Ja") ": rechtwinklig" else ": nicht rechtwinklig"
@@ -108,6 +108,7 @@ object SchoolTasks {
             Op.NEGATIVES -> negatives(level, r)
             Op.PYTHAGORAS -> pythagoras(level, r)
             Op.COMPARE -> compare(level, r)
+            Op.DOUBLES -> doubles(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -129,6 +130,7 @@ object SchoolTasks {
         Op.METERS -> 14
         Op.NEGATIVES -> 15
         Op.COMPARE -> 17
+        Op.DOUBLES -> 18
         else -> 16
     }
 
@@ -294,6 +296,68 @@ object SchoolTasks {
     }
 
     /** Hilft beim Vergleichen, ohne das Zeichen zu nennen. */
+    private fun doubles(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0') // eine Rechnung soll nicht mittendrin umbrechen
+        val n = r.nextInt(1, 11)
+        val twice = nb("$n + $n = ${2 * n}")
+        return when (level) {
+            1 -> Draft("Was ist das Doppelte von $n?", "${2 * n}", "Zähl die Punkte auf beiden Seiten.", "${2 * n}, denn $twice", picture = Picture.TwoGroups(n, n))
+            2 -> Draft("Was ist die Hälfte von ${2 * n}?", "$n", "Beide Seiten sind gleich. Zähl nur eine Seite.", "$n, denn $twice", picture = Picture.TwoGroups(n, n))
+            3 -> Draft(
+                when (if (n == 1) r.nextInt(2) else r.nextInt(4)) {
+                    0 -> "$n + $n"
+                    1 -> "Was ist das Doppelte von $n?"
+                    2 -> "$n Punkte auf jedem Flügel. Wie viele Punkte hat der Schmetterling?"
+                    else -> "$n Blumen in jeder Hand. Wie viele Blumen sind es zusammen?"
+                },
+                "${2 * n}",
+                when {
+                    n <= 5 -> "Nimm die $n zweimal: ${nb("$n + $n")}."
+                    n == 10 -> "Zwei Zehner zusammen: ${nb("10 + 10")}."
+                    else -> "${nb("5 + 5 = 10")} und ${nb("${n - 5} + ${n - 5} = ${2 * n - 10}")}. Rechne beides zusammen."
+                },
+                "${2 * n}, denn $twice",
+            )
+            4 -> Draft(
+                when (r.nextInt(3)) {
+                    0 -> "Was ist die Hälfte von ${2 * n}?"
+                    1 -> "${2 * n} Kekse für zwei Kinder, gerecht geteilt. Wie viele bekommt jedes Kind?"
+                    else -> "${2 * n} Punkte, auf beiden Flügeln gleich viele. Wie viele sind auf einem Flügel?"
+                },
+                "$n",
+                when {
+                    n <= 5 -> "Welche Zahl musst du zweimal nehmen, damit ${2 * n} herauskommt?"
+                    n == 10 -> "20 sind zwei Zehner. Einer davon ist die Hälfte."
+                    else -> "Teil zuerst die 10: 5 und 5. Teil dann die ${2 * n - 10}: ${n - 5} und ${n - 5}."
+                },
+                "$n, denn $twice",
+            )
+            5 -> {
+                val x = r.nextInt(1, 21)
+                val half = x / 2
+                Draft(
+                    "Ist $x gerade oder ungerade?", if (x % 2 == 0) "Gerade" else "Ungerade",
+                    when {
+                        x == 1 -> "Kannst du einen Punkt auf zwei Seiten gerecht verteilen?"
+                        x <= 10 -> "Verteil $x Punkte auf zwei Seiten. Bleibt einer übrig?"
+                        else -> "Schau auf die Einer: ${x % 10}. Bei 0, 2, 4, 6 und 8 ist die Zahl gerade."
+                    },
+                    when {
+                        x == 1 -> "Ungerade: 1 bleibt allein"
+                        x % 2 == 0 -> "Gerade: ${nb("$x = $half + $half")}"
+                        else -> "Ungerade: ${nb("$x = $half + $half + 1")}"
+                    },
+                    listOf("Gerade", "Ungerade"),
+                )
+            }
+            else -> {
+                val low = r.nextInt(1, 10)
+                val (a, b) = if (r.nextBoolean()) low to low + 1 else low + 1 to low
+                Draft("$a + $b", "${a + b}", "${nb("$low + $low = ${2 * low}")}, dann noch 1 dazu.", nb("$a + $b = ${a + b}"))
+            }
+        }
+    }
+
     private fun compareTip(small: Int, big: Int): String = when {
         small == big -> "Schau genau: Ist eine Zahl größer, oder sind beide gleich?"
         big - small <= 4 -> "Zähl weiter: ${(small..big).joinToString(", ")}. Die $big kommt später, also ist sie größer."

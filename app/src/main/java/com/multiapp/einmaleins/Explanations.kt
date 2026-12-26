@@ -57,6 +57,32 @@ object Explanations {
         tryIt = TryIt("8 ? 6", listOf(0, 1, 2), 2, "Richtig! 8 > 6: Das Krokodil frisst die 8.", "Fast! 8 ist größer. Das Maul muss zur 8 offen sein: 8 > 6.", labels = listOf("<", "=", ">")),
     )
 
+    val DOUBLES = Explanation(
+        steps = listOf(
+            Step(
+                "Verdoppeln: zweimal das Gleiche",
+                Picture.TwoGroups(4, 4),
+                listOf(c("4"), p(" + "), Piece("4", colored = true, second = true), p(" = 8")),
+                "Beim Schmetterling sind beide Flügel **gleich**. Links sind 4 Punkte, rechts auch. Das **Doppelte** von 4 ist **8**.",
+            ),
+            Step(
+                "Halbieren: gerecht teilen",
+                Picture.TwoGroups(6, 6),
+                listOf(p("12 = "), c("6"), p(" + "), Piece("6", colored = true, second = true)),
+                "12 Punkte, auf jeder Seite gleich viele. Die **Hälfte** von 12 ist **6**.",
+            ),
+            Step(
+                "Gerade oder ungerade?",
+                Picture.TwoGroups(4, 3),
+                listOf(p("7 = 3 + 3 + 1")),
+                "7 Punkte kann man nicht gerecht teilen: **Einer bleibt übrig**. Darum ist 7 **ungerade**.",
+                listOf("**Gerade:** 2, 4, 6, 8, 10 …", "**Ungerade:** 1, 3, 5, 7, 9 …"),
+            ),
+        ),
+        merke = listOf("Verdoppeln heißt: zweimal das Gleiche.", "Halbieren heißt: in zwei gleiche Teile teilen.", "6 + 7 ist fast 6 + 6: 12 und noch 1 dazu."),
+        tryIt = TryIt("Das Doppelte von 8", listOf(10, 16, 18), 16, "Richtig! 8 + 8 = 16.", "Fast! Nimm die 8 zweimal: 8 + 8 = 16."),
+    )
+
     val PLUS_MINUS_100 = Explanation(
         steps = listOf(
             Step(

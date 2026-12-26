@@ -9,6 +9,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **Hauptmenü:** Übungsart wählen – ✖️ Multiplizieren oder ➗ Dividieren; weitere Übungen folgen.
 - **🐊 Zahlen vergleichen (1. Klasse):** Punkte vergleichen, <, = und > bis 20, größte und kleinste Zahl, Nachbarzahlen.
   Merksatz: Das Krokodil frisst die größere Zahl.
+- **🦋 Verdoppeln und Halbieren (1. Klasse):** mit und ohne Bild bis 20, gerade und ungerade Zahlen und „fast verdoppelt“ (6 + 7).
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,
   aber eigenen Sternen und eigener Fortschritts-Tafel. Das Tagesziel zählt beide Übungen zusammen.
 

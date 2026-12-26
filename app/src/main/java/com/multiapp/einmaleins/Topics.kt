@@ -122,6 +122,7 @@ object Topics {
     val ALL: List<Topic> = listOf(
         Topic("plus-minus", Op.PLUS_MINUS, Grade.VS1, Explanations.PLUS_MINUS),
         Topic("vergleichen", Op.COMPARE, Grade.VS1, Explanations.COMPARE),
+        Topic("verdoppeln", Op.DOUBLES, Grade.VS1, Explanations.DOUBLES),
         Topic("multiplizieren", Op.MULTIPLY, Grade.VS2, Explanations.MULTIPLY),
         Topic("dividieren", Op.DIVIDE, Grade.VS2, Explanations.DIVIDE),
         Topic("plus-minus-100", Op.PLUS_MINUS_100, Grade.VS2, Explanations.PLUS_MINUS_100),
