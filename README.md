@@ -42,6 +42,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   Im Hauptmenü auf das Tier tippen und anziehen. Sterne werden dabei nicht ausgegeben, alte Sterne zählen mit.
 - **🗣️ Vorlesen (Volksschule):** Der Lautsprecher neben dem Tipp liest Aufgabe, Antworten und Tipps vor; in den Einstellungen auch von selbst.
 - **🧩 Fehler verstehen (Mittelschule):** Nach einer falschen Antwort steht der Rechenweg Schritt für Schritt da.
+- **🔍 Typische Fehler (Mittelschule):** Passt die falsche Antwort zu einem typischen Fehler, steht ein kurzer Satz dazu, z. B. „Das ist der Umfang.“
 - **⚔️ Duell:** Zwei Kinder rechnen an einem Handy abwechselnd, gegeneinander oder zusammen, jedes auf seinem Niveau.
 - **📋 Wochenbericht für Eltern:** Für jedes Kind: an welchen Tagen es geübt hat, was gut klappt, wo es Hilfe braucht, und ein Tipp.
 - **🐣 Tier wächst mit (Volksschule):** Mit jeder fertigen Runde wächst das Tier vom Baby bis zum Helden; kleiner wird es nie.
