@@ -37,6 +37,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.TwoBars -> 92f
         is Picture.MixedCircles -> 62f
         is Picture.MapRoute -> 132f
+        is Picture.CircleShape -> if (picture.part == 1) 94f else 92f
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
         is Picture.WrittenTimes -> 112f
@@ -92,6 +93,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 bar(canvas, px(6f), px(52f), picture.parts, picture.first, color, picture.second)
             }
             is Picture.MapRoute -> mapRoute(canvas, picture)
+            is Picture.CircleShape -> circleShape(canvas, picture)
             is Picture.MixedCircles -> {
                 val count = picture.whole + 1
                 val step = px(MIXED_DP + 11f)
@@ -151,6 +153,27 @@ class PictureView(context: Context, private val picture: Picture, private val co
     private fun name(canvas: Canvas, s: String, x: Float, y: Float, c: Int = Ui.INK, sizeDp: Float = 22f) {
         label.color = c; label.textSize = px(sizeDp)
         canvas.drawText(s, x, y - (label.ascent() + label.descent()) / 2f, label)
+    }
+
+    /** Die Beschriftung steht rechts neben dem Kreis, auf der Höhe der eingezeichneten Strecke. */
+    private fun circleShape(canvas: Canvas, c: Picture.CircleShape) {
+        val r = px(if (c.part == 1) 42f else 76f)
+        label.textSize = px(20f)
+        val text = label.measureText(c.label) + px(18f)
+        val wide = if (c.part == 4) r else 2 * r
+        val left = maxOf(px(3f), (width - wide - text) / 2f)
+        val cx = if (c.part == 4) left else left + r
+        val cy = if (c.part == 1) px(47f) else px(84f)
+        val box = RectF(cx - r, cy - r, cx + r, cy + r)
+        val sweep = 360f / c.part
+        fill.color = if (c.area) Ui.YELLOW else Ui.TRACK
+        canvas.drawArc(box, -sweep.coerceAtMost(180f), sweep, true, fill)
+        stroke.color = if (c.area) Ui.INK else color; stroke.strokeWidth = px(if (c.area) 3f else 6f)
+        canvas.drawArc(box, -sweep.coerceAtMost(180f), sweep, c.part > 1, stroke)
+        line(canvas, if (c.radius) cx else cx - r, cy, cx + r, cy, Ui.PINK, 4f)
+        fill.color = Ui.INK
+        canvas.drawCircle(cx, cy, px(4.5f), fill)
+        name(canvas, c.label, cx + r + text / 2f, cy, Ui.PINK, 20f)
     }
 
     /** Karte mit Fluss, Wald und Weg; das Lineal beginnt genau unter A. */

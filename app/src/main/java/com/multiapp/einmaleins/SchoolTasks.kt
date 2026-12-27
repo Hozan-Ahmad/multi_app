@@ -58,7 +58,14 @@ data class SchoolTask(
 
     /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig, 2/3 und 4/6 auch. */
     override fun isRight(input: String): Boolean =
-        if (choices != null) input == answer else if (op.hasSlash) (sameFraction(input, answer) && (!asksForMixed || isMixed(input))) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+        if (choices != null) input == answer else if (op.hasSlash) (sameFraction(input, answer) && (!asksForMixed || isMixed(input))) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 || isExactPi(it) } ?: false
+
+    /** Wer beim Kreis mit der π-Taste vom Taschenrechner rechnet und rundet, hat auch recht: 31,42 oder 31,4 bei 10 · π. */
+    private fun isExactPi(input: BigDecimal): Boolean {
+        if (op != Op.CIRCLE || level == 1 || level == 4 || input.scale() !in 1..2) return false
+        val exact = number(answer)!!.toDouble() / 3.14 * Math.PI
+        return BigDecimal(exact).setScale(input.scale(), RoundingMode.HALF_UP).compareTo(input) == 0
+    }
 
     /** Bei „2/3 = ?/18“ ist auch der ganze Bruch 12/18 richtig, aber nicht der abgeschriebene 2/3. */
     private fun isWholeFraction(input: String): Boolean =
@@ -181,6 +188,7 @@ object SchoolTasks {
             Op.FRACTION_CALC -> fractionCalc(level, r)
             Op.MIXED_NUMBERS -> mixedNumbers(level, r)
             Op.RATIO -> ratio(level, r)
+            Op.CIRCLE -> circle(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -224,6 +232,7 @@ object SchoolTasks {
         Op.FRACTION_CALC -> 34
         Op.MIXED_NUMBERS -> 35
         Op.RATIO -> 36
+        Op.CIRCLE -> 37
         else -> 16
     }
 
@@ -700,6 +709,114 @@ object SchoolTasks {
             "$text Wie ist der Maßstab?\n1\u00A0:\u00A0?", "$scale", "Rechne zuerst alles in cm um: " + "$real $unit = ${big(inCm)} cm.".replace(' ', '\u00A0'),
             "Der Maßstab ist 1\u00A0:\u00A0${big(scale)}",
         ).by("Alles in cm: $real $unit = ${big(inCm)} cm", "${big(inCm)} : $cm = ${big(scale)}, also 1\u00A0:\u00A0${big(scale)}")
+    }
+
+    // --- Kreis (Mittelschule, immer mit π = 3,14) ---
+
+    private val PI = BigDecimal("3.14")
+    private const val WITH_PI = "Rechne mit π\u00A0=\u00A03,14."
+
+    private fun circle(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun times(n: Int) = show(PI * BigDecimal(n))
+        fun half(n: Int) = show(BigDecimal(n).divide(BigDecimal(2)))
+        val unit = if (r.nextInt(3) == 0) "m" else "cm"
+        return when (level) {
+            1 -> {
+                val d = r.nextInt(3, 31)
+                if (r.nextBoolean()) Draft(
+                    "Wie lang ist der Durchmesser in\u00A0$unit?", "$d", "Der Durchmesser geht ganz durch den Kreis. Er ist doppelt so lang wie der Radius.",
+                    "Durchmesser: ${nb("2 · ${half(d)} = $d $unit")}", picture = Picture.CircleShape(nb("r = ${half(d)} $unit"), radius = true),
+                ).by("Der Durchmesser ist doppelt so lang wie der Radius", "2 · ${half(d)} = $d $unit")
+                else Draft(
+                    "Wie lang ist der Radius in\u00A0$unit?", half(d), "Der Radius geht nur bis zur Mitte. Er ist halb so lang wie der Durchmesser.",
+                    "Radius: ${nb("$d : 2 = ${half(d)} $unit")}", picture = Picture.CircleShape(nb("d = $d $unit"), radius = false),
+                ).by("Der Radius ist halb so lang wie der Durchmesser", "$d : 2 = ${half(d)} $unit")
+            }
+            2 -> {
+                val radius = r.nextBoolean()
+                val d = if (radius) 2 * (listOf(10, 20, 50) + (1..9)).random(r) else (listOf(20, 30, 40, 50, 100) + (2..15)).random(r)
+                Draft(
+                    "Wie lang ist der Umfang in\u00A0$unit?\n$WITH_PI", times(d),
+                    "Umfang ist Durchmesser mal π." + if (radius) " Der Durchmesser ist ${nb("2 · ${d / 2} = $d $unit")}." else "",
+                    "Umfang: ${nb("$d · 3,14 = ${times(d)} $unit")}", picture = Picture.CircleShape(nb(if (radius) "r = ${d / 2} $unit" else "d = $d $unit"), radius),
+                ).by(*listOfNotNull(if (radius) "Durchmesser: 2 · ${d / 2} = $d $unit" else null, "Umfang ist Durchmesser mal π", "$d · 3,14 = ${times(d)} $unit").toTypedArray())
+            }
+            3 -> {
+                val radius = r.nextInt(3) > 0
+                val n = (listOf(20, 30) + (2..12)).random(r)
+                Draft(
+                    "Wie groß ist die Fläche in\u00A0$unit²?\n$WITH_PI", times(n * n),
+                    "Fläche ist Radius mal Radius mal π." + if (radius) "" else " Der Radius ist ${nb("${2 * n} : 2 = $n $unit")}.",
+                    "Fläche: ${nb("$n · $n · 3,14 = ${times(n * n)} $unit²")}", picture = Picture.CircleShape(nb(if (radius) "r = $n $unit" else "d = ${2 * n} $unit"), radius, area = true),
+                ).by(*areaSteps(n, unit, if (radius) null else 2 * n))
+            }
+            4 -> if (r.nextInt(3) > 0) {
+                val radius = r.nextBoolean()
+                val d = (listOf(20, 30, 40, 50, 100) + (2..15)).random(r)
+                Draft(
+                    "Der Umfang von einem Kreis ist ${nb("${times(d)} $unit")}. Wie lang ist der ${if (radius) "Radius" else "Durchmesser"} in\u00A0$unit?\n$WITH_PI", if (radius) half(d) else "$d",
+                    "Umfang ist Durchmesser mal π. Rückwärts teilst du durch 3,14." + if (radius) " Der Radius ist die Hälfte davon." else "",
+                    if (radius) "Radius: ${nb("${times(d)} : 3,14 = $d")} und ${nb("$d : 2 = ${half(d)} $unit")}" else "Durchmesser: ${nb("${times(d)} : 3,14 = $d $unit")}",
+                ).by(*listOfNotNull("Umfang ist Durchmesser mal π, rückwärts also durch π", "Durchmesser: ${times(d)} : 3,14 = $d $unit", if (radius) "Radius: $d : 2 = ${half(d)} $unit" else null).toTypedArray())
+            } else {
+                val n = (2..10).random(r)
+                Draft(
+                    "Die Fläche von einem Kreis ist ${nb("${times(n * n)} $unit²")}. Wie lang ist der Radius in\u00A0$unit?\n$WITH_PI", "$n",
+                    "Teile zuerst durch 3,14. Welche Zahl mal sich selbst ergibt das?", "Radius: ${nb("${times(n * n)} : 3,14 = ${n * n}")} und ${nb("$n · $n = ${n * n}")}, also ${nb("$n $unit")}",
+                ).by("Fläche ist Radius mal Radius mal π, rückwärts also durch π", "Radius mal Radius: ${times(n * n)} : 3,14 = ${n * n}", "$n · $n = ${n * n}, also ist der Radius $n $unit")
+            }
+            5 -> {
+                val part = if (r.nextBoolean()) 2 else 4
+                val n = if (part == 2) (listOf(20) + (2..12)).random(r) else (1..10).random(r) * 2
+                val whole = PI * BigDecimal(n * n)
+                val answer = show(whole.divide(BigDecimal(part)))
+                val radius = part == 4 || r.nextBoolean()
+                Draft(
+                    "Wie groß ist die Fläche vom ${if (part == 2) "Halbkreis" else "Viertelkreis"} in\u00A0$unit²?\n$WITH_PI", answer,
+                    "Rechne zuerst den ganzen Kreis aus: Radius mal Radius mal π. Dann teile durch $part.",
+                    "${nb("${show(whole)} : $part = $answer $unit²")}", picture = Picture.CircleShape(nb(if (radius) "r = $n $unit" else "d = ${2 * n} $unit"), radius, area = true, part = part),
+                ).by(*areaSteps(n, unit, if (radius) null else 2 * n), "${if (part == 2) "Die Hälfte" else "Ein Viertel"}: ${show(whole)} : $part = $answer $unit²")
+            }
+            else -> circleInLife(r)
+        }
+    }
+
+    /** Fläche mit dem Radius [n]; [d], wenn zuerst der Durchmesser halbiert werden muss. */
+    private fun areaSteps(n: Int, unit: String, d: Int? = null): Array<String> = listOfNotNull(
+        if (d != null) "Radius: $d : 2 = $n $unit" else null,
+        "Radius mal Radius: $n · $n = ${n * n}", "Mal π: ${n * n} · 3,14 = ${show(PI * BigDecimal(n * n))} $unit²",
+    ).toTypedArray()
+
+    private fun circleInLife(r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun times(n: Int) = show(PI * BigDecimal(n))
+        fun around(text: String, d: Int, unit: String, radius: Boolean = false) = Draft(
+            "$text\n$WITH_PI", times(d), "Gefragt ist der Umfang: Durchmesser mal π." + if (radius) " Der Durchmesser ist doppelt so lang wie der Radius." else "",
+            "Umfang: ${nb("$d · 3,14 = ${times(d)} $unit")}",
+        ).by(if (radius) "Durchmesser: 2 · ${d / 2} = $d $unit" else "Gefragt ist der Umfang, also Durchmesser mal π", "Umfang: $d · 3,14 = ${times(d)} $unit")
+        fun area(text: String, n: Int, unit: String, d: Int? = null) = Draft(
+            "$text\n$WITH_PI", times(n * n), "Gefragt ist die Fläche: Radius mal Radius mal π." + if (d != null) " Der Radius ist halb so lang wie der Durchmesser." else "",
+            "Fläche: ${nb("$n · $n · 3,14 = ${times(n * n)} $unit²")}",
+        ).by(*areaSteps(n, unit, d))
+        return when (r.nextInt(6)) {
+            0 -> listOf(40, 50, 60, 70).random(r).let { around("Ein Rad hat ${nb("$it cm")} Durchmesser. Wie viele\u00A0cm rollt es bei einer Umdrehung?", it, "cm") }
+            1 -> {
+                val d = listOf(40, 50, 60, 70).random(r)
+                val turns = listOf(10, 100).random(r)
+                val cm = PI * BigDecimal(d)
+                val all = cm * BigDecimal(turns)
+                val m = show(all.movePointLeft(2))
+                Draft(
+                    "Ein Rad hat ${nb("$d cm")} Durchmesser. Wie viele Meter rollt es bei $turns Umdrehungen?\n$WITH_PI", m, "Rechne zuerst 1 Umdrehung aus, das ist der Umfang. Dann mal $turns und in m umrechnen.",
+                    "$turns Umdrehungen: ${nb("$turns · ${show(cm)} = ${show(all)} cm")}, also ${nb("$m m")}",
+                ).by("1 Umdrehung ist der Umfang: $d · 3,14 = ${show(cm)} cm", "$turns Umdrehungen: $turns · ${show(cm)} = ${show(all)} cm", "In m: ${show(all)} cm = $m m")
+            }
+            2 -> listOf(20, 30, 40, 50, 60).random(r).let { around("Ein Riesenrad hat ${nb("$it m")} Durchmesser. Wie viele Meter fährst du in einer Runde?", it, "m") }
+            3 -> r.nextInt(2, 11).let { around("Ein runder Teich hat ${nb("$it m")} Radius. Wie viele Meter Zaun braucht man rundherum?", 2 * it, "m", radius = true) }
+            4 -> listOf(20, 24, 26, 28, 30, 32, 40).random(r).let { area("Eine Pizza hat ${nb("$it cm")} Durchmesser. Wie viele\u00A0cm² ist sie groß?", it / 2, "cm", it) }
+            else -> r.nextInt(3, 13).let { area("Ein Rasensprenger spritzt ${nb("$it m")} weit im Kreis. Wie viele\u00A0m² Rasen macht er nass?", it, "m") }
+        }
     }
 
     // --- Zahlen vergleichen ---

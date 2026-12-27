@@ -38,6 +38,12 @@ sealed interface Picture {
     /** Gemischte Zahl als Kreise: [whole] ganz angemalte, dann einer mit [n] von [d] Stücken. */
     data class MixedCircles(val whole: Int, val n: Int, val d: Int) : Picture
 
+    /**
+     * Kreis (oder mit [part] = 2 ein Halbkreis, 4 ein Viertelkreis) mit eingezeichnetem Radius oder Durchmesser und dem Text [label] daneben.
+     * [area]: Die Fläche ist angemalt, sonst ist der Rand dick.
+     */
+    data class CircleShape(val label: String, val radius: Boolean, val area: Boolean = false, val part: Int = 1) : Picture
+
     /** Landkarte mit einem Weg von A nach B, darunter ein Lineal: Der Weg ist [cm] lang (höchstens 9). */
     data class MapRoute(val cm: Int) : Picture
 
@@ -242,6 +248,7 @@ object Topics {
         Topic("volumen", Op.VOLUME, Grade.MS3, Explanations.VOLUME),
         Topic("verhaeltnisse", Op.RATIO, Grade.MS3, Explanations.RATIO),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
+        Topic("kreis", Op.CIRCLE, Grade.MS4, Explanations.CIRCLE),
         Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
         Topic("potenzen", Op.POWERS, Grade.MS4, Explanations.POWERS),
     )
