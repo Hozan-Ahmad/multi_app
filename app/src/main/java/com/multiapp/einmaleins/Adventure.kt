@@ -23,6 +23,7 @@ data class Move(
 class Adventure(private val more: () -> List<Task>) {
     private val queue = ArrayDeque(more())
     private val missedTasks = linkedSetOf<Task>()
+    private val played = mutableSetOf<String>()
     private var inARow = 0
 
     var field: Int = 0
@@ -31,12 +32,17 @@ class Adventure(private val more: () -> List<Task>) {
     val isFinished: Boolean get() = this.field >= FIELDS
     val missed: Set<Task> get() = missedTasks
 
+    /** Verschiedene Aufgaben in diesem Spiel und wie viele davon nie falsch waren. */
+    val total: Int get() = played.size
+    val firstTry: Int get() = total - missedTasks.map { it.key }.toSet().size
+
     /** Die aktuelle Aufgabe war schon einmal falsch und ist noch einmal dran. */
     var secondTry: Boolean = false
         private set
 
     fun answer(input: String): Move {
         val task = current
+        played += task.key
         val firstTry = !secondTry
         if (!task.isRight(input)) {
             inARow = 0
@@ -76,6 +82,19 @@ class Adventure(private val more: () -> List<Task>) {
         const val CHEST = 5
         const val JUMP_EVERY = 3
         const val REPEAT_AFTER = 3
+    }
+}
+
+/** Was im Abenteuer nach einer richtigen Antwort dasteht; calm = sachlich, für die Mittelschule. */
+object AdventureTexts {
+    fun right(praise: String, solution: String, move: Move, calm: Boolean): String {
+        val left = Adventure.FIELDS - move.to
+        if (!calm) return "${if (move.jump) "Super-Sprung!" else praise} $solution" + if (move.chest) "\nHalbzeit! Noch $left Felder." else ""
+        val notes = listOfNotNull(
+            if (move.jump) "${Adventure.JUMP_EVERY} in Folge" + (if (move.to - move.from == 2) ": 2 Felder weiter." else ".") else null,
+            if (move.chest) "Noch $left Felder bis zum Ziel." else null,
+        )
+        return "$praise $solution" + if (notes.isEmpty()) "" else "\n" + notes.joinToString("\n")
     }
 }
 

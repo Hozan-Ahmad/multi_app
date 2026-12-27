@@ -37,6 +37,7 @@ class AdventureActivity : Activity() {
     private lateinit var world: World
     private lateinit var profile: Profile
     private lateinit var progress: Progress
+    private val calm get() = profile.grade.isMiddleSchool // sachliche Texte
     private lateinit var sounds: Sounds
     private var reader: Reader? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -124,7 +125,7 @@ class AdventureActivity : Activity() {
     }
 
     private fun showHint(task: Task, answer: String? = null) {
-        taskView.showMessage("Fast! Versuch es nochmal.\n${(if (profile.grade.isMiddleSchool && answer != null) Slips.hint(task, answer) else null) ?: task.hint()}", Ui.HINT_BG, Ui.INK)
+        taskView.showMessage("Fast! Versuch es nochmal.\n${(if (calm && answer != null) Slips.hint(task, answer) else null) ?: task.hint()}", Ui.HINT_BG, Ui.INK)
         scrollTo(input = true)
     }
 
@@ -138,7 +139,7 @@ class AdventureActivity : Activity() {
             progress.addHard(listOf(task))
             if (move.showSolution) {
                 taskView.mark(false)
-                taskView.showMessage("Richtig ist ${task.solution}.\n${(if (profile.grade.isMiddleSchool) Slips.note(task, answer) else null) ?: "Diese Aufgabe kommt später nochmal."}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+                taskView.showMessage("Richtig ist ${task.solution}.\n${(if (calm) Slips.note(task, answer) else null) ?: "Diese Aufgabe kommt später nochmal."}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 taskView.hideInput()
                 nextButton.visibility = View.VISIBLE
                 scrollTo(input = true)
@@ -153,8 +154,7 @@ class AdventureActivity : Activity() {
         if (g.adventure.isFinished) arrive(g)
         sounds.playCorrect()
         taskView.mark(true)
-        val chest = if (move.chest) "\nHalbzeit! Noch ${Adventure.FIELDS - move.to} Felder." else ""
-        taskView.showMessage("${if (move.jump) "Super-Sprung!" else TaskView.praise()} ${task.solution}$chest", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
+        taskView.showMessage(AdventureTexts.right(TaskView.praise(calm), task.solution, move, calm), Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
         counterView.text = PathView.label(move.to)
         pathView.move(move)
         scrollTo(input = false)
@@ -173,22 +173,24 @@ class AdventureActivity : Activity() {
         val today = progress.today()
         val root = column()
         root.addView(PathView(this, world, profile).apply { place(Adventure.FIELDS) }, fullWidth(0))
-        root.addView(text("Geschafft!", 40f, Font.TITLE_BOLD, Ui.color(world.op)), fullWidth(18))
-        root.addView(sticker(world, 144), LinearLayout.LayoutParams(dp(144), dp(144)).apply { topMargin = dp(12) })
-        root.addView(text(Worlds.stickerText(world, arrival.stickers), 24f, Font.TITLE), fullWidth(12))
+        root.addView(text(if (calm) "${g.adventure.firstTry} von ${g.adventure.total}" else "Geschafft!", 40f, Font.TITLE_BOLD, Ui.color(world.op)), fullWidth(18))
+        if (calm) root.addView(text("beim ersten Versuch richtig", 18f), fullWidth(2))
+        val size = if (calm) 88 else 144
+        root.addView(sticker(world, size), LinearLayout.LayoutParams(dp(size), dp(size)).apply { topMargin = dp(12) })
+        root.addView(text(Worlds.stickerText(world, arrival.stickers, calm), if (calm) 18f else 24f, Font.TITLE), fullWidth(if (calm) 6 else 12))
         val missed = g.adventure.missed
         if (missed.isNotEmpty()) {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT), fullWidth(6))
-                if (!profile.grade.isMiddleSchool) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
+                if (!calm) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
             }, fullWidth(18))
         }
         grownCard(progress)?.let { root.addView(it, fullWidth(18)) }
         treasureStepCard(progress)?.let { root.addView(it, fullWidth(18)) }
         coinCard(progress, arrival.goalBefore)?.let { root.addView(it, fullWidth(18)) }
         familyRoundCard()?.let { root.addView(it, fullWidth(18)) }
-        root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, arrival.goalBefore)), fullWidth(20))
+        root.addView(goalCard(goal.roundsOn(today), goal.lineAfterRound(today, arrival.goalBefore, calm)), fullWidth(20))
         root.addView(
             bigButton("Nochmal spielen", Ui.color(world.op), Ui.edge(world.op), iconRes = R.drawable.ic_again, heightDp = 72, sizeSp = 24f) { start() },
             fullWidth(28),

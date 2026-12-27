@@ -53,6 +53,7 @@ object Worlds {
     /** Name, unter dem gespeichert ist, wie oft das Ziel erreicht wurde. Nicht ändern, sonst gehen Sticker verloren. */
     fun stickerKey(op: Op): String = "sticker_abenteuer_${op.name}"
 
-    fun stickerText(world: World, count: Int): String =
-        if (count <= 1) "Neuer Sticker: ${world.sticker}!" else "Schon $count-mal ${world.atGoal}!"
+    fun stickerText(world: World, count: Int, calm: Boolean = false): String =
+        if (calm) (if (count <= 1) "Sticker: ${world.sticker}" else "${world.sticker}: $count-mal erreicht")
+        else if (count <= 1) "Neuer Sticker: ${world.sticker}!" else "Schon $count-mal ${world.atGoal}!"
 }
