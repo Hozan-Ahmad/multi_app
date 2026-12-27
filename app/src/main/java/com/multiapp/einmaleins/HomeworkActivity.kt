@@ -102,7 +102,7 @@ class HomeworkActivity : Activity() {
         root.addView(sheet(h.current, checked = false), fullWidth(18))
         fun button(title: String, icon: Int, face: Int, edge: Int, saysRight: Boolean) = bigButton(title, face, edge, iconRes = icon, heightDp = 84, sizeSp = 22f) {
             if (h.step == HomeworkStep.JUDGE) {
-                if (h.judge(saysRight)) sounds.play(Sound.RIGHT) else sounds.wrong(window.decorView)
+                if (h.judge(saysRight)) sounds.play(Sound.RIGHT) else sounds.wrong(this)
                 afterStep(g)
             }
         }
@@ -122,7 +122,7 @@ class HomeworkActivity : Activity() {
                 sounds.play(Sound.RIGHT)
                 afterStep(g)
             } else {
-                sounds.wrong(window.decorView)
+                sounds.wrong(this)
                 taskView.mark(false)
                 taskView.showMessage(h.current.fact.hint(), Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 handler.postDelayed({ taskView.retry() }, RETRY_MS)
