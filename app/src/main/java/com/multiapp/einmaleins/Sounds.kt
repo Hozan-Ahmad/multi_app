@@ -16,7 +16,7 @@ enum class Sound(val notes: List<Pair<Double, Double>>, val length: Double, val 
     RIGHT(listOf(1046.5 to 0.0, 1318.5 to 0.08, 1568.0 to 0.16), 0.35, 9.0, 0.28),
 
     /** Zwei weiche, tiefere Töne nach unten: „noch nicht“. Leiser als [RIGHT], ein Fehler ist nichts Schlimmes. */
-    WRONG(listOf(523.3 to 0.0, 440.0 to 0.16), 0.32, 8.0, 0.2),
+    WRONG(listOf(659.3 to 0.0, 523.3 to 0.16), 0.32, 8.0, 0.26),
 
     /** Runde geschafft: kleine Fanfare für die Volksschule. */
     DONE(listOf(784.0 to 0.0, 1046.5 to 0.13, 1318.5 to 0.26, 1568.0 to 0.39, 1046.5 to 0.39), 0.75, 4.5, 0.2),
