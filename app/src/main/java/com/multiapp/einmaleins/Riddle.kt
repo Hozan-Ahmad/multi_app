@@ -127,7 +127,7 @@ object Riddles {
     }
 
     private fun legs(level: Int, r: Random): Riddle {
-        val all = r.of(when (level) { 1 -> 3..4; 2 -> 4..6; 3 -> 6..9; else -> 10..15 })
+        val all = r.of(when (level) { 1 -> 3..5; 2 -> 4..6; 3 -> 6..9; else -> 10..15 })
         val sheep = r.of(1 until all)
         val legs = 2 * all + 2 * sheep
         return Riddle(
@@ -212,7 +212,7 @@ object Riddles {
 
     private fun trees(level: Int, r: Random): Riddle {
         val gap = when (level) { 1 -> 2; 2 -> listOf(2, 5, 10).random(r); 3 -> r.of(3..9); else -> r.of(4..9) }
-        val gaps = r.of(when (level) { 1 -> 3..8; 2 -> 4..9; 3 -> 5..10; else -> 11..20 })
+        val gaps = r.of(when (level) { 1 -> 3..9; 2 -> 4..9; 3 -> 5..10; else -> 11..20 })
         return Riddle(
             "Bäume am Weg", "Ein Weg ist ${gap * gaps} Meter lang. Am Anfang steht ein Baum. Dann steht alle $gap Meter wieder ein Baum, bis zum Ende. Wie viele Bäume sind es?", null, gaps + 1,
             listOf("Zeichne den Weg auf und mach für jeden Baum einen Strich.", "Zähl zuerst die Lücken zwischen den Bäumen. Ganz am Anfang steht auch ein Baum!"),

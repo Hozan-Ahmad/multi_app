@@ -90,8 +90,8 @@ class RiddleActivity : Activity() {
         }
         root.addView(row().apply {
             if (reader != null) addView(sideButton(R.drawable.ic_sound, "Vorlesen", Ui.WHITE, Ui.LINE, Ui.BLUE) {
-                val message = if (messageView.visibility == View.VISIBLE) Speech.say("${messageView.text}", Op.PLUS_MINUS) else g.riddle.spoken
-                reader?.read(message, asked = true)
+                val message = if (messageView.visibility == View.VISIBLE) Speech.say("${messageView.text}", Op.PLUS_MINUS) else null
+                reader?.read(listOfNotNull(message, g.riddle.spoken).joinToString("\n"), asked = true)
             })
             addView(answerView, LinearLayout.LayoutParams(0, dp(58), 1f).apply { marginStart = dp(if (reader != null) 12 else 0); marginEnd = dp(12) })
             addView(sideButton(R.drawable.ic_bulb, "Tipp", Ui.YELLOW, Ui.YELLOW_EDGE, Ui.INK) { say(g.tip(), Ui.HINT_BG, Ui.INK) })
@@ -156,6 +156,9 @@ class RiddleActivity : Activity() {
             addView(text(if (!solved) "Die Lösung" else if (calm) "Gelöst" else "Super geknobelt!", 22f, Font.TITLE, color), fullWidth(0))
             addView(text("${g.riddle.answer}", 46f, Font.TITLE_BOLD, color), fullWidth(4))
             addView(text(g.riddle.why, 18f, Font.BODY_BOLD, center = false).apply { setLineSpacing(0f, 1.1f) }, fullWidth(8))
+            if (reader != null) addView(sideButton(R.drawable.ic_sound, "Erklärung vorlesen", Ui.WHITE, Ui.LINE, Ui.BLUE) {
+                reader?.read(Speech.say("${g.riddle.answer}. ${g.riddle.why}", Op.PLUS_MINUS), asked = true)
+            }.apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(12) })
         }, fullWidth(16))
         val lines = mutableListOf<String>()
         if (solved && !calm) lines += "+${Riddles.COINS} Münzen für dein Zimmer"
