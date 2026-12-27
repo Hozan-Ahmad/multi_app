@@ -35,7 +35,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   Eingabe über eine große Zahlen-Tastatur.
 - **🔔 Töne:** ein Glöckchen bei richtig, zwei leise tiefere Töne bei falsch, eine kleine Fanfare nach der Runde (Mittelschule: ruhiger),
   dazu Schatztruhe und Einkaufen; in den Einstellungen mit „🔊 Ton ist an“ ein- und ausschaltbar.
-- **⚙️ Einstellungen:** im Hauptmenü – Ton ein- und ausschalten, Kind wechseln.
+- **📳 Vibrieren bei falsch:** kurz, auch wenn das Handy leise ist; eigener Schalter in den Einstellungen.
+- **⚙️ Einstellungen:** im Hauptmenü – Ton und Vibrieren ein- und ausschalten, Kind wechseln.
 - **💡 Tipp-Knopf:** erklärt den Rechenweg, z. B. `3 × 8 = 8 + 8 + 8` oder `7 × 6 = 5 × 6 + 2 × 6`.
 - **Fehler werden wiederholt:** Eine falsche Aufgabe kommt drei Fragen später nochmal, bis sie sitzt.
 - **Sterne:** 3 Sterne ohne Fehler, 2 Sterne bei höchstens 2 Fehlern. Die besten Sterne pro Reihe werden gespeichert.

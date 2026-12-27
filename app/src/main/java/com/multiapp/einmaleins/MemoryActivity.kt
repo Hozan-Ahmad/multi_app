@@ -179,7 +179,7 @@ class MemoryActivity : Activity() {
 
     private fun showMiss(m: Memory) {
         missSince = SystemClock.uptimeMillis()
-        sounds.play(Sound.WRONG)
+        sounds.play(Sound.WRONG) // ohne Vibrieren: Zwei falsche Karten gehören hier zum Spiel
         showMessage("${m.missText()}\nMerk dir die zwei Karten!", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
         handler.postDelayed({
             val open = m.cards.indices.filter { m.isOpen(it) && !m.isFound(it) }

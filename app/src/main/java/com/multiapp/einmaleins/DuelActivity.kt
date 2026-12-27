@@ -248,7 +248,7 @@ class DuelActivity : Activity() {
                 taskView.showMessage("${TaskView.praise(p.grade.isMiddleSchool)} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
                 handler.postDelayed({ step(g) }, TaskView.readingTime(task))
             } else {
-                sounds[i].play(Sound.WRONG)
+                sounds[i].wrong(window.decorView)
                 val slip = if (p.grade.isMiddleSchool) Slips.note(task, answer) else null
                 taskView.showMessage("Fast! Richtig ist ${task.solution}." + if (slip == null) "" else "\n$slip", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 taskView.hideInput()
