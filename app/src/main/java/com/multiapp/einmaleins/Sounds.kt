@@ -7,40 +7,62 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
+/**
+ * Alle Töne der App: [notes] = Tonhöhe in Hertz und Beginn in Sekunden, [length] = so lange klingt jeder Ton,
+ * [decay] = wie schnell er ausklingt, [volume] = Lautstärke.
+ */
+enum class Sound(val notes: List<Pair<Double, Double>>, val length: Double, val decay: Double, val volume: Double) {
+    /** C – E – G nach oben: ein kurzes, fröhliches Glöckchen. */
+    RIGHT(listOf(1046.5 to 0.0, 1318.5 to 0.08, 1568.0 to 0.16), 0.35, 9.0, 0.28),
+
+    /** Zwei weiche, tiefere Töne nach unten: „noch nicht“. Leiser als [RIGHT], ein Fehler ist nichts Schlimmes. */
+    WRONG(listOf(659.3 to 0.0, 523.3 to 0.16), 0.32, 8.0, 0.26),
+
+    /** Runde geschafft: kleine Fanfare für die Volksschule. */
+    DONE(listOf(784.0 to 0.0, 1046.5 to 0.13, 1318.5 to 0.26, 1568.0 to 0.39, 1046.5 to 0.39), 0.75, 4.5, 0.2),
+
+    /** Runde geschafft, ruhig: für die Mittelschule. */
+    DONE_CALM(listOf(784.0 to 0.0, 1046.5 to 0.14), 0.5, 6.0, 0.22),
+
+    /** Schatztruhe: schnell nach oben, dann funkelt es. */
+    TREASURE(listOf(784.0 to 0.0, 1046.5 to 0.07, 1318.5 to 0.14, 1568.0 to 0.21, 2093.0 to 0.28, 2637.0 to 0.46, 3136.0 to 0.58, 2637.0 to 0.7), 0.6, 6.0, 0.18),
+
+    /** Münzen klimpern: kleiner Fund und Einkauf. */
+    COIN(listOf(1975.5 to 0.0, 2637.0 to 0.08), 0.35, 9.0, 0.2);
+
+    companion object {
+        fun done(calm: Boolean): Sound = if (calm) DONE_CALM else DONE
+    }
+}
+
 /** Erzeugt Töne direkt im Code – so braucht die App keine Audio-Dateien. */
 object Chime {
     const val SAMPLE_RATE = 44_100
+    private const val FADE = 0.02
 
-    /** C – E – G nach oben: ein kurzes, fröhliches „Richtig!“-Glöckchen. */
-    private val CORRECT_NOTES = listOf(1046.5 to 0.0, 1318.5 to 0.08, 1568.0 to 0.16)
-    private const val NOTE_LENGTH = 0.35
-    private const val VOLUME = 0.28
-
-    fun correctSamples(): ShortArray {
-        val totalSeconds = CORRECT_NOTES.maxOf { it.second } + NOTE_LENGTH
-        val samples = ShortArray((totalSeconds * SAMPLE_RATE).toInt())
-        for ((freq, start) in CORRECT_NOTES) {
+    fun samples(sound: Sound): ShortArray {
+        val length = (sound.length * SAMPLE_RATE).toInt()
+        val mix = DoubleArray((sound.notes.maxOf { it.second } * SAMPLE_RATE).toInt() + length)
+        for ((freq, start) in sound.notes) {
             val offset = (start * SAMPLE_RATE).toInt()
-            val length = (NOTE_LENGTH * SAMPLE_RATE).toInt()
             for (i in 0 until length) {
-                val idx = offset + i
-                if (idx >= samples.size) break
                 val t = i.toDouble() / SAMPLE_RATE
-                val attack = minOf(1.0, t / 0.005)          // kein Knacksen am Anfang
-                val decay = exp(-t * 9.0)                    // ausklingen wie eine Glocke
+                // Weich hinein und hinaus, damit es nicht knackst; dazwischen klingt es aus wie eine Glocke.
+                val edge = minOf(1.0, t / 0.005, (sound.length - t) / FADE)
                 val tone = sin(2 * PI * freq * t) + 0.3 * sin(4 * PI * freq * t)
-                val mixed = samples[idx] + (tone / 1.3 * attack * decay * VOLUME * Short.MAX_VALUE)
-                samples[idx] = mixed.coerceIn(Short.MIN_VALUE.toDouble(), Short.MAX_VALUE.toDouble()).toInt().toShort()
+                mix[offset + i] += tone / 1.3 * edge * exp(-t * sound.decay) * sound.volume
             }
         }
-        return samples
+        return ShortArray(mix.size) { (mix[it].coerceIn(-1.0, 1.0) * Short.MAX_VALUE).toInt().toShort() }
     }
 }
 
 /** Spielt die Töne ab; berücksichtigt den Ton-an/aus-Schalter. */
 class Sounds(private val progress: Progress) {
-    private val samples = Chime.correctSamples()
-    private val track: AudioTrack? = runCatching {
+    private val tracks = mutableMapOf<Sound, AudioTrack?>()
+
+    private fun build(sound: Sound): AudioTrack? = runCatching {
+        val samples = Chime.samples(sound)
         AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -61,17 +83,19 @@ class Sounds(private val progress: Progress) {
             .also { it.write(samples, 0, samples.size) }
     }.getOrNull()
 
-    fun playCorrect() {
+    fun play(sound: Sound) {
         if (!progress.soundOn) return
-        val t = track ?: return
+        // Der vorige Ton hört auf, sonst klingen zwei durcheinander.
+        tracks.values.forEach { old -> runCatching { if (old?.playState == AudioTrack.PLAYSTATE_PLAYING) old.stop() } }
+        val track = tracks.getOrPut(sound) { build(sound) } ?: return
         runCatching {
-            if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
-            t.reloadStaticData()
-            t.play()
+            track.reloadStaticData()
+            track.play()
         }
     }
 
     fun release() {
-        track?.release()
+        tracks.values.forEach { it?.release() }
+        tracks.clear()
     }
 }

@@ -186,13 +186,16 @@ class WallActivity : Activity() {
         val s = w.selected
         when (w.answer(input)) {
             WallAnswer.RIGHT -> {
-                sounds.playCorrect()
+                sounds.play(Sound.RIGHT)
                 // Nach dem letzten Stein sofort speichern, damit nichts verloren geht, wenn das Kind gleich danach aufhört.
                 if (w.isFinished) save(g)
                 if (w.wallDone) return show(g)
                 say("${TaskView.praise()} ${if (s == null) "" else w.current.value(s)} passt.", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
             }
-            WallAnswer.WRONG -> say("Fast! ${w.hint()}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            WallAnswer.WRONG -> {
+                sounds.play(Sound.WRONG)
+                say("Fast! ${w.hint()}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+            }
             WallAnswer.EARLY -> say(w.hint(), Ui.HINT_BG, Ui.INK)
         }
         type(g, "")
@@ -214,6 +217,9 @@ class WallActivity : Activity() {
 
     private fun showEnd(g: Running) {
         val goalBefore = save(g)
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) sounds.play(Sound.DONE)
         val goal = progress.dailyGoal()
         val today = progress.today()
         val root = column()

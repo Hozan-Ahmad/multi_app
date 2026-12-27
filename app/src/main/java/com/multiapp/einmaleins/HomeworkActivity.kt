@@ -102,7 +102,7 @@ class HomeworkActivity : Activity() {
         root.addView(sheet(h.current, checked = false), fullWidth(18))
         fun button(title: String, icon: Int, face: Int, edge: Int, saysRight: Boolean) = bigButton(title, face, edge, iconRes = icon, heightDp = 84, sizeSp = 22f) {
             if (h.step == HomeworkStep.JUDGE) {
-                if (h.judge(saysRight)) sounds.playCorrect()
+                sounds.play(if (h.judge(saysRight)) Sound.RIGHT else Sound.WRONG)
                 afterStep(g)
             }
         }
@@ -119,9 +119,10 @@ class HomeworkActivity : Activity() {
         lateinit var taskView: TaskView
         taskView = TaskView(this, op, compact = true, reader = reader, readAloud = progress.readAloud && progress.soundOn) { answer ->
             if (h.fix(answer)) {
-                sounds.playCorrect()
+                sounds.play(Sound.RIGHT)
                 afterStep(g)
             } else {
+                sounds.play(Sound.WRONG)
                 taskView.mark(false)
                 taskView.showMessage(h.current.fact.hint(), Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 handler.postDelayed({ taskView.retry() }, RETRY_MS)
@@ -188,6 +189,9 @@ class HomeworkActivity : Activity() {
 
     private fun showEnd(g: Game) {
         val goalBefore = save(g)
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) sounds.play(Sound.DONE)
         val h = g.homework
         val goal = progress.dailyGoal()
         val today = progress.today()

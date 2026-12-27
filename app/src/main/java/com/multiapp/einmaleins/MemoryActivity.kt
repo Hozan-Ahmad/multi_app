@@ -168,7 +168,7 @@ class MemoryActivity : Activity() {
         val g = game ?: return
         // Beim letzten Paar sofort speichern, damit nichts verloren geht, wenn das Kind gleich danach aufhört.
         if (m.isFinished) end(g)
-        sounds.playCorrect()
+        sounds.play(Sound.RIGHT)
         val pair = m.cards[i].pair
         // Auch die erste Karte des Paars wird jetzt grün.
         m.cards.indices.filter { m.cards[it].pair == pair }.forEach { draw(m, it) }
@@ -179,6 +179,7 @@ class MemoryActivity : Activity() {
 
     private fun showMiss(m: Memory) {
         missSince = SystemClock.uptimeMillis()
+        sounds.play(Sound.WRONG)
         showMessage("${m.missText()}\nMerk dir die zwei Karten!", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
         handler.postDelayed({
             val open = m.cards.indices.filter { m.isOpen(it) && !m.isFound(it) }
@@ -211,6 +212,9 @@ class MemoryActivity : Activity() {
 
     private fun showEnd(g: Game) {
         val end = end(g)
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) sounds.play(Sound.DONE)
         val goal = progress.dailyGoal()
         val today = progress.today()
         val root = column()

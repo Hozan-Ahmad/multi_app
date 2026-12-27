@@ -132,9 +132,10 @@ class RiddleActivity : Activity() {
 
     private fun check(g: RiddleGame) {
         if (g.answer(input)) {
-            sounds.playCorrect()
+            sounds.play(Sound.done(calm))
             return finishDay(g)
         }
+        sounds.play(Sound.WRONG)
         say("$input ist es noch nicht. ${g.tip()}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
         type("")
         if (g.canShow) showButton.visibility = View.VISIBLE

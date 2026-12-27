@@ -244,10 +244,11 @@ class DuelActivity : Activity() {
             if (g.duel.isFinished) save(g)
             taskView.mark(right)
             if (right) {
-                sounds[i].playCorrect()
+                sounds[i].play(Sound.RIGHT)
                 taskView.showMessage("${TaskView.praise(p.grade.isMiddleSchool)} ${task.solution}", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
                 handler.postDelayed({ step(g) }, TaskView.readingTime(task))
             } else {
+                sounds[i].play(Sound.WRONG)
                 val slip = if (p.grade.isMiddleSchool) Slips.note(task, answer) else null
                 taskView.showMessage("Fast! Richtig ist ${task.solution}." + if (slip == null) "" else "\n$slip", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 taskView.hideInput()
@@ -279,6 +280,13 @@ class DuelActivity : Activity() {
 
     private fun showEnd(g: Game) {
         val rewards = save(g)
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) {
+            // Einmal für beide; jedes Kind hat seinen eigenen Ton-Schalter.
+            val on = g.players.indices.firstOrNull { Progress(this, g.players[it].id).soundOn }
+            if (on != null) sounds[on].play(Sound.done(g.players.all { it.grade.isMiddleSchool }))
+        }
         val duel = g.duel
         val (title, line) = duel.result(g.players.map { it.name })
         val root = column()
