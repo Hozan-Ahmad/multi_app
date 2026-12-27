@@ -135,7 +135,7 @@ class RiddleActivity : Activity() {
             sounds.play(Sound.done(calm))
             return finishDay(g)
         }
-        sounds.play(Sound.WRONG)
+        sounds.wrong(window.decorView)
         say("$input ist es noch nicht. ${g.tip()}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
         type("")
         if (g.canShow) showButton.visibility = View.VISIBLE

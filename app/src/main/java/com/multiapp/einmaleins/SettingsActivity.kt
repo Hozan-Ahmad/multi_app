@@ -6,6 +6,7 @@ import android.content.Intent
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.avatar
 import com.multiapp.einmaleins.Ui.card
@@ -19,7 +20,7 @@ import com.multiapp.einmaleins.Ui.rounded
 import com.multiapp.einmaleins.Ui.screen
 import com.multiapp.einmaleins.Ui.text
 
-/** Einstellungen des Kindes, das gerade übt: Ton ein/aus, Uhr (Mittelschule), Klasse und Kind wechseln. */
+/** Einstellungen des Kindes, das gerade übt: Ton und Vibrieren ein/aus, Uhr (Mittelschule), Klasse und Kind wechseln. */
 class SettingsActivity : Activity() {
     private val sounds by lazy { Sounds(Progress(this)) }
 
@@ -57,6 +58,15 @@ class SettingsActivity : Activity() {
                 render(profile)
             }, fullWidth(20))
         }
+
+        root.addView(switchRow(R.drawable.ic_vibrate, if (progress.vibrateOn) "Vibrieren ist an" else "Vibrieren ist aus", progress.vibrateOn) {
+            progress.vibrateOn = !progress.vibrateOn
+            // Beim Einschalten spürt man es gleich; geht es nicht, liegt es an den Einstellungen vom Handy.
+            if (progress.vibrateOn && !window.decorView.buzz()) {
+                Toast.makeText(this, "Am Handy ist das Vibrieren beim Tippen ausgeschaltet.", Toast.LENGTH_LONG).show()
+            }
+            render(profile)
+        }, fullWidth(20))
 
         if (profile.grade.isMiddleSchool) {
             root.addView(switchRow(R.drawable.ic_clock, if (progress.timeOn) "Zeit messen ist an" else "Zeit messen ist aus", progress.timeOn) {

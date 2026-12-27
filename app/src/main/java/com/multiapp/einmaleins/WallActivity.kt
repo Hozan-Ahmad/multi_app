@@ -193,7 +193,7 @@ class WallActivity : Activity() {
                 say("${TaskView.praise()} ${if (s == null) "" else w.current.value(s)} passt.", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
             }
             WallAnswer.WRONG -> {
-                sounds.play(Sound.WRONG)
+                sounds.wrong(window.decorView)
                 say("Fast! ${w.hint()}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
             }
             WallAnswer.EARLY -> say(w.hint(), Ui.HINT_BG, Ui.INK)

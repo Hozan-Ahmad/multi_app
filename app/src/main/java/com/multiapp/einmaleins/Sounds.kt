@@ -3,6 +3,9 @@ package com.multiapp.einmaleins
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.View
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -57,7 +60,14 @@ object Chime {
     }
 }
 
-/** Spielt die Töne ab; berücksichtigt den Ton-an/aus-Schalter. */
+/**
+ * Kurzes Vibrieren für „noch nicht“. Es läuft über die Tipp-Rückmeldung von Android und braucht deshalb keine Berechtigung;
+ * ist sie am Handy ausgeschaltet, passiert nichts und das Ergebnis ist (je nach Android) false.
+ */
+fun View.buzz(): Boolean =
+    performHapticFeedback(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+
+/** Spielt die Töne ab; berücksichtigt die Schalter für Ton und Vibrieren. */
 class Sounds(private val progress: Progress) {
     private val tracks = mutableMapOf<Sound, AudioTrack?>()
 
@@ -92,6 +102,12 @@ class Sounds(private val progress: Progress) {
             track.reloadStaticData()
             track.play()
         }
+    }
+
+    /** Falsche Antwort: Ton und Vibrieren haben eigene Schalter. */
+    fun wrong(view: View) {
+        play(Sound.WRONG)
+        if (progress.vibrateOn) view.buzz()
     }
 
     fun release() {

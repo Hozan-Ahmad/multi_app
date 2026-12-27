@@ -19,6 +19,11 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
         get() = prefs.getBoolean("sound", true)
         set(value) = prefs.edit().putBoolean("sound", value).apply()
 
+    /** Kurz vibrieren, wenn eine Antwort falsch ist. */
+    var vibrateOn: Boolean
+        get() = prefs.getBoolean("vibrieren", true)
+        set(value) = prefs.edit().putBoolean("vibrieren", value).apply()
+
     /** Jede neue Aufgabe von selbst vorlesen (Volksschule). */
     var readAloud: Boolean
         get() = prefs.getBoolean("vorlesen_auto", false)
