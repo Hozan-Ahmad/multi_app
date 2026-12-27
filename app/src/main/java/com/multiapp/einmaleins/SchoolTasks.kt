@@ -869,12 +869,12 @@ object SchoolTasks {
                 val open = nb("h = ?")
                 if (r.nextInt(3) > 0) show(base * BigDecimal(h)).let { v ->
                     Draft(
-                        "Das Volumen ist ${nb("$v $unit³")}. Wie viele\u00A0$unit ist die\u00A0Höhe?\n$WITH_PI", "$h", "Rechne zuerst die Grundfläche aus. Teile dann das Volumen dadurch.",
+                        "Das Volumen ist ${nb("$v $unit³")}. Wie groß ist die Höhe in\u00A0$unit?\n$WITH_PI", "$h", "Rechne zuerst die Grundfläche aus. Teile dann das Volumen dadurch.",
                         "Höhe: ${nb("$v : ${show(base)} = $h $unit")}", picture = picture(Picture.Cylinder.Paint.NONE, open),
                     ).by("Grundfläche: ${nb("$n · $n · 3,14 = ${show(base)} $unit²")}", "Höhe: $v : ${show(base)} = $h $unit")
                 } else show(around * BigDecimal(h)).let { m ->
                     Draft(
-                        "Der Mantel ist ${nb("$m $unit²")}. Wie viele\u00A0$unit ist die\u00A0Höhe?\n$WITH_PI", "$h", "Rechne zuerst den Umfang aus. Teile dann den Mantel dadurch.",
+                        "Der Mantel ist ${nb("$m $unit²")}. Wie groß ist die Höhe in\u00A0$unit?\n$WITH_PI", "$h", "Rechne zuerst den Umfang aus. Teile dann den Mantel dadurch.",
                         "Höhe: ${nb("$m : ${show(around)} = $h $unit")}", picture = picture(Picture.Cylinder.Paint.SIDE, open),
                     ).by("Umfang: 2 · $n · 3,14 = ${show(around)} $unit", "Höhe: $m : ${show(around)} = $h $unit")
                 }

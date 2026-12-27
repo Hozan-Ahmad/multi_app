@@ -46,7 +46,7 @@ class CylinderTest {
         for (level in 1..5) for (t in all(level)) {
             val unit = if ("dm" in shape(t).height || "dm" in shape(t).label) "dm" else "cm"
             assertFalse("$t", (if (unit == "dm") "cm" else "dm") in shape(t).label + shape(t).height + t.question + t.steps)
-            val wanted = when (level) { 1, 2 -> "$unit³?"; 3, 4 -> "$unit²?"; else -> "$unit ist die Höhe?" }
+            val wanted = when (level) { 1, 2 -> "$unit³?"; 3, 4 -> "$unit²?"; else -> "die Höhe in $unit?" }
             assertTrue("$t", wanted in plain(t.question))
         }
     }
