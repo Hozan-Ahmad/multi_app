@@ -4,7 +4,8 @@ Stand: 27.12.2026. Nutzer: „Ja, Zahlenmauern“. Nur Volksschule, bei Plus und
 
 ## Spiel
 - Zwei Steine nebeneinander ergeben zusammen den Stein darüber.
-- Eine Runde sind 4 Mauern, die Zahlen werden größer. Bei 100 und 1000 hat die letzte Mauer 4 Reihen, sonst sind es 3.
+- Eine Runde sind 4 Mauern, die Zahlen werden größer. Die letzte Mauer hat bei 1000 immer 4 Reihen, bei 100
+  erst, wenn Einer dabei sind. Sonst sind es 3.
 - Die erste Mauer rechnet man nur von unten nach oben (plus). Bei den anderen fehlt auch unten etwas (minus).
 - Jeder leere Stein lässt sich Schritt für Schritt ausrechnen, Raten ist nie nötig.
 - Ein Stein ist schon ausgewählt. Das Kind darf jeden anderen leeren Stein antippen.

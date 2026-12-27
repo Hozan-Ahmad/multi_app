@@ -115,8 +115,11 @@ object WallTasks {
         val walls = mutableListOf<Wall>()
         while (walls.size < WALLS) {
             val i = walls.size
-            val width = if (op != Op.PLUS_MINUS && i == WALLS - 1) 4 else 3
-            val wall = wall(limit(op, levels, i), width, step(op, levels, i), onlyPlus = i == 0, random)
+            val limit = limit(op, levels, i)
+            val step = step(op, levels, i)
+            // Vier Reihen nur, wenn es genug verschiedene Zahlen gibt; sonst wäre es fast immer dieselbe Mauer.
+            val width = if (i == WALLS - 1 && limit / step >= 100) 4 else 3
+            val wall = wall(limit, width, step, onlyPlus = i == 0, random)
             if (walls.none { it.rows == wall.rows }) walls += wall
         }
         return walls

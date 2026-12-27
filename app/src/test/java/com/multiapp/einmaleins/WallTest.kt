@@ -53,6 +53,16 @@ class WallTest {
     }
 
     @Test
+    fun wallsDiffer() {
+        for ((key, group) in rounds().groupBy { it.first to it.second }) for (i in 0 until WallTasks.WALLS) {
+            val different = group.map { it.third[i].rows }.distinct().size
+            assertTrue("$key Mauer ${i + 1}: $different", different > 20)
+        }
+        fun height(op: Op, vararg levels: Int) = WallTasks.draw(op, levels.toList(), Random(1)).last().rows.size
+        assertEquals(listOf(3, 3, 4, 4), listOf(height(Op.PLUS_MINUS, 1, 4), height(Op.PLUS_MINUS_100, 1), height(Op.PLUS_MINUS_100, 1, 3), height(Op.PLUS_MINUS_1000, 1)))
+    }
+
+    @Test
     fun followingTheSelectionFinishesEveryRound() {
         for ((op, _, walls) in rounds()) {
             val g = WallGame(op, walls)
@@ -64,7 +74,7 @@ class WallTest {
             }
             assertEquals(g.total, typed)
             assertEquals(g.total, g.firstTry)
-            assertTrue(typed == if (op == Op.PLUS_MINUS) 12 else 14)
+            assertEquals("$op", if (walls.last().rows.size == 4) 14 else 12, typed)
             assertNull(g.selected)
         }
     }

@@ -166,6 +166,9 @@ class WallActivity : Activity() {
                 if (s == w.selected) return@setOnClickListener
                 w.select(s)
                 input = ""
+                // Der alte Tipp gehört zu einem anderen Stein.
+                reader?.stop()
+                say(WallGame.RULE, Ui.WHITE, Ui.INK)
                 drawWall(w)
             }
         }
