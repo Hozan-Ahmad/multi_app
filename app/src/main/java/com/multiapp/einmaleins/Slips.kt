@@ -27,7 +27,7 @@ object Slips {
     private fun isSign(input: String) = input in listOf("<", "=", ">")
 
     internal fun reveals(task: SchoolTask, text: String): Boolean =
-        Regex("(?<![\\d,/−])" + Regex.escape(plain(task.answer)) + "(?![\\d/x⁰¹²³⁴-⁹]|,\\d)").containsMatchIn(plain(text))
+        Regex("(?<![\\d,/−$WHOLE_GAP])" + Regex.escape(plain(task.answer)) + "(?![\\d/x$WHOLE_GAP⁰¹²³⁴-⁹]|,\\d)").containsMatchIn(plain(text))
 
     private fun same(task: SchoolTask, slip: String, input: String): Boolean = when {
         task.choices != null -> plain(slip) == plain(input)
@@ -46,6 +46,7 @@ object Slips {
 
     /** Eine Rechnung soll nicht mittendrin umbrechen. */
     private val CALCULATION = Regex("(?<=[\\dx°²]) ([+−·:]) (?=[\\d(−x])")
+    private const val ONLY_WHOLES = "Das kommt heraus, wenn man nur die Ganzen malnimmt. Auch der Bruch wird malgenommen."
     private const val HIGH = "⁰¹²³⁴⁵⁶⁷⁸⁹"
     private val MILLIMETERS = mapOf("mm" to 1, "cm" to 10, "dm" to 100, "m" to 1000, "km" to 1_000_000).mapValues { BigDecimal(it.value) }
 
@@ -75,6 +76,7 @@ object Slips {
         fun collect() {
             when (task.op) {
                 Op.FRACTION_CALC -> fractionCalc()
+                Op.MIXED_NUMBERS -> mixedNumbers()
                 Op.FRACTIONS -> fractions()
                 Op.NEGATIVES -> negatives()
                 Op.EQUATIONS -> equations()
@@ -136,6 +138,69 @@ object Slips {
                 else -> {
                     slip(a * c, b * d, "Das kommt beim Malnehmen heraus. Beim Teilen nimmst du den Kehrwert.")
                     slip(b * c, a * d, "Zähler und Nenner sind vertauscht. Nur der zweite Bruch wird umgedreht.")
+                }
+            }
+        }
+
+        /** Ganze, Zähler und Nenner von „2 1/2“, „1/2“ oder „3“. */
+        private fun parts(s: String): Triple<Int, Int, Int> {
+            if ('/' !in s) return Triple(s.toInt(), 0, 1)
+            val (n, d) = s.substringAfter(WHOLE_GAP).split("/").map { it.toInt() }
+            return Triple(if (WHOLE_GAP in s) s.substringBefore(WHOLE_GAP).toInt() else 0, n, d)
+        }
+
+        private fun mixedNumbers() {
+            fun slip(w: Int, n: Int, d: Int, text: String) {
+                if (w >= 0 && n >= 0 && w + n > 0) add(if (n == 0) "$w" else if (w == 0) "$n/$d" else "$w$WHOLE_GAP$n/$d", text)
+            }
+            (picture as? Picture.MixedCircles)?.let { (w, n, d) ->
+                slip(0, n, d, "Das ist nur der letzte Kreis. Die ganzen Kreise zählen auch.")
+                slip(w, d - n, d, "Das ist der Teil, der weiß ist. Gefragt ist der angemalte Teil.")
+                slip(w + 1, 0, 1, "Der letzte Kreis ist nicht ganz angemalt.")
+                return
+            }
+            if (level == 2) {
+                val (w, n, d) = parts(q.substringBefore(" ="))
+                add(w * d, "Das sind nur die Ganzen. Der Zähler kommt noch dazu.")
+                add(w + n, "Das kommt heraus, wenn man Ganze und Zähler addiert. Zuerst rechnest du die Ganzen mal den Nenner.")
+                add(n, "Das ist nur der Zähler vom Bruch. Die Ganzen fehlen noch.")
+                add("$w$n", "$w und $n stehen nur nebeneinander. Rechne zuerst die Ganzen mal den Nenner.")
+                return
+            }
+            if (level == 3) {
+                val (top, d) = match("(\\d+)/(\\d+) =")?.map { it.toInt() } ?: return
+                add("$top/$d", "Der Wert stimmt. Gefragt sind aber Ganze und ein Bruch, der kleiner als 1 ist.")
+                slip(top / d, 0, 1, "Das sind nur die Ganzen. Der Rest fehlt noch.")
+                slip(top % d, top / d, d, "Ganze und Rest sind vertauscht.")
+                return
+            }
+            val (x, o, y) = match("^([^ ]+) ([+−·]) ([^ ]+) = \\?$") ?: return
+            val (w, a, b) = parts(x)
+            val (v, c, d) = parts(y)
+            val e = b * d / gcf(b, d)
+            val left = a * e / b
+            val right = c * e / d
+            when (o) {
+                "+" -> {
+                    if (left + right >= e) slip(w + v, left + right - e, e, "Die Brüche ergeben zusammen ${if (left + right > e) "mehr als" else "genau"} 1 Ganzes. Das kommt noch zu den Ganzen dazu.")
+                    slip(w + v, a + c, b + d, "Das kommt heraus, wenn man auch die Nenner addiert. " + if (b == d) "Der Nenner bleibt aber gleich." else "Mach sie zuerst gleich.")
+                    slip(w + v, a + c, e, "Das kommt heraus, wenn man nur die Nenner gleich macht. Erweitere auch die Zähler.")
+                    slip(w + v, 0, 1, "Das sind nur die Ganzen. Die Brüche kommen noch dazu.")
+                }
+                "−" -> {
+                    if (a == 0) slip(w - v, c, d, "Das kommt heraus, wenn man nur die Ganzen abzieht. Auch der Bruch wird abgezogen.")
+                    if (left < right) {
+                        slip(w - v, left + e - right, e, "Das kommt heraus, wenn man beim Umwandeln die Ganzen nicht kleiner macht.")
+                        slip(w - v, right - left, e, "Das kommt heraus, wenn man die Brüche vertauscht. Wandle zuerst 1 Ganzes um.")
+                    }
+                    if (a > 0 && a >= c && b > d) slip(w - v, a - c, b - d, "Das kommt heraus, wenn man auch die Nenner subtrahiert. Mach sie zuerst gleich.")
+                    if (a > 0 && a >= c) slip(w - v, a - c, e, "Das kommt heraus, wenn man nur die Nenner gleich macht. Erweitere auch die Zähler.")
+                    slip(w - v, 0, 1, "Das sind nur die Ganzen. Die Brüche fehlen noch.")
+                }
+                else -> when {
+                    a == 0 || c == 0 -> if (a == 0) slip(w * v, c, d, ONLY_WHOLES) else slip(w * v, a, b, ONLY_WHOLES)
+                    w == 0 || v == 0 -> slip(w + v, a * c, b * d, "Das kommt heraus, wenn man nur die Brüche malnimmt. Auch die Ganzen werden malgenommen.")
+                    else -> slip(w * v, a * c, b * d, "Ganze und Brüche kann man beim Malnehmen nicht trennen. Wandle zuerst in Brüche um.")
                 }
             }
         }

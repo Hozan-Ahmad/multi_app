@@ -123,6 +123,7 @@ class StepsTest {
             t.startsWith("−") -> -number(t.drop(1), x)
             t.startsWith("√") -> sqrt(number(t.drop(1), x))
             t.endsWith("x") -> (if (t == "x") 1.0 else t.dropLast(1).toDouble()) * x!!
+            WHOLE_GAP in t -> number(t.substringBefore(WHOLE_GAP), x) + number(t.substringAfter(WHOLE_GAP), x)
             '/' in t -> t.substringBefore('/').toDouble() / t.substringAfter('/').toDouble()
             high.isNotEmpty() -> number(t.dropLast(high.length), x).pow(high.map { HIGH.indexOf(it) }.joinToString("").toInt())
             else -> t.replace(',', '.').toDouble()
@@ -132,7 +133,7 @@ class StepsTest {
     private companion object {
         const val HIGH = "⁰¹²³⁴⁵⁶⁷⁸⁹"
         const val WORD = "(?: (?:%|€|GB|(?:mm|cm|dm|km|m)[²³]?|ha|a|kg|g|ml|l)(?![\\p{L}²³]))?"
-        const val NUM = "−?√?(?:\\d+(?:,\\d+)?(?:/\\d+)?[$HIGH]*°?x?|x(?!\\p{L}))"
+        const val NUM = "−?√?(?:(?:\\d+$WHOLE_GAP)?\\d+(?:,\\d+)?(?:/\\d+)?[$HIGH]*°?x?|x(?!\\p{L}))"
         const val EXPR = "$NUM(?: [+−·:] $NUM)*$WORD"
         val CHAIN = Regex("(?<![\\p{L}\\d,])$EXPR(?: = $EXPR)+")
         val UNIT = Regex(" (?:%|€|GB|(?:mm|cm|dm|km|m)[²³]?|ha|a|kg|g|ml|l)$")

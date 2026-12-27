@@ -58,19 +58,27 @@ data class SchoolTask(
 
     /** Zahlen werden nach dem Wert verglichen: 3,5 und 3,50 sind beide richtig, 2/3 und 4/6 auch. */
     override fun isRight(input: String): Boolean =
-        if (choices != null) input == answer else if (op.hasSlash) sameFraction(input, answer) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
+        if (choices != null) input == answer else if (op.hasSlash) (sameFraction(input, answer) && (!asksForMixed || isMixed(input))) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 } ?: false
 
     /** Bei „2/3 = ?/18“ ist auch der ganze Bruch 12/18 richtig, aber nicht der abgeschriebene 2/3. */
     private fun isWholeFraction(input: String): Boolean =
         "?/" in question && input == question.substringAfter(" = ").replace("?", answer)
+
+    /** „Als gemischte Zahl: 11/4 = ?“: Wer nur 11/4 abschreibt, hat noch nichts umgewandelt. */
+    private val asksForMixed: Boolean get() = op == Op.MIXED_NUMBERS && level == 3
 
     companion object {
         private val CLEAR = setOf(Op.COMPARE, Op.DOUBLES, Op.REMAINDER)
 
         fun number(s: String): BigDecimal? = s.replace(',', '.').replace('−', '-').trimEnd('.').toBigDecimalOrNull()
 
-        /** Zähler und Nenner von „5/6“ oder „5“; null, wenn der Bruch noch nicht fertig ist. */
+        /** Zähler und Nenner von „5/6“, „5“ oder der gemischten Zahl „2 1/2“ (= 5/2); null, wenn der Bruch noch nicht fertig ist. */
         fun fraction(s: String): Pair<Long, Long>? {
+            if (WHOLE_GAP in s) {
+                val whole = s.substringBefore(WHOLE_GAP).toLongOrNull() ?: return null
+                val (n, d) = s.substringAfter(WHOLE_GAP).takeIf { '/' in it }?.let { fraction(it) } ?: return null
+                return whole * d + n to d
+            }
             val parts = s.split("/").map { it.toLongOrNull() ?: return null }
             return when {
                 parts.size == 1 -> parts[0] to 1L
@@ -85,8 +93,22 @@ data class SchoolTask(
             return n * e == m * d
         }
 
+        /** Eine fertige gemischte Zahl: Ganze und ein Bruch, der kleiner als 1 ist. */
+        fun isMixed(s: String): Boolean = WHOLE_GAP in s && !s.startsWith("0") &&
+            fraction(s.substringAfter(WHOLE_GAP))?.let { (n, d) -> n in 1 until d } ?: false
+
         /** Die Bruchstrich-Taste: nur einmal und erst nach dem Zähler. */
-        fun addSlash(input: String): String = if (input.isEmpty() || '/' in input) input else "$input/"
+        fun addSlash(input: String): String = if (input.lastOrNull()?.isDigit() != true || '/' in input) input else "$input/"
+
+        /** Die Taste „Ganze“: Die Zahl davor sind die Ganzen, jetzt kommt der Bruch. */
+        fun addWhole(input: String): String = if (input.isEmpty() || !input.all { it.isDigit() }) input else "$input$WHOLE_GAP"
+
+        /** Eingabe zum Anzeigen: Nach den Ganzen steht dort, was noch fehlt, als „?“. */
+        fun withGaps(input: String): String {
+            if (WHOLE_GAP !in input) return input
+            val (n, d) = input.substringAfter(WHOLE_GAP).let { it.substringBefore('/') to it.substringAfter('/', "") }
+            return input.substringBefore(WHOLE_GAP) + WHOLE_GAP + n.ifEmpty { "?" } + "/" + d.ifEmpty { "?" }
+        }
 
         /** Die Minus-Taste: setzt das Minus vor die Zahl oder nimmt es wieder weg, egal wann man sie drückt. */
         fun toggleMinus(input: String): String = if (input.startsWith("−")) input.drop(1) else "−$input"
@@ -157,12 +179,14 @@ object SchoolTasks {
             Op.VOLUME -> volume(level, r)
             Op.EVERYDAY -> everyday(level, r)
             Op.FRACTION_CALC -> fractionCalc(level, r)
+            Op.MIXED_NUMBERS -> mixedNumbers(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
         fun keep(s: String) = s.replace(" €", "\u00A0€").replace(" %", "\u00A0%").replace(Regex("(\\d) c\\b"), "$1\u00A0c")
         // Im Rechenweg bleibt „8 · 4 = 32“ zusammen und das letzte Wort nie allein.
-        fun line(s: String) = s.replace(Regex("(\\S+) ([+−·:]) (\\S+) = "), "$1\u00A0$2\u00A0$3\u00A0=\u00A0").replace("= ", "=\u00A0").replace(Regex(" (?=\\S+$)"), "\u00A0")
+        // [^ ] statt \S: Am Handy zählt sonst auch das schmale Leerzeichen in „2 1/2“ als Trennung.
+        fun line(s: String) = s.replace(Regex("([^ ]+) ([+−·:]) ([^ ]+) = "), "$1\u00A0$2\u00A0$3\u00A0=\u00A0").replace("= ", "=\u00A0").replace(Regex(" (?=\\S+$)"), "\u00A0")
         return SchoolTask(op, level, seed, d.question, d.answer, keep(d.tip), keep(d.solution), d.choices, d.picture, d.steps.map { keep(line(it)) })
     }
 
@@ -197,6 +221,7 @@ object SchoolTasks {
         Op.VOLUME -> 32
         Op.EVERYDAY -> 33
         Op.FRACTION_CALC -> 34
+        Op.MIXED_NUMBERS -> 35
         else -> 16
     }
 
@@ -434,6 +459,121 @@ object SchoolTasks {
                 ).by("Größte Zahl, die in ${n * much} und ${d * much} passt: $much", "${n * much} : $much = $n und ${d * much} : $much = $d, also $n/$d")
             }
         }
+    }
+
+    // --- Gemischte Zahlen (Mittelschule, geschrieben als „2 1/2“ mit [WHOLE_GAP]) ---
+
+    /** Ganze und Bruch, wie sie sind, ohne zu kürzen; was 0 ist, fällt weg. */
+    private fun wholeAnd(w: Int, n: Int, d: Int): String = if (n == 0) "$w" else if (w == 0) "$n/$d" else "$w$WHOLE_GAP$n/$d"
+
+    /** Der Wert n/d ganz gekürzt und als gemischte Zahl, wenn er größer als 1 ist. */
+    private fun mixed(n: Int, d: Int): String = gcf(n, d).let { g -> wholeAnd(n / d, n % d / g, d / g) }
+
+    /** „15/12 = 1 3/12 = 1 1/4“, ohne doppelte Schritte. */
+    private fun toMixed(n: Int, d: Int): List<String> = listOf("$n/$d", wholeAnd(n / d, n % d, d), mixed(n, d)).distinct()
+
+    private fun mixedNumbers(level: Int, r: Random): Draft = when (level) {
+        1 -> {
+            val w = r.nextInt(1, 4)
+            val (n, d) = properFraction(r, 2..8)
+            Draft(
+                "Wie viele Kreise sind angemalt?", wholeAnd(w, n, d), "Zähl zuerst die ganzen Kreise. Schau dann, welcher Teil vom letzten Kreis angemalt ist.",
+                "${wholeAnd(w, n, d)}: $w ${if (w == 1) "ganzer Kreis" else "ganze Kreise"} und $n/$d", picture = Picture.MixedCircles(w, n, d),
+            ).by("Ganze Kreise: $w", "Im letzten Kreis: $n von $d Stücken, also $n/$d", "Zusammen: ${wholeAnd(w, n, d)}")
+        }
+        2 -> {
+            val w = r.nextInt(1, 7)
+            val (n, d) = properFraction(r, 2..10)
+            val top = w * d + n
+            Draft(
+                "${wholeAnd(w, n, d)} = ?/$d", "$top", "Rechne die Ganzen mal den Nenner. Dazu kommt noch der Zähler.", "${wholeAnd(w, n, d)} = $top/$d",
+            ).by("Ganze mal Nenner: $w · $d = ${w * d}", "Dazu der Zähler: ${w * d} + $n = $top")
+        }
+        3 -> {
+            val w = r.nextInt(1, 7)
+            val (n, d) = properFraction(r, 2..10)
+            val top = w * d + n
+            Draft(
+                "Als gemischte Zahl: $top/$d\u00A0=\u00A0?", wholeAnd(w, n, d), "Wie oft passt $d in $top? Das sind die Ganzen. Der Rest kommt in den Zähler.", "$top/$d = ${wholeAnd(w, n, d)}",
+            ).by("Teilen: $top : $d = $w Rest $n", "$w sind die Ganzen, der Rest wird zu $n/$d: ${wholeAnd(w, n, d)}")
+        }
+        4, 5 -> mixedPlusMinus(level == 4, r)
+        else -> mixedTimes(r)
+    }
+
+    private fun mixedPlusMinus(plus: Boolean, r: Random): Draft {
+        val (f, g, common) = mixedFractions(r)
+        val whole = !plus && r.nextInt(4) == 0 // „3 − 1 1/4“
+        val (c, d) = g
+        val (a, b) = if (whole) 0 to d else f
+        val e = if (whole) d else common
+        val w2 = r.nextInt(1, 5)
+        val left = a * e / b
+        val right = c * e / d
+        val w1 = if (plus) r.nextInt(1, 6) else w2 + r.nextInt(if (left <= right) 1 else 0, 4)
+        val borrow = !plus && left < right
+        val o = if (plus) "+" else "−"
+        val wholes = if (plus) w1 + w2 else w1 - w2 - if (borrow) 1 else 0
+        val first = if (borrow) left + e else left
+        val part = if (plus) left + right else first - right
+        val x = wholeAnd(w1, a, b)
+        val answer = mixed(wholes * e + part, e)
+        val chain = toMixed(part, e)
+        return Draft(
+            "$x $o ${wholeAnd(w2, c, d)} = ?", answer,
+            when {
+                whole -> "Wandle zuerst 1 Ganzes um: $w1 = ${wholeAnd(w1 - 1, d, d)}."
+                borrow -> (if (b == d) "" else "Der gemeinsame Nenner ist $e. ") + "Der erste Bruch ist zu klein. Wandle 1 Ganzes um."
+                else -> "Rechne die Ganzen und die Brüche getrennt." + if (b == d) "" else " Die Brüche brauchen zuerst den Nenner $e."
+            },
+            "$x $o ${wholeAnd(w2, c, d)} = $answer",
+        ).by(*listOfNotNull(
+            listOf(Triple(a, b, left), Triple(c, d, right)).filter { it.second != e }.joinToString(" und ") { (n, m, t) -> "$n/$m = $t/$e" }
+                .takeIf { it.isNotEmpty() }?.let { "Gemeinsamer Nenner $e: $it" },
+            if (borrow) "1 Ganzes umwandeln: ${wholeAnd(w1, left, e)} = ${wholeAnd(w1 - 1, first, e)}" else null,
+            "Ganze: ${if (borrow) w1 - 1 else w1} $o $w2 = $wholes, Brüche: $first/$e $o $right/$e = $part/$e",
+            when {
+                part == 0 || chain.size == 1 -> "Ergebnis: $answer"
+                wholes == 0 -> "Kürzen: ${chain.joinToString(" = ")}"
+                else -> "${chain.joinToString(" = ")}, zusammen $answer"
+            },
+        ).toTypedArray())
+    }
+
+    /** Zwei Brüche mit gemeinsamem Nenner bis 24; manchmal haben beide schon denselben. */
+    private fun mixedFractions(r: Random): Triple<Pair<Int, Int>, Pair<Int, Int>, Int> {
+        val same = r.nextInt(3) == 0
+        while (true) {
+            val f = properFraction(r, 2..10)
+            val g = properFraction(r, if (same) f.second..f.second else 2..10)
+            val common = f.second * g.second / gcf(f.second, g.second)
+            if (same || f.second != g.second && common <= 24) return Triple(f, g, common)
+        }
+    }
+
+    private fun mixedTimes(r: Random): Draft {
+        val kind = r.nextInt(4)
+        val (n, d) = properFraction(r, 2..if (kind == 3) 5 else 6)
+        val w = r.nextInt(1, if (kind == 3) 3 else 5)
+        val first = Triple(wholeAnd(w, n, d), w * d + n, d)
+        val second = when (kind) {
+            0, 1 -> r.nextInt(2, 6).let { Triple("$it", it, 1) }
+            2 -> properFraction(r, 2..6).let { (a, b) -> Triple("$a/$b", a, b) }
+            else -> r.nextInt(1, 3).let { v -> properFraction(r, 2..5).let { (a, b) -> Triple(wholeAnd(v, a, b), v * b + a, b) } }
+        }
+        val (x, y) = if (r.nextBoolean()) first to second else second to first
+        fun plain(t: Triple<String, Int, Int>) = if (t.third == 1) "${t.second}" else "${t.second}/${t.third}"
+        val top = x.second * y.second
+        val bottom = x.third * y.third
+        val answer = mixed(top, bottom)
+        val chain = listOf("$top/$bottom", reduced(top, bottom), answer).distinct()
+        return Draft(
+            "${x.first} · ${y.first} = ?", answer, "Wandle zuerst in einen Bruch um: ${first.first} = ${plain(first)}.", "${x.first} · ${y.first} = $answer",
+        ).by(*listOfNotNull(
+            "Als Bruch: " + listOf(x, y).filter { WHOLE_GAP in it.first }.joinToString(" und ") { "${it.first} = ${plain(it)}" },
+            (if (kind < 2) "Zähler mal ${second.second}" else "Zähler mal Zähler, Nenner mal Nenner") + ": ${plain(x)} · ${plain(y)} = $top/$bottom",
+            if (chain.size > 1) "Ergebnis: ${chain.joinToString(" = ")}" else null,
+        ).toTypedArray())
     }
 
     // --- Zahlen vergleichen ---

@@ -8,7 +8,7 @@ import org.junit.Test
 class TopicsTest {
     @Test
     fun topicGrades() {
-        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS3, Grade.MS3, Grade.MS3, Grade.MS4, Grade.MS4, Grade.MS4), Topics.ALL.map { it.grade })
+        assertEquals(listOf(Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS1, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS2, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS3, Grade.VS4, Grade.VS4, Grade.VS4, Grade.VS4, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS1, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS2, Grade.MS3, Grade.MS3, Grade.MS3, Grade.MS4, Grade.MS4, Grade.MS4), Topics.ALL.map { it.grade })
         assertEquals(Op.PLUS_MINUS, Topics.ALL.first().op)
     }
 
@@ -30,8 +30,8 @@ class TopicsTest {
         assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN, rev4.map { it.op })
         for (g in listOf(Grade.MS1, Grade.MS2, Grade.MS3, Grade.MS4)) {
             val (own, rev) = Topics.forGrade(g)
-            assertEquals(when (g) { Grade.MS1 -> school; Grade.MS2 -> listOf(Op.PERCENT, Op.FRACTION_CALC, Op.EVERYDAY, Op.ANGLES, Op.DIVISIBILITY); Grade.MS3 -> listOf(Op.NEGATIVES, Op.EQUATIONS, Op.VOLUME); else -> listOf(Op.PYTHAGORAS, Op.DATA, Op.POWERS) }, own.map { it.op })
-            assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + (if (g > Grade.MS1) school else emptyList()) + (if (g > Grade.MS2) listOf(Op.PERCENT, Op.FRACTION_CALC, Op.EVERYDAY, Op.ANGLES, Op.DIVISIBILITY) else emptyList()) + (if (g > Grade.MS3) listOf(Op.NEGATIVES, Op.EQUATIONS, Op.VOLUME) else emptyList()), rev.map { it.op })
+            assertEquals(when (g) { Grade.MS1 -> school; Grade.MS2 -> listOf(Op.PERCENT, Op.FRACTION_CALC, Op.MIXED_NUMBERS, Op.EVERYDAY, Op.ANGLES, Op.DIVISIBILITY); Grade.MS3 -> listOf(Op.NEGATIVES, Op.EQUATIONS, Op.VOLUME); else -> listOf(Op.PYTHAGORAS, Op.DATA, Op.POWERS) }, own.map { it.op })
+            assertEquals(primary + Op.PLUS_MINUS_1000 + Op.REMAINDER + Op.WEIGHTS + Op.ROMAN + Op.FRACTIONS + Op.LARGE_NUMBERS + Op.WRITTEN_TIMES + Op.WRITTEN_DIVIDE + (if (g > Grade.MS1) school else emptyList()) + (if (g > Grade.MS2) listOf(Op.PERCENT, Op.FRACTION_CALC, Op.MIXED_NUMBERS, Op.EVERYDAY, Op.ANGLES, Op.DIVISIBILITY) else emptyList()) + (if (g > Grade.MS3) listOf(Op.NEGATIVES, Op.EQUATIONS, Op.VOLUME) else emptyList()), rev.map { it.op })
         }
     }
 
@@ -102,5 +102,17 @@ class TopicsTest {
         for (op in Op.entries) for (level in 1..op.units) for (word in op.tableTitle(level).split(' ', '-')) {
             assertTrue("$op: $word", word.length <= 13)
         }
+    }
+
+    /** „Probier selbst“ am Ende jeder Erklärung: Jede Antwort braucht eine Beschriftung, und genau eine ist richtig. */
+    @Test
+    fun everyExplanationCanBeTried() {
+        for (op in Op.entries) {
+            val t = Topics.byOp(op).explanation.tryIt
+            assertEquals("$op", t.choices.size, t.choices.map { t.label(it) }.toSet().size)
+            assertEquals("$op", 1, t.choices.count { t.check(it) })
+        }
+        val t = Explanations.MIXED_NUMBERS.tryIt
+        assertEquals("2${WHOLE_GAP}1/3", t.label(t.answer))
     }
 }

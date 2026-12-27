@@ -414,6 +414,37 @@ object Explanations {
         tryIt = TryIt("1/2 + 1/4 = ?", listOf(0, 1, 2), 1, "Richtig! 2/4 + 1/4 = 3/4", "Fast! 1/2 sind 2/4. Dann ist 2/4 + 1/4 = 3/4.", listOf("2/6", "3/4", "1/8")),
     )
 
+    val MIXED_NUMBERS = Explanation(
+        steps = listOf(
+            Step(
+                "Ganze und ein Bruch",
+                Picture.MixedCircles(2, 3, 4),
+                listOf(c("2\u202F3/4")),
+                "**2\u202F3/4** heißt: 2 Ganze **und** 3/4 dazu.",
+                listOf("**So tippst du es ein:** 2, dann „Ganze“, dann 3, Bruchstrich, 4"),
+            ),
+            Step(
+                "Umwandeln",
+                Picture.None,
+                listOf(c("2\u202F3/4"), p(" = "), Piece("11/4", second = true)),
+                "**In einen Bruch:** Ganze mal Nenner, dann der Zähler dazu: 2\u00A0·\u00A04\u00A0=\u00A08 und 8\u00A0+\u00A03\u00A0=\u00A011.",
+                listOf("**Zurück:** 11 : 4 = 2 Rest 3, also 2 Ganze und 3/4"),
+            ),
+            Step(
+                "Rechnen",
+                Picture.None,
+                listOf(c("2\u202F1/2"), p(" + "), Piece("1\u202F1/4", second = true), p(" = 3\u202F3/4")),
+                "**Plus und Minus:** Ganze und Brüche getrennt rechnen. Die Brüche brauchen den gleichen Nenner.",
+                listOf("**Minus, wenn der erste Bruch zu klein ist:** 1 Ganzes umwandeln: 3\u202F1/4\u00A0=\u00A02\u202F5/4", "**Mal:** zuerst alles in Brüche umwandeln"),
+            ),
+        ),
+        merke = listOf("Eine gemischte Zahl besteht aus Ganzen und einem Bruch.", "In einen Bruch: Ganze mal Nenner plus Zähler.", "Beim Malnehmen zuerst in Brüche umwandeln."),
+        tryIt = TryIt(
+            "7/3 = ?", listOf(0, 1, 2), 1, "Richtig! 7 : 3 = 2 Rest 1, also 2\u202F1/3.", "Fast! 3 passt 2-mal in 7, Rest 1: 2\u202F1/3.",
+            labels = listOf("1\u202F2/3", "2\u202F1/3", "3\u202F1/2"),
+        ),
+    )
+
     val EVERYDAY = Explanation(
         steps = listOf(
             Step(

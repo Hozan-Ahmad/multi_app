@@ -339,7 +339,7 @@ class QuizActivity : Activity() {
             root.addView(card().apply {
                 addView(text("Diese Aufgaben üben wir noch:", 17f, Font.BODY_BOLD))
                 addView(text(fractions(missed.map { it.review }.distinct().joinToString("\n")), 19f, Font.TITLE, Ui.ORANGE_TEXT).apply {
-                    if (op == Op.FRACTIONS || op == Op.PERCENT || op == Op.FRACTION_CALC) setLineSpacing(dp(8).toFloat(), 1f)
+                    if (op == Op.FRACTIONS || op == Op.PERCENT || op.hasSlash) setLineSpacing(dp(8).toFloat(), 1f)
                 }, fullWidth(6))
                 if (!calm) addView(text("Sie warten bei deinen Monstern.", 16f, Font.BODY_BOLD, Ui.MUTED), fullWidth(6))
             }, fullWidth(18))

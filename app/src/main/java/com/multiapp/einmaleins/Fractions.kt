@@ -9,7 +9,10 @@ import android.text.style.MetricAffectingSpan
 import android.text.style.ReplacementSpan
 import kotlin.math.roundToInt
 
-private val FRACTION = Regex("(\\d+|\\?)/(\\d+)")
+private val FRACTION = Regex("(\\d+|\\?)/(\\d+|\\?)")
+
+/** Steht zwischen den Ganzen und dem Bruch: „2 1/2“. Ein schmales Leerzeichen, an dem die Zeile nie umbricht. */
+const val WHOLE_GAP = '\u202F'
 
 /** Römische Zahlen ab zwei Zeichen, z. B. „XIV“. */
 internal val ROMAN_NUMBER = Regex("\\b[IVXLC]{2,}\\b")

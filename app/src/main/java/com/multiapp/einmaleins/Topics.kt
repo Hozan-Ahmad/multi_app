@@ -35,6 +35,9 @@ sealed interface Picture {
     /** Kreis ([round]) oder Balken aus [parts] gleichen Stücken: [first] angemalt, dann [second] in Pink. */
     data class FractionShape(val parts: Int, val first: Int, val second: Int = 0, val round: Boolean = true) : Picture
 
+    /** Gemischte Zahl als Kreise: [whole] ganz angemalte, dann einer mit [n] von [d] Stücken. */
+    data class MixedCircles(val whole: Int, val n: Int, val d: Int) : Picture
+
     /** Zwei gleich lange Balken untereinander: oben [n1] von [d1] Stücken, unten [n2] von [d2] in Pink. */
     data class TwoBars(val n1: Int, val d1: Int, val n2: Int, val d2: Int) : Picture
 
@@ -227,6 +230,7 @@ object Topics {
         Topic("umfangflaeche", Op.AREA, Grade.MS1, SchoolExplanations.AREA),
         Topic("prozentrechnen", Op.PERCENT, Grade.MS2, Explanations.PERCENT),
         Topic("bruchrechnen", Op.FRACTION_CALC, Grade.MS2, Explanations.FRACTION_CALC),
+        Topic("gemischte-zahlen", Op.MIXED_NUMBERS, Grade.MS2, Explanations.MIXED_NUMBERS),
         Topic("alltag", Op.EVERYDAY, Grade.MS2, Explanations.EVERYDAY),
         Topic("winkel", Op.ANGLES, Grade.MS2, Explanations.ANGLES),
         Topic("teilbarkeit", Op.DIVISIBILITY, Grade.MS2, Explanations.DIVISIBILITY),
