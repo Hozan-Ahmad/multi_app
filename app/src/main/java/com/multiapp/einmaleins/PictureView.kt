@@ -36,6 +36,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
         is Picture.MixedCircles -> 62f
+        is Picture.MapRoute -> 132f
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
         is Picture.WrittenTimes -> 112f
@@ -90,6 +91,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.FractionShape -> if (picture.round) pie(canvas, width / 2f, px(75f), px(70f), picture) else {
                 bar(canvas, px(6f), px(52f), picture.parts, picture.first, color, picture.second)
             }
+            is Picture.MapRoute -> mapRoute(canvas, picture)
             is Picture.MixedCircles -> {
                 val count = picture.whole + 1
                 val step = px(MIXED_DP + 11f)
@@ -149,6 +151,36 @@ class PictureView(context: Context, private val picture: Picture, private val co
     private fun name(canvas: Canvas, s: String, x: Float, y: Float, c: Int = Ui.INK, sizeDp: Float = 22f) {
         label.color = c; label.textSize = px(sizeDp)
         canvas.drawText(s, x, y - (label.ascent() + label.descent()) / 2f, label)
+    }
+
+    /** Karte mit Fluss, Wald und Weg; das Lineal beginnt genau unter A. */
+    private fun mapRoute(canvas: Canvas, m: Picture.MapRoute) {
+        val cm = minOf(px(30f), width / 11f)
+        val left = width / 2f - cm * 5f; val right = left + cm * 10f; val top = px(2f); val bottom = px(82f)
+        fill.color = 0xFFE3F1D3.toInt()
+        canvas.drawRoundRect(left, top, right, bottom, px(12f), px(12f), fill)
+        fill.color = 0xFFB5D99C.toInt()
+        canvas.drawCircle(left + cm * 1.4f, top + px(17f), px(12f), fill)
+        canvas.drawCircle(left + cm * 2f, top + px(14f), px(10f), fill)
+        canvas.drawCircle(left + cm * 7.4f, bottom - px(14f), px(11f), fill)
+        canvas.drawCircle(left + cm * 8f, bottom - px(12f), px(9f), fill)
+        line(canvas, left + cm * 4.2f, top, left + cm * 5.6f, bottom, 0xFF9CD0EC.toInt(), 7f)
+        val a = left + cm * .5f; val b = a + m.cm * cm; val y = px(48f)
+        line(canvas, a, y, b, y, color, 4f)
+        for ((x, letter) in listOf(a to "A", b to "B")) {
+            fill.color = color
+            canvas.drawCircle(x, y, px(6f), fill)
+            name(canvas, letter, x, y - px(20f), sizeDp = 19f)
+        }
+        val ruler = px(90f)
+        fill.color = Ui.YELLOW
+        canvas.drawRoundRect(left, ruler, right, px(130f), px(6f), px(6f), fill)
+        for (i in 0..9) {
+            val x = a + i * cm
+            line(canvas, x, ruler, x, ruler + px(12f), Ui.INK, 2f)
+            if (i < 9) line(canvas, x + cm / 2f, ruler, x + cm / 2f, ruler + px(7f), Ui.INK, 1.5f)
+            name(canvas, "$i", x, ruler + px(26f), sizeDp = 16f)
+        }
     }
 
     private fun numberLine(canvas: Canvas, n: Picture.NumberLine) {

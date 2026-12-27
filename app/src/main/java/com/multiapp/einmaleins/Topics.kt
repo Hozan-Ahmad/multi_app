@@ -38,6 +38,9 @@ sealed interface Picture {
     /** Gemischte Zahl als Kreise: [whole] ganz angemalte, dann einer mit [n] von [d] Stücken. */
     data class MixedCircles(val whole: Int, val n: Int, val d: Int) : Picture
 
+    /** Landkarte mit einem Weg von A nach B, darunter ein Lineal: Der Weg ist [cm] lang (höchstens 9). */
+    data class MapRoute(val cm: Int) : Picture
+
     /** Zwei gleich lange Balken untereinander: oben [n1] von [d1] Stücken, unten [n2] von [d2] in Pink. */
     data class TwoBars(val n1: Int, val d1: Int, val n2: Int, val d2: Int) : Picture
 
@@ -237,6 +240,7 @@ object Topics {
         Topic("negative-zahlen", Op.NEGATIVES, Grade.MS3, Explanations.NEGATIVES),
         Topic("gleichungen", Op.EQUATIONS, Grade.MS3, Explanations.EQUATIONS),
         Topic("volumen", Op.VOLUME, Grade.MS3, Explanations.VOLUME),
+        Topic("verhaeltnisse", Op.RATIO, Grade.MS3, Explanations.RATIO),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
         Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
         Topic("potenzen", Op.POWERS, Grade.MS4, Explanations.POWERS),

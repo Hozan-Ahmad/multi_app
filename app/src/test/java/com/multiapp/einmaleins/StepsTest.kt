@@ -32,7 +32,7 @@ class StepsTest {
                 assertTrue(info, t.steps.isEmpty())
                 continue
             }
-            val last = t.steps.lastOrNull().orEmpty().replace('\u00A0', ' ')
+            val last = plain(t.steps.lastOrNull().orEmpty())
             val answer = Regex("(?<![\\d,])" + Regex.escape(t.answer.replace('\u00A0', ' ')) + "(?![\\d]|,\\d)")
             val clean = t.steps.none { it.isBlank() || '?' in it || "null" in it || it.endsWith(".") || it.length > 78 }
             if (t.steps.size !in 2..4 || !clean || !answer.containsMatchIn(last)) wrong[t.op to t.level] = info
@@ -74,10 +74,13 @@ class StepsTest {
 
     private var equalsSeen = 0
 
+    /** Ohne feste Leerzeichen; „50 000“ wird zu einer Zahl. */
+    private fun plain(s: String) = s.replace(Regex("(?<=\\d)\u00A0(?=\\d{3}(?!\\d))"), "").replace('\u00A0', ' ')
+
     /** Prüft alle Gleichungsketten „a = b = c“ in einem Schritt; [x] ist die Lösung der Gleichung. */
     private fun problems(step: String, x: Double?, onChecked: () -> Unit): List<String> {
         equalsSeen = 0
-        val s = step.replace('\u00A0', ' ')
+        val s = plain(step)
         val found = mutableListOf<String>()
         for (m in CHAIN.findAll(s)) {
             val sides = m.value.split(" = ")

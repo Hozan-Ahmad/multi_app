@@ -445,6 +445,34 @@ object Explanations {
         ),
     )
 
+    val RATIO = Explanation(
+        steps = listOf(
+            Step(
+                "Was ist ein Verhältnis?",
+                Picture.FractionShape(5, 2, 3, round = false),
+                listOf(c("2"), p(" : "), Piece("3", second = true)),
+                "**2 : 3** heißt „2 zu 3“: Auf **2 Teile** kommen **3 andere Teile**.",
+                listOf("**Kürzen und erweitern** geht wie beim Bruch: 2\u00A0:\u00A03 = 4\u00A0:\u00A06 = 6\u00A0:\u00A09"),
+            ),
+            Step(
+                "Aufteilen",
+                Picture.Cards(listOf("5" to "20 €", "1" to "4 €", "3" to "12 €")),
+                listOf(p("3 · 4 = "), c("12")),
+                "Teile 20\u00A0€ im Verhältnis 2\u00A0:\u00A03. Das sind **5 Teile**. **1 Teil** ist 20\u00A0:\u00A05\u00A0=\u00A04\u00A0€.",
+                listOf("**So wird geteilt:** 2 Teile sind 8\u00A0€, 3 Teile sind 12\u00A0€"),
+            ),
+            Step(
+                "Maßstab",
+                Picture.MapRoute(3),
+                listOf(p("1 : 50\u00A0000")),
+                "**1 cm auf der Karte** sind 50\u00A0000\u00A0cm in echt, also **500\u00A0m**. 3\u00A0cm sind 3\u00A0·\u00A0500\u00A0m\u00A0=\u00A01500\u00A0m.",
+                listOf("**Umrechnen:** 100\u00A0cm sind 1\u00A0m, 1000\u00A0m sind 1\u00A0km"),
+            ),
+        ),
+        merke = listOf("Im Verhältnis beide Zahlen gleich ändern: mal oder geteilt.", "Beim Aufteilen zuerst alle Teile zusammenzählen, dann 1 Teil ausrechnen.", "1 : 100 heißt: 1 cm auf dem Plan sind 100 cm in echt."),
+        tryIt = TryIt("1 : 2 = 4 : ?", listOf(5, 8, 6), 8, "Richtig! Aus 1 wird 4, also mal 4: 2 · 4 = 8.", "Fast! Aus 1 wird 4, also mal 4. Dann auch 2 mal 4: Das sind 8."),
+    )
+
     val EVERYDAY = Explanation(
         steps = listOf(
             Step(
