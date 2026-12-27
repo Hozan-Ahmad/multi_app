@@ -54,6 +54,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   In der Mittelschule sind die Texte sachlich, am Ziel steht, wie viele Aufgaben gleich richtig waren.
 - **👾 Monster zähmen (Volksschule):** In jeder schwierigen Aufgabe steckt ein Monster. Mit 3 Herzen aus 3 Runden ist es zahm.
 - **🍎 Schule spielen (Volksschule):** Das Tier zeigt seine Hausübung, das Kind findet und verbessert die Fehler.
+- **🧠 Knobelaufgabe des Tages:** Jeden Tag ein neues Rätsel, passend zur Klasse, mit Tipps und einer Erklärung am Ende.
+  Ein verpasster Tag ist egal.
 - **🧱 Zahlenmauern (Volksschule):** Zwei Steine nebeneinander ergeben zusammen den Stein darüber. Das Kind füllt die leeren
   Steine mit Plus und Minus bis 20, 100 oder 1000.
 - **🃏 Memory:** Aufgabe und Ergebnis gehören zusammen, z. B. 3 × 4 und 12. Für Malnehmen, Teilen, Plus und Minus und

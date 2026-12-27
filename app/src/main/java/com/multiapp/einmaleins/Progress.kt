@@ -151,6 +151,27 @@ class Progress(context: Context, profileId: Int = with(Profiles) { context.curre
 
     fun treasureMap(): TreasureMap = TreasureMap(weekLog(), today())
 
+    // --- Knobelaufgabe des Tages ---
+
+    /** Wie weit die Knobelaufgabe vom Tag [day] ist. */
+    fun riddleState(day: Long): RiddleState = when {
+        prefs.getLong("knobel_tag", -1) != day -> RiddleState.OPEN
+        prefs.getBoolean("knobel_geloest", false) -> RiddleState.SOLVED
+        else -> RiddleState.SHOWN
+    }
+
+    /** So viele Knobelaufgaben hat das Kind selbst gelöst. */
+    fun riddlesSolved(): Int = prefs.getInt("knobel_zahl", 0)
+
+    /** Merkt sich die erledigte Aufgabe; nur selbst gelöste zählen und bringen [coins]. Jeder Tag zählt nur einmal. */
+    fun finishRiddle(day: Long, solved: Boolean, coins: Int) {
+        if (riddleState(day) != RiddleState.OPEN) return
+        val edit = prefs.edit().putLong("knobel_tag", day).putBoolean("knobel_geloest", solved)
+        if (solved) edit.putInt("knobel_zahl", riddlesSolved() + 1)
+        if (solved && coins > 0) edit.putInt("coins", room().coins + coins)
+        edit.apply()
+    }
+
     // --- Fortschritts-Tafel ---
 
     /** Merkt sich jede Antwort für die Fortschritts-Tafel. */
