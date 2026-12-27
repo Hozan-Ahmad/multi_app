@@ -78,6 +78,7 @@ object Slips {
                 Op.FRACTION_CALC -> fractionCalc()
                 Op.MIXED_NUMBERS -> mixedNumbers()
                 Op.RATIO -> { ratio(); if (level >= 4) place("Die Ziffern stimmen, aber nicht die Umrechnung.") }
+                Op.CIRCLE -> { circle(); if (level != 1 && level != 4) place("Die Ziffern stimmen, aber das Komma steht falsch.") }
                 Op.FRACTIONS -> fractions()
                 Op.NEGATIVES -> negatives()
                 Op.EQUATIONS -> equations()
@@ -395,6 +396,46 @@ object Slips {
         }
 
         // --- Geometrie ---
+
+        private fun circle() {
+            val pi = BigDecimal("3.14")
+            val two = BigDecimal(2)
+            val shape = picture as? Picture.CircleShape
+            val given = SchoolTask.number(Regex("\\d+(?:,\\d+)?").find(shape?.label ?: q)!!.value)!!
+            val hasRadius = shape?.radius ?: ("Radius" in q || "weit" in q)
+            val r = if (hasRadius) given else given.divide(two)
+            val d = r * two
+            val area = r * r * pi
+            when (level) {
+                1 -> if (hasRadius) add(r.divide(two), "Hier wurde halbiert. Der Durchmesser ist aber doppelt so lang wie der Radius.")
+                else add(d * two, "Hier wurde verdoppelt. Der Radius ist aber nur halb so lang wie der Durchmesser.")
+                4 -> if ("Umfang" in q) {
+                    val whole = given.divide(pi)
+                    if ("Radius" in q) add(whole, "Das ist der Durchmesser. Gefragt ist der Radius.")
+                    else add(whole.divide(two), "Das ist der Radius. Gefragt ist der Durchmesser.")
+                } else {
+                    val square = given.divide(pi)
+                    add(square, "Das ist Radius mal Radius. Such die Zahl, die mal sich selbst so viel ergibt.")
+                    add(square.divide(two), "Hier wird nicht halbiert. Such die Zahl, die mal sich selbst ${show(square)} ergibt.")
+                }
+                5 -> {
+                    add(area, "Das ist der ganze Kreis. Gefragt ist nur ein Teil davon.")
+                    if (shape!!.part == 4) add(area.divide(two), "Das ist ein Halbkreis. Gefragt ist nur ein Viertel.")
+                    if (!hasRadius) add(d * d * pi / BigDecimal(shape.part), "Hier wurde mit dem Durchmesser gerechnet. Für die Fläche brauchst du den Radius.")
+                }
+                else -> if ("Umdrehungen" in q) {
+                    add(d * pi, "Das sind die cm bei 1 Umdrehung. Gefragt sind mehr Umdrehungen und Meter.")
+                } else if (level == 3 || "²" in q) {
+                    add(d * pi, "Das ist der Umfang. Für die Fläche rechnest du Radius mal Radius mal π.")
+                    if (!hasRadius) add(d * d * pi, "Hier wurde mit dem Durchmesser gerechnet. Für die Fläche brauchst du den Radius.")
+                    add(r * r, "Das ist Radius mal Radius. Nimm es noch mal π.")
+                } else {
+                    add(r * pi, "Das ist Radius mal π. Für den Umfang brauchst du den Durchmesser.")
+                    add(area, "Das ist die Fläche. Der Umfang ist Durchmesser mal π.")
+                    add(d * two * pi, "Das ist doppelt so viel. Der Umfang ist nur Durchmesser mal π.")
+                }
+            }
+        }
 
         private fun area() {
             (picture as? Picture.AreaGrid)?.let { g ->

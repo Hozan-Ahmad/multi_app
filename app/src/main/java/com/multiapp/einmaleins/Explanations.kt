@@ -473,6 +473,36 @@ object Explanations {
         tryIt = TryIt("1 : 2 = 4 : ?", listOf(5, 8, 6), 8, "Richtig! Aus 1 wird 4, also mal 4: 2 · 4 = 8.", "Fast! Aus 1 wird 4, also mal 4. Dann auch 2 mal 4: Das sind 8."),
     )
 
+    val CIRCLE = Explanation(
+        steps = listOf(
+            Step(
+                "Radius und Durchmesser",
+                Picture.CircleShape("d\u00A0=\u00A010\u00A0cm", radius = false),
+                listOf(p("r = 5 cm")),
+                "Der **Durchmesser d** geht ganz durch den Kreis. Der **Radius r** geht nur bis zur Mitte. Er ist **halb so lang**.",
+                listOf("**π (Pi)** ist bei jedem Kreis gleich: ungefähr 3,14"),
+            ),
+            Step(
+                "Der Umfang",
+                Picture.CircleShape("d\u00A0=\u00A010\u00A0cm", radius = false),
+                listOf(p("10 · 3,14 = "), c("31,4")),
+                "Der Umfang ist der **Rand** vom Kreis. **Umfang = Durchmesser mal π**. Hier sind es 31,4\u00A0cm.",
+            ),
+            Step(
+                "Die Fläche",
+                Picture.CircleShape("r\u00A0=\u00A05\u00A0cm", radius = true, area = true),
+                listOf(p("5 · 5 · 3,14 = "), c("78,5")),
+                "**Fläche = Radius mal Radius mal π**. Hier sind es 78,5\u00A0cm².",
+                listOf("**Halbkreis:** die Fläche durch 2", "**Viertelkreis:** die Fläche durch 4"),
+            ),
+        ),
+        merke = listOf("Der Durchmesser ist doppelt so lang wie der Radius.", "Umfang: Durchmesser mal\u00A0π.", "Fläche: Radius mal Radius mal\u00A0π."),
+        tryIt = TryIt(
+            "Ein Kreis hat d\u00A0=\u00A02\u00A0cm. Umfang = ? cm", listOf(0, 1, 2), 1, "Richtig! 2 · 3,14 = 6,28.", "Fast! Der Umfang ist Durchmesser mal π: 2 · 3,14 = 6,28.",
+            labels = listOf("3,14", "6,28", "12,56"),
+        ),
+    )
+
     val EVERYDAY = Explanation(
         steps = listOf(
             Step(
