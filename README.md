@@ -54,6 +54,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   In der Mittelschule sind die Texte sachlich, am Ziel steht, wie viele Aufgaben gleich richtig waren.
 - **👾 Monster zähmen (Volksschule):** In jeder schwierigen Aufgabe steckt ein Monster. Mit 3 Herzen aus 3 Runden ist es zahm.
 - **🍎 Schule spielen (Volksschule):** Das Tier zeigt seine Hausübung, das Kind findet und verbessert die Fehler.
+- **🧱 Zahlenmauern (Volksschule):** Zwei Steine nebeneinander ergeben zusammen den Stein darüber. Das Kind füllt die leeren
+  Steine mit Plus und Minus bis 20, 100 oder 1000.
 - **🃏 Memory:** Aufgabe und Ergebnis gehören zusammen, z. B. 3 × 4 und 12. Für Malnehmen, Teilen, Plus und Minus und
   die Uhrzeit, mit eigenem Rekord. Ein falsches Paar zählt nicht als Rechenfehler.
 - **💪 „Das hast du geschafft“:** Nach der Runde steht dort, was besser geworden ist, z. B. „Diese Aufgaben kannst du jetzt: 7 × 8“.

@@ -56,6 +56,7 @@ class PracticeActivity : Activity() {
         }
         if (!calm) {
             games()
+            if (op in WallTasks.OPS) root.addView(wallCard(op), fullWidth(14))
             if (op in HomeworkTasks.OPS) root.addView(homeworkCard(op), fullWidth(14))
         }
         root.addView(
@@ -191,6 +192,11 @@ class PracticeActivity : Activity() {
             startActivity(Intent(this, MemoryActivity::class.java).withOp(op))
         }
     }
+
+    private fun wallCard(op: Op) =
+        gameCard("Zahlenmauern", "Baue ${WallTasks.WALLS} Mauern fertig", gamePicture(R.drawable.ic_wall, Ui.BRICK), Ui.BRICK, Ui.BRICK_EDGE) {
+            startActivity(Intent(this, WallActivity::class.java).withOp(op))
+        }
 
     private fun homeworkCard(op: Op) =
         gameCard("Schule spielen", "Finde die Fehler deines Tiers", gamePicture(R.drawable.ic_homework, Ui.OCHRE), Ui.OCHRE, Ui.OCHRE_EDGE) {

@@ -101,10 +101,7 @@ class TaskView(
         else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
         val keys = names.map { key ->
             when (key) {
-                "⌫" -> context.pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey(key) }.apply {
-                    contentDescription = "Löschen"
-                    addView(context.icon(R.drawable.ic_back, 30, Ui.INK))
-                }
+                "⌫" -> context.deleteKey { onKey(key) }
                 "✓" -> doneButton()
                 else -> context.pressable(Ui.WHITE, Ui.LINE, 20) { onKey(key) }.apply {
                     setPadding(0, 0, 0, dp(6))
@@ -126,10 +123,7 @@ class TaskView(
         }
     }
 
-    private fun doneButton() = context.pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey("✓") }.apply {
-        setPadding(0, 0, 0, dp(6))
-        addView(context.text("Fertig", 22f, Font.TITLE, Ui.WHITE))
-    }
+    private fun doneButton() = context.doneKey { onKey("✓") }
 
     /** Zeigt eine neue Aufgabe und gibt die Eingabe frei. */
     fun show(task: Task) {
@@ -259,4 +253,16 @@ class TaskView(
         /** So lange bleibt „richtig“ stehen; längere Lösungen mit Begründung brauchen mehr Zeit zum Lesen. */
         fun readingTime(task: Task): Long = if (task.solution.length > 30) 2600 else 1100
     }
+}
+
+/** Taste „Löschen“ der Zahlentastatur. */
+fun Context.deleteKey(onKey: () -> Unit): LinearLayout = pressable(Ui.TRACK, 0xFFA9BCEB.toInt(), 20) { onKey() }.apply {
+    contentDescription = "Löschen"
+    addView(icon(R.drawable.ic_back, 30, Ui.INK))
+}
+
+/** Grüne Taste „Fertig“ der Zahlentastatur. */
+fun Context.doneKey(onKey: () -> Unit): LinearLayout = pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey() }.apply {
+    setPadding(0, 0, 0, dp(6))
+    addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
 }
