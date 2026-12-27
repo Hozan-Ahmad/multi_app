@@ -32,6 +32,7 @@ object Worlds {
         World(Op.AREA, R.drawable.world_camp, R.drawable.goal_tent, "Zelt", "am Zelt"),
         World(Op.PERCENT, R.drawable.world_cinema, R.drawable.goal_popcorn, "Popcorn", "beim Popcorn"),
         World(Op.FRACTION_CALC, R.drawable.world_chocolate, R.drawable.goal_chocolate, "Schokolade", "bei der Schokolade"),
+        World(Op.MIXED_NUMBERS, R.drawable.world_icecream, R.drawable.goal_sundae, "Eisbecher", "beim Eisbecher"),
         World(Op.EVERYDAY, R.drawable.world_city, R.drawable.goal_scooter, "E-Scooter", "beim E-Scooter"),
         World(Op.ANGLES, R.drawable.world_skate, R.drawable.goal_skateboard, "Skateboard", "beim Skateboard"),
         World(Op.DIVISIBILITY, R.drawable.world_race, R.drawable.goal_racecar, "Rennauto", "beim Rennauto"),

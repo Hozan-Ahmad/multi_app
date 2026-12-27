@@ -120,8 +120,17 @@ class TaskView(
         return LinearLayout(context).apply {
             orientation = VERTICAL
             addView(context.grid(4, keys, 10, 8, cellHeightDp = if (compact) 56 else 60), context.fullWidth(0))
-            addView(doneButton(), LayoutParams(LayoutParams.MATCH_PARENT, dp(if (compact) 58 else 62)).apply { topMargin = dp(10) })
+            addView(if (op.hasWhole) wholeAndDone() else doneButton(), LayoutParams(LayoutParams.MATCH_PARENT, dp(if (compact) 58 else 62)).apply { topMargin = dp(10) })
         }
+    }
+
+    /** Unten links die Taste „Ganze“: Danach kommt der Bruch der gemischten Zahl. */
+    private fun wholeAndDone() = LinearLayout(context).apply {
+        addView(context.pressable(Ui.WHITE, Ui.LINE, 20) { onKey(WHOLE) }.apply {
+            setPadding(0, 0, 0, dp(6))
+            addView(context.text(WHOLE, 22f, Font.TITLE))
+        }, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(10) })
+        addView(doneButton(), LayoutParams(0, LayoutParams.MATCH_PARENT, 1.6f))
     }
 
     private fun doneButton() = context.doneKey { onKey("✓") }
@@ -133,6 +142,7 @@ class TaskView(
         val size = when {
             op == Op.PLUS_MINUS_1000 -> 48f
             !op.isSchool -> 58f
+            op == Op.MIXED_NUMBERS && task.choices == null && task.picture == Picture.None -> if (task.question.length <= 12) 46f else 38f
             (op == Op.FRACTIONS || op == Op.FRACTION_CALC) && task.question.length <= 17 -> 46f
             op == Op.EQUATIONS && '\n' in task.question -> 36f
             task.question.length <= 9 -> 52f
@@ -226,10 +236,11 @@ class TaskView(
             }
             "−" -> input = SchoolTask.toggleMinus(input)
             "/" -> input = SchoolTask.addSlash(input)
+            WHOLE -> input = SchoolTask.addWhole(input)
             "," -> if (',' !in input && input.length < MAX_DECIMAL) input = input.ifEmpty { "0" } + ","
             else -> if (input.length < if (op.isSchool) MAX_DECIMAL else if (op == Op.PLUS_MINUS_1000) 4 else 3) input += key
         }
-        answerView.text = fractions(input)
+        answerView.text = fractions(SchoolTask.withGaps(input))
     }
 
     /** Jede Antwort zählt nur einmal, auch bei doppeltem Tippen. */
@@ -241,6 +252,7 @@ class TaskView(
     }
 
     companion object {
+        private const val WHOLE = "Ganze"
         private const val DOUBLE_TAP_MS = 500L
         /** Längste Eingabe bei Kommazahlen. */
         private const val MAX_DECIMAL = 8

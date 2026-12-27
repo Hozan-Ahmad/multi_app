@@ -22,6 +22,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🏎️ Teilbarkeit (2. Klasse Mittelschule):** Teilbarkeitsregeln, Teiler, Primzahlen, ggT und kgV.
 - **🔎 Gleichungen (3. Klasse Mittelschule):** herausfinden, was x ist, Terme zusammenfassen und Zahlenrätsel.
 - **🍫 Rechnen mit Brüchen (2. Klasse Mittelschule):** Erweitern, kürzen, vergleichen, plus, minus, mal und geteilt; den Bruch tippt man selbst ein.
+- **🍨 Gemischte Zahlen (2. Klasse Mittelschule):** ablesen, in einen Bruch und zurück umwandeln, plus, minus und mal; mit eigener Taste „Ganze“.
 - **🛒 Mathe im Alltag (2. Klasse Mittelschule):** Einkaufen, Angebote, Rezepte, Rabatt, Handy-Tarife, Sparen und Wege.
 - **🏊 Volumen (3. Klasse Mittelschule):** Volumen und Oberfläche von Quader und Würfel, Raummaße und Liter.
 - **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln.

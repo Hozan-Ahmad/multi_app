@@ -35,6 +35,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.HundredsTensOnes -> 68f
         is Picture.FractionShape -> if (picture.round) 150f else 64f
         is Picture.TwoBars -> 92f
+        is Picture.MixedCircles -> 62f
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
         is Picture.WrittenTimes -> 112f
@@ -86,8 +87,16 @@ class PictureView(context: Context, private val picture: Picture, private val co
             is Picture.Frame20 -> frame20(canvas, picture)
             is Picture.TensOnes -> tensOnes(canvas, picture)
             is Picture.HundredsTensOnes -> hundredsTensOnes(canvas, picture)
-            is Picture.FractionShape -> if (picture.round) pie(canvas, picture) else {
+            is Picture.FractionShape -> if (picture.round) pie(canvas, width / 2f, px(75f), px(70f), picture) else {
                 bar(canvas, px(6f), px(52f), picture.parts, picture.first, color, picture.second)
+            }
+            is Picture.MixedCircles -> {
+                val count = picture.whole + 1
+                val step = px(MIXED_DP + 11f)
+                val first = width / 2f - step * (count - 1) / 2f
+                for (i in 0 until count) {
+                    pie(canvas, first + i * step, px(31f), px(MIXED_DP / 2f), Picture.FractionShape(picture.d, if (i < picture.whole) picture.d else picture.n))
+                }
             }
             is Picture.TwoBars -> {
                 bar(canvas, px(4f), px(36f), picture.d1, picture.n1, color)
@@ -748,8 +757,7 @@ class PictureView(context: Context, private val picture: Picture, private val co
         }
     }
 
-    private fun pie(canvas: Canvas, f: Picture.FractionShape) {
-        val r = px(70f); val cx = width / 2f; val cy = px(75f)
+    private fun pie(canvas: Canvas, cx: Float, cy: Float, r: Float, f: Picture.FractionShape) {
         val box = RectF(cx - r, cy - r, cx + r, cy + r)
         val angle = 360f / f.parts
         for (i in 0 until f.parts) {
@@ -834,6 +842,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
     private companion object {
         private val SHAPE_COLORS = intArrayOf(0xFF2C6FD1.toInt(), 0xFFD6336C.toInt(), 0xFFE07B00.toInt(), 0xFF2B8A3E.toInt())
         const val FRAME_GAP_DP = 8f
+        /** Durchmesser der Kreise bei gemischten Zahlen; vier passen nebeneinander. */
+        const val MIXED_DP = 56f
         const val GRID_DP = 23f
         const val GRID_ROWS = 7
         /** Tiefe im Schrägbild: so viel kürzer als in echt. */

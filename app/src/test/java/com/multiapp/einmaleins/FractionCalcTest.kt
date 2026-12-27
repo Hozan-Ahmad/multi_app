@@ -17,7 +17,7 @@ class FractionCalcTest {
     fun namesAndStars() {
         assertEquals("stars_bruchrechnen_6", Op.FRACTION_CALC.starsKey(6))
         assertEquals(Op.entries.size, Op.entries.map { it.starsKey(1) }.toSet().size)
-        assertEquals(listOf(Op.FRACTION_CALC), Op.entries.filter { it.hasSlash })
+        assertEquals(listOf(Op.FRACTION_CALC, Op.MIXED_NUMBERS), Op.entries.filter { it.hasSlash })
         assertFalse(Op.FRACTION_CALC.hasComma || Op.FRACTION_CALC.hasMinus)
     }
 
