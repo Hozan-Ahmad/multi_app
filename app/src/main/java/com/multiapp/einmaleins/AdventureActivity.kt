@@ -123,8 +123,8 @@ class AdventureActivity : Activity() {
         scrollTo(input = true)
     }
 
-    private fun showHint(task: Task) {
-        taskView.showMessage("Fast! Versuch es nochmal.\n${task.hint()}", Ui.HINT_BG, Ui.INK)
+    private fun showHint(task: Task, answer: String? = null) {
+        taskView.showMessage("Fast! Versuch es nochmal.\n${(if (profile.grade.isMiddleSchool && answer != null) Slips.hint(task, answer) else null) ?: task.hint()}", Ui.HINT_BG, Ui.INK)
         scrollTo(input = true)
     }
 
@@ -138,14 +138,14 @@ class AdventureActivity : Activity() {
             progress.addHard(listOf(task))
             if (move.showSolution) {
                 taskView.mark(false)
-                taskView.showMessage("Richtig ist ${task.solution}.\nDiese Aufgabe kommt später nochmal.", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
+                taskView.showMessage("Richtig ist ${task.solution}.\n${(if (profile.grade.isMiddleSchool) Slips.note(task, answer) else null) ?: "Diese Aufgabe kommt später nochmal."}", Ui.ORANGE_LIGHT, Ui.ORANGE_TEXT)
                 taskView.hideInput()
                 nextButton.visibility = View.VISIBLE
                 scrollTo(input = true)
             } else {
                 taskView.retry(afterMistake = true)
                 taskView.mark(false)
-                showHint(task)
+                showHint(task, answer)
             }
             return
         }

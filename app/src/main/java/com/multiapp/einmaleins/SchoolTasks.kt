@@ -79,7 +79,7 @@ data class SchoolTask(
             }
         }
 
-        private fun sameFraction(a: String, b: String): Boolean {
+        fun sameFraction(a: String, b: String): Boolean {
             val (n, d) = fraction(a) ?: return false
             val (m, e) = fraction(b) ?: return false
             return n * e == m * d
