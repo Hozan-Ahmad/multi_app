@@ -503,6 +503,32 @@ object Explanations {
         ),
     )
 
+    val CYLINDER = Explanation(
+        steps = listOf(
+            Step(
+                "Das Volumen",
+                Picture.Cylinder("r\u00A0=\u00A05\u00A0cm", "h\u00A0=\u00A010\u00A0cm", 1f, radius = true),
+                listOf(p("78,5 · 10 = "), c("785")),
+                "**Volumen = Grundfläche mal Höhe**. Die Grundfläche ist ein Kreis: 5\u00A0·\u00A05\u00A0·\u00A03,14\u00A0=\u00A078,5\u00A0cm². Hinein passen 785\u00A0cm³.",
+                listOf("**1\u00A0cm³** = 1\u00A0ml", "**1\u00A0dm³** = 1\u00A0Liter"),
+            ),
+            Step(
+                "Der Mantel",
+                Picture.Cylinder("d\u00A0=\u00A010\u00A0cm", "h\u00A0=\u00A010\u00A0cm", 1f, radius = false, paint = Picture.Cylinder.Paint.SIDE),
+                listOf(p("10 · 3,14 · 10 = "), c("314")),
+                "Der Mantel ist die Fläche rundherum, wie das Etikett einer Dose. **Mantel = Umfang mal Höhe**. Hier sind es 314\u00A0cm².",
+            ),
+            Step(
+                "Die Oberfläche",
+                Picture.CylinderNet,
+                listOf(p("157 + 314 = "), c("471")),
+                "Aufgerollt ist der Mantel ein Rechteck. Dazu kommen **Boden und Deckel**: 2\u00A0·\u00A078,5\u00A0=\u00A0157\u00A0cm². Zusammen sind es 471\u00A0cm².",
+            ),
+        ),
+        merke = listOf("Volumen: Grundfläche mal Höhe.", "Mantel: Umfang mal Höhe.", "Oberfläche: zwei Kreise und der Mantel."),
+        tryIt = TryIt("Grundfläche: 20\u00A0cm², Höhe: 5\u00A0cm. Volumen = ? cm³", listOf(25, 100, 200), 100, "Richtig! 20 · 5 = 100.", "Fast! Rechne Grundfläche mal Höhe: 20 · 5 = 100."),
+    )
+
     val EVERYDAY = Explanation(
         steps = listOf(
             Step(

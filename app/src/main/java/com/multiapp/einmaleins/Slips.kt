@@ -78,6 +78,7 @@ object Slips {
                 Op.FRACTION_CALC -> fractionCalc()
                 Op.MIXED_NUMBERS -> mixedNumbers()
                 Op.RATIO -> { ratio(); if (level >= 4) place("Die Ziffern stimmen, aber nicht die Umrechnung.") }
+                Op.CYLINDER -> { cylinder(); if (level != 1 && level != 5) place("Die Ziffern stimmen, aber das Komma steht falsch.") }
                 Op.CIRCLE -> { circle(); if (level != 1 && level != 4) place("Die Ziffern stimmen, aber das Komma steht falsch.") }
                 Op.FRACTIONS -> fractions()
                 Op.NEGATIVES -> negatives()
@@ -396,6 +397,59 @@ object Slips {
         }
 
         // --- Geometrie ---
+
+        private fun cylinder() {
+            fun first(s: String) = SchoolTask.number(Regex("\\d+(?:,\\d+)?").find(s)!!.value)!!
+            val shape = picture as? Picture.Cylinder
+            val pi = BigDecimal("3.14")
+            val two = BigDecimal(2)
+            if (level == 1) {
+                add(first(shape!!.label) + first(shape.height), "Hier wurde zusammengezählt. Das Volumen ist Grundfläche mal Höhe.")
+                return
+            }
+            // In den Textaufgaben steht zuerst das Maß vom Kreis und dann die Höhe.
+            val numbers = Regex("\\d+(?:,\\d+)?").findAll(q).map { SchoolTask.number(it.value)!! }.toList()
+            val given = if (shape != null) first(shape.label) else numbers[0]
+            val hasRadius = shape?.radius ?: ("Radius" in q)
+            val r = if (hasRadius) given else given.divide(two)
+            val d = r * two
+            if (level == 5) {
+                if ("Volumen" in q) {
+                    divide(numbers[0], r * pi)?.let { add(it, "Hier fehlt einmal der Radius. Die Grundfläche ist Radius mal Radius mal π.") }
+                    divide(numbers[0], d * pi)?.let { add(it, "Hier wurde durch den Umfang geteilt. Teile das Volumen durch die Grundfläche.") }
+                } else {
+                    divide(numbers[0], r * pi)?.let { add(it, "Hier wurde mit dem Radius geteilt. Für den Umfang brauchst du den Durchmesser.") }
+                    divide(numbers[0], r * r * pi)?.let { add(it, "Hier wurde durch die Grundfläche geteilt. Teile den Mantel durch den Umfang.") }
+                }
+                return
+            }
+            val h = if (shape != null) first(shape.height) else numbers[1]
+            val base = r * r * pi
+            val volume = base * h
+            val side = d * pi * h
+            when {
+                level == 4 -> {
+                    add(side, "Das ist nur der Mantel. Boden und Deckel fehlen noch.")
+                    add(side + base, "Hier fehlt ein Kreis. Boden und Deckel sind zwei Kreise.")
+                    add(base * two, "Das sind nur Boden und Deckel. Der Mantel fehlt noch.")
+                    add(volume, "Das ist das Volumen. Gefragt ist die Oberfläche.")
+                }
+                level == 3 || "Etikett" in q || "Wand" in q -> {
+                    add(volume, "Das ist das Volumen. Der Mantel ist Umfang mal Höhe.")
+                    add(r * pi * h, "Hier wurde mit dem Radius gerechnet. Für den Umfang brauchst du den Durchmesser.")
+                    add(d * pi, "Das ist erst der Umfang. Nimm ihn noch mal die Höhe.")
+                    add(d * h, "Hier fehlt π. Der Umfang ist Durchmesser mal π.")
+                    add(side + base * two, "Das ist die ganze Oberfläche. Gefragt ist nur der Mantel.")
+                }
+                else -> {
+                    if (!hasRadius) add(d * d * pi * h, "Hier wurde mit dem Durchmesser gerechnet. Für die Grundfläche brauchst du den Radius.")
+                    add(side, "Das ist der Mantel. Das Volumen ist Grundfläche mal Höhe.")
+                    add(r * pi * h, "Hier fehlt einmal der Radius. Die Grundfläche ist Radius mal Radius mal π.")
+                    add(base, "Das ist erst die Grundfläche. Nimm sie noch mal die Höhe.")
+                    add(r * r * h, "Hier fehlt π. Die Grundfläche ist Radius mal Radius mal π.")
+                }
+            }
+        }
 
         private fun circle() {
             val pi = BigDecimal("3.14")

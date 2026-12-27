@@ -96,6 +96,7 @@ icons = {
     'ic_speak': ['M4,4.500 H20 V16 H12 L7.500,20 V16 H4 Z', 'M8,8.700 H16 M8,12 H13'],
     'ic_duel': [circle(7, 7, 3), circle(17, 7, 3), 'M2.5,19 V17.500 Q2.5,13.500 7,13.500 Q11,13.500 11,17.500 V19 M13,19 V17.500 Q13,13.500 17,13.500 Q21.5,13.500 21.5,17.500 V19'],
     'ic_monster': ['M12,6.500 C17,6.500 19.500,11 19.500,15 V20.500 L17,18.500 L14.500,20.500 L12,18.500 L9.500,20.500 L7,18.500 L4.500,20.500 V15 C4.500,11 7,6.500 12,6.500 Z M8.500,7.500 L6.500,3.500 M15.500,7.500 L17.500,3.500', circle(9.5, 13, .9), circle(14.5, 13, .9)],
+    'ic_cylinder': [ellipse(12, 6.2, 7, 2.9), 'M5,6.2 V17.8 A7,2.9 0 0 0 19,17.8 V6.2'],
     'ic_circle': [circle(12, 12, 8.5), 'M12,12 H20.5', circle(12, 12, .8)],
     'ic_map': ['M3.5,6 L9,4 L15,6 L20.5,4 V18 L15,20 L9,18 L3.5,20 Z', 'M9,4 V18 M15,6 V20'],
     'ic_mixed': [circle(6.8, 12, 4.4), 'M17.2,12 L17.2,7.6 A4.4,4.4 0 1,1 12.8,12 Z'],
@@ -578,6 +579,15 @@ worlds = {
                        + [q for x in (64, 150) for q in (box(f'M{x - 30},34 H{x + 30} V56 Q{x + 30},76 {x + 12},76 H{x - 12} Q{x - 30},76 {x - 30},56 Z', '#C9D3E8', '#6C7A99', 2), box(ellipse(x, 34, 30, 7), '#7B4527', '#4E2A15', 2), line(f'M{x - 15},34 q7,-3 14,0 q7,3 14,0', '#A8673F', 2), box(circle(x, 56, 7), W, '#6C7A99', 1.6), line(f'M{x},56 l3.500,-3.500', '#D92D3A', 1.8))]
                        + [box('M222,34 H242 L238,46 H226 Z', '#C9D3E8', '#6C7A99', 1.8), line('M232,47 V56', '#7B4527', 4), box(rect(196, 66, 84, 8), '#54678C', '#2F3D60', 1.6), fill(' '.join(circle(x, 74, 3.2) for x in range(204, 280, 12)), '#2F3D60')]
                        + [box(f'M{x - 7},66 V61 Q{x},53 {x + 7},61 V66 Z', c, '#4E2A15', 1.4) for x, c in ((208, '#7B4527'), (232, '#A8673F'), (256, '#F3E0C8'))] + way,
+    'world_festival': [fill(rect(0, 0, 360, 120), '#4B3F85'), fill(rect(0, 34, 360, 86), '#7A5AA6'), fill('M0,62 Q90,46 180,60 T360,56 V120 H0 Z', '#4F8F6A'), fill('M0,78 Q120,68 240,78 T360,76 V120 H0 Z', '#3F7F5A')]
+                      + [fill(circle(x, y, 1.2), '#FFF3C4') for x, y in ((18, 26), (66, 34), (150, 30), (206, 36), (262, 28), (318, 30), (344, 40))]
+                      # Bühne mit Scheinwerfern und Boxen, Imbisswagen, Zelt
+                      + [fill('M92,30 L74,76 H102 Z M108,30 L98,76 H126 Z M124,30 L122,76 H148 Z', '#8F78C4'), box(rect(66, 72, 92, 13), '#5E3A1E', '#3B2412', 1.6), line('M70,72 V28 H154 V72', '#C9CFDE', 3), fill(' '.join(rect(x, 27, 8, 6) for x in (88, 104, 120, 136)), YEL)]
+                      + [box(rect(x, 50, 13, 22), '#2B3350', '#141A33', 1.4) for x in (74, 137)] + [box(circle(x, y, r), '#8794B5', '#141A33', 1) for x in (80.500, 143.500) for y, r in ((56, 2.4), (65, 4))]
+                      + [line('M112,72 V56 M107,72 H117', '#C9CFDE', 1.8), fill(circle(112, 54.500, 2.6), '#1B2559')]
+                      + show_tent(12, 87, 44, 40, '#E07B39', W)
+                      + [box(rect(186, 54, 54, 28), '#E4572E', '#8E2F14', 1.8), box(rect(192, 60, 30, 12), '#FFF3C4', '#8E2F14', 1.4), box('M240,62 H250 L256,72 V82 H240 Z', '#F2B632', '#9A6A08', 1.6)] + awning(189, 56, 36, 6, '#FFFFFF', '#F2B632', 4) + [box(circle(x, 83, 5), '#2B3350', '#141A33', 1.4) for x in (198, 244)]
+                      + light_chain(0, 6, 120, 8) + light_chain(120, 6, 120, 8) + light_chain(240, 6, 120, 8) + way,
     'world_biketour': [fill(rect(0, 0, 360, 120), '#D6EEFB'), fill(circle(30, 20, 11), YEL), cloud(96, 16, .9), cloud(232, 18, .8), fill('M0,62 Q70,42 150,60 Q240,40 360,58 V120 H0 Z', '#B5DFA0'), fill('M0,76 Q120,66 220,76 T360,74 V120 H0 Z', '#8CCB7C')]
                       # Windmühle, Blumen, Bäume und eine Tafel für den Radweg
                       + [box('M74,82 L80,40 H96 L102,82 Z', '#F4E3C8', '#A97C46', 1.8), box('M78,40 Q88,28 98,40 Z', '#B4502F', '#75301A', 1.6), box(rect(83.500, 68, 9, 14), '#8A5A33', '#5E3A1E', 1.2), box(circle(88, 54, 3), '#EAF6FF', '#A97C46', 1.2)]
@@ -841,6 +851,9 @@ goals = {
     'goal_pyramid': [box('M32,8 L62,59 H2 Z', '#F0C063', '#A97428', 2.200), fill('M32,8 L61,58 H40 Z', '#D9A145'), fill('M32,8 L39.100,20 H24.900 Z', '#FFE27A'), line('M20,29 H34 M14,39 H37 M8,49 H22 M27,20 V29 M22,29 V39 M30,29 V39 M17,39 V49', '#A97428', 1.4), fill('M24,59 L26,47 H36 L38,59 Z', '#5E3A1C')],
     'goal_chocolate': [box(rect(12, 4, 40, 40), '#7B4527', '#4E2A15', 2.4)] + [box(rect(x, y, 10, 9), '#965833', '#5E3319', 1.4) for x in (15, 27, 39) for y in (7, 19, 31)]
                       + [box('M8,34 L14,30 L20,34 L26,30 L32,34 L38,30 L44,34 L50,30 L56,34 V61 H8 Z', '#D92D3A', '#8C1F30', 2.2), fill(rect(8, 41, 48, 3), YEL), fill(small_star(32, 52.500, 7), W)],
+    'goal_drums': [line('M10,56 L15,24 M54,56 L49,24', '#8794B5', 2.2), box(ellipse(14, 22, 11, 3), '#F2B632', '#9A6A08', 1.6), box(ellipse(50, 22, 11, 3), '#F2B632', '#9A6A08', 1.6),
+                   box('M17,28 V37 A7.5,3 0 0 0 32,37 V28 Z', '#D92D3A', '#7E1420', 1.6), box(ellipse(24.500, 28, 7.5, 3), W, '#7E1420', 1.6), box('M33,28 V37 A7.5,3 0 0 0 48,37 V28 Z', '#D92D3A', '#7E1420', 1.6), box(ellipse(40.500, 28, 7.5, 3), W, '#7E1420', 1.6),
+                   box(circle(32, 46, 14), '#D92D3A', '#7E1420', 2.4), box(circle(32, 46, 10.500), W, '#7E1420', 1.4), fill(small_star(32, 46, 6), '#F2B632'), line('M21,57 L17,61 M43,57 L47,61', '#54678C', 2.6)],
     'goal_bike': [box(circle(15, 42, 12.500), '#EAF6FF', '#1B2559', 3), box(circle(49, 42, 12.500), '#EAF6FF', '#1B2559', 3), line(' '.join(f'M{x - 8},{34} L{x + 8},{50} M{x + 8},{34} L{x - 8},{50} M{x},30.5 V53.5 M{x - 11.5},42 H{x + 11.5}' for x in (15, 49)), '#8794B5', 1),
                   line('M15,42 L24,22 H43 L30,42 Z M24,22 L30,42 M41,14 L49,42', '#D92D3A', 3.6), line('M22,17 L24,22', '#54678C', 3), line('M17,16 H27', '#1B2559', 4.6), line('M36,13 H42 Q47,13 46,18', '#1B2559', 3.2), fill(circle(30, 42, 4), '#F2B632'), fill(circle(15, 42, 2.4) + ' ' + circle(49, 42, 2.4), '#1B2559')],
     'goal_compass': [box(circle(32, 8, 5), '#F2B632', '#8A5A00', 2.2), box(circle(32, 36, 25), '#F2B632', '#8A5A00', 2.4), box(circle(32, 36, 19.500), W, '#8A5A00', 1.6), line('M32,19 V23 M32,49 V53 M15,36 H19 M45,36 H49', '#1B2559', 2.2),
@@ -1090,7 +1103,7 @@ if '--welten' in sys.argv:
                                         ('world_race', 'goal_racecar', 'Teilbarkeit: Rennstrecke', 'Rennauto'),
                                         ('world_lab', 'goal_microscope', 'Potenzen: Labor', 'Mikroskop'),
                                         ('world_pool', 'goal_slide', 'Volumen: Schwimmbad', 'Wasserrutsche'),
-                                        ('world_city', 'goal_scooter', 'Mathe im Alltag: Stadt', 'E-Scooter'), ('world_chocolate', 'goal_chocolate', 'Rechnen mit Brüchen: Schokofabrik', 'Schokolade'), ('world_icecream', 'goal_sundae', 'Gemischte Zahlen: Eisdiele', 'Eisbecher'), ('world_mountains', 'goal_compass', 'Verhältnisse und Maßstab: Berge', 'Kompass'), ('world_biketour', 'goal_bike', 'Kreis: Radtour', 'Fahrrad')]:
+                                        ('world_city', 'goal_scooter', 'Mathe im Alltag: Stadt', 'E-Scooter'), ('world_chocolate', 'goal_chocolate', 'Rechnen mit Brüchen: Schokofabrik', 'Schokolade'), ('world_icecream', 'goal_sundae', 'Gemischte Zahlen: Eisdiele', 'Eisbecher'), ('world_mountains', 'goal_compass', 'Verhältnisse und Maßstab: Berge', 'Kompass'), ('world_biketour', 'goal_bike', 'Kreis: Radtour', 'Fahrrad'), ('world_festival', 'goal_drums', 'Zylinder: Festival', 'Schlagzeug')]:
         views = [(0, 'animal_fox', [], '#FFE6D3'), (4, 'animal_penguin', ['wear_party_hat', 'wear_glasses'], '#DCE9F7'),
                  (10, 'animal_frog', ['wear_meadow', 'wear_red_cape', 'wear_crown'], '#D6F5E3')]
         rows += f'<h2>{title}</h2><div class="reihe">' + ''.join(f'<div>{scene(world, goal, *v)}</div>' for v in views)
