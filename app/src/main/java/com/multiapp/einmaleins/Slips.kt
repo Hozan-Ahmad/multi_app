@@ -168,7 +168,7 @@ object Slips {
                 return
             }
             if (level == 3) {
-                val (_, top, d) = parts(q.substringBefore(" ="))
+                val (top, d) = match("(\\d+)/(\\d+) =")?.map { it.toInt() } ?: return
                 add("$top/$d", "Der Wert stimmt. Gefragt sind aber Ganze und ein Bruch, der kleiner als 1 ist.")
                 slip(top / d, 0, 1, "Das sind nur die Ganzen. Der Rest fehlt noch.")
                 slip(top % d, top / d, d, "Ganze und Rest sind vertauscht.")
@@ -183,7 +183,7 @@ object Slips {
             when (o) {
                 "+" -> {
                     if (left + right >= e) slip(w + v, left + right - e, e, "Die Brüche ergeben zusammen ${if (left + right > e) "mehr als" else "genau"} 1 Ganzes. Das kommt noch zu den Ganzen dazu.")
-                    slip(w + v, a + c, b + d, "Das kommt heraus, wenn man auch die Nenner addiert. Mach sie zuerst gleich.")
+                    slip(w + v, a + c, b + d, "Das kommt heraus, wenn man auch die Nenner addiert. " + if (b == d) "Der Nenner bleibt aber gleich." else "Mach sie zuerst gleich.")
                     slip(w + v, a + c, e, "Das kommt heraus, wenn man nur die Nenner gleich macht. Erweitere auch die Zähler.")
                     slip(w + v, 0, 1, "Das sind nur die Ganzen. Die Brüche kommen noch dazu.")
                 }

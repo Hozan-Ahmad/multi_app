@@ -438,9 +438,9 @@ object Explanations {
                 listOf("**Minus, wenn der erste Bruch zu klein ist:** 1 Ganzes umwandeln: 3\u202F1/4\u00A0=\u00A02\u202F5/4", "**Mal:** zuerst alles in Brüche umwandeln"),
             ),
         ),
-        merke = listOf("Eine gemischte Zahl sind Ganze und ein Bruch dazu.", "In einen Bruch: Ganze mal Nenner plus Zähler.", "Beim Malnehmen zuerst in Brüche umwandeln."),
+        merke = listOf("Eine gemischte Zahl besteht aus Ganzen und einem Bruch.", "In einen Bruch: Ganze mal Nenner plus Zähler.", "Beim Malnehmen zuerst in Brüche umwandeln."),
         tryIt = TryIt(
-            "7/3 = ?", listOf(1, 2, 3), 2, "Richtig! 7 : 3 = 2 Rest 1, also 2\u202F1/3.", "Fast! 3 passt 2-mal in 7, Rest 1: 2\u202F1/3.",
+            "7/3 = ?", listOf(0, 1, 2), 1, "Richtig! 7 : 3 = 2 Rest 1, also 2\u202F1/3.", "Fast! 3 passt 2-mal in 7, Rest 1: 2\u202F1/3.",
             labels = listOf("1\u202F2/3", "2\u202F1/3", "3\u202F1/2"),
         ),
     )

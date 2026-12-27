@@ -64,7 +64,7 @@ data class SchoolTask(
     private fun isWholeFraction(input: String): Boolean =
         "?/" in question && input == question.substringAfter(" = ").replace("?", answer)
 
-    /** „11/4 = ?“: Wer nur 11/4 abschreibt, hat noch nichts umgewandelt. */
+    /** „Als gemischte Zahl: 11/4 = ?“: Wer nur 11/4 abschreibt, hat noch nichts umgewandelt. */
     private val asksForMixed: Boolean get() = op == Op.MIXED_NUMBERS && level == 3
 
     companion object {
@@ -494,7 +494,7 @@ object SchoolTasks {
             val (n, d) = properFraction(r, 2..10)
             val top = w * d + n
             Draft(
-                "$top/$d = ?", wholeAnd(w, n, d), "Wie oft passt $d in $top? Das sind die Ganzen. Der Rest kommt in den Zähler.", "$top/$d = ${wholeAnd(w, n, d)}",
+                "Als gemischte Zahl: $top/$d\u00A0=\u00A0?", wholeAnd(w, n, d), "Wie oft passt $d in $top? Das sind die Ganzen. Der Rest kommt in den Zähler.", "$top/$d = ${wholeAnd(w, n, d)}",
             ).by("Teilen: $top : $d = $w Rest $n", "$w sind die Ganzen, der Rest wird zu $n/$d: ${wholeAnd(w, n, d)}")
         }
         4, 5 -> mixedPlusMinus(level == 4, r)

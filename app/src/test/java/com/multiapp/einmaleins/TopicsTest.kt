@@ -103,4 +103,16 @@ class TopicsTest {
             assertTrue("$op: $word", word.length <= 13)
         }
     }
+
+    /** „Probier selbst“ am Ende jeder Erklärung: Jede Antwort braucht eine Beschriftung, und genau eine ist richtig. */
+    @Test
+    fun everyExplanationCanBeTried() {
+        for (op in Op.entries) {
+            val t = Topics.byOp(op).explanation.tryIt
+            assertEquals("$op", t.choices.size, t.choices.map { t.label(it) }.toSet().size)
+            assertEquals("$op", 1, t.choices.count { t.check(it) })
+        }
+        val t = Explanations.MIXED_NUMBERS.tryIt
+        assertEquals("2${WHOLE_GAP}1/3", t.label(t.answer))
+    }
 }

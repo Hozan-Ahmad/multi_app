@@ -5,7 +5,7 @@ Stand: 27.12.2026. Vom Nutzer gewünscht („weiter mit gemischte Zahlen“). 2.
 ## Stufen
 1. Ablesen: ganze Kreise und ein angemalter Teil
 2. Als Bruch: 2 3/4 = ?/4
-3. Als gemischte Zahl: 11/4 = ?
+3. Als gemischte Zahl: 11/4 = ? (die Anweisung steht in der Frage, weil Abenteuer, Duell und Hausaufgabe keinen Stufennamen zeigen)
 4. Plus: gleiche und verschiedene Nenner, gemeinsamer Nenner höchstens 24
 5. Minus: auch mit Umwandeln (3 1/4 − 1 3/4) und von einer ganzen Zahl (3 − 1 1/4)
 6. Mal: mit ganzer Zahl, mit Bruch und mit gemischter Zahl

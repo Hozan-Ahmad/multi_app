@@ -67,12 +67,13 @@ class MixedNumbersTest {
             assertTrue("$t", t.isRight(right) && !t.isRight(left))
         }
         for (t in all(3)) {
-            val given = t.question.substringBefore(" = ")
+            assertTrue("$t", t.question.startsWith("Als gemischte Zahl: "))
+            val given = Regex("\\d+/\\d+").find(t.question)!!.value
             assertEquals("$t", value(given), value(t.answer))
             assertTrue("$t", isTidy(t.answer) && WHOLE_GAP in t.answer)
             assertFalse("$t: nur abgeschrieben", t.isRight(given))
         }
-        val t = all(3).first { it.question == "11/4 = ?" }
+        val t = all(3).first { "11/4" in it.question && it.question.endsWith(": 11/4\u00A0=\u00A0?") }
         assertTrue(t.isRight(m("2_3/4")) && t.isRight(m("2_6/8")))
         for (wrong in listOf("11/4", m("1_7/4"), m("0_11/4"), "2", m("3_2/4"))) assertFalse(wrong, t.isRight(wrong))
     }
@@ -91,11 +92,13 @@ class MixedNumbersTest {
     @Test
     fun typicalMistakes() {
         fun says(level: Int, question: String, input: String): String =
-            (0 until 10_000).asSequence().map { SchoolTasks.create(Op.MIXED_NUMBERS, level, it) }.first { it.question == m(question) }.let { Slips.explain(it, m(input)) }.orEmpty()
+            (0 until 10_000).asSequence().map { SchoolTasks.create(Op.MIXED_NUMBERS, level, it) }.first { it.question.replace('\u00A0', ' ') == m(question) }.let { Slips.explain(it, m(input)) }.orEmpty()
         assertTrue("nur die Ganzen" in says(2, "2_3/4 = ?/4", "8"))
-        assertTrue("Der Wert stimmt" in says(3, "11/4 = ?", "11/4"))
-        assertTrue("Der Wert stimmt" in says(3, "11/4 = ?", "1_7/4"))
-        assertTrue("vertauscht" in says(3, "11/4 = ?", "3_2/4"))
+        assertTrue("Der Wert stimmt" in says(3, "Als gemischte Zahl: 11/4 = ?", "11/4"))
+        assertTrue("Der Wert stimmt" in says(3, "Als gemischte Zahl: 11/4 = ?", "1_7/4"))
+        assertTrue("vertauscht" in says(3, "Als gemischte Zahl: 11/4 = ?", "3_2/4"))
+        assertTrue("bleibt aber gleich" in says(4, "1_2/3 + 4_2/3 = ?", "5_4/6"))
+        assertTrue("Mach sie zuerst gleich" in says(4, "4_1/10 + 2_1/2 = ?", "6_2/12"))
         assertTrue("nicht kleiner" in says(5, "3_1/4 − 1_3/4 = ?", "2_1/2"))
     }
 }

@@ -142,7 +142,7 @@ class TaskView(
         val size = when {
             op == Op.PLUS_MINUS_1000 -> 48f
             !op.isSchool -> 58f
-            op == Op.MIXED_NUMBERS && task.choices == null && task.picture == Picture.None -> if (task.question.length <= 12) 46f else 38f
+            op == Op.MIXED_NUMBERS && task.choices == null && task.picture == Picture.None -> if (task.question.startsWith("Als")) 30f else if (task.question.length <= 12) 46f else 38f
             (op == Op.FRACTIONS || op == Op.FRACTION_CALC) && task.question.length <= 17 -> 46f
             op == Op.EQUATIONS && '\n' in task.question -> 36f
             task.question.length <= 9 -> 52f
