@@ -136,6 +136,7 @@ class AdventureActivity : Activity() {
         if (task is Fact && move.firstTry) progress.record(task, move.right)
         if (move.firstTry) progress.logAnswer(task.op, move.right)
         if (!move.right) {
+            sounds.play(Sound.WRONG)
             progress.addHard(listOf(task))
             if (move.showSolution) {
                 taskView.mark(false)
@@ -152,7 +153,7 @@ class AdventureActivity : Activity() {
         }
         // Am Ziel sofort speichern, damit nichts verloren geht, wenn das Kind gleich danach aufhört.
         if (g.adventure.isFinished) arrive(g)
-        sounds.playCorrect()
+        sounds.play(Sound.RIGHT)
         taskView.mark(true)
         taskView.showMessage(AdventureTexts.right(TaskView.praise(calm), task.solution, move, calm), Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
         counterView.text = PathView.label(move.to)
@@ -169,6 +170,9 @@ class AdventureActivity : Activity() {
 
     private fun showGoal(g: Game) {
         val arrival = arrive(g)
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) sounds.play(Sound.done(calm))
         val goal = progress.dailyGoal()
         val today = progress.today()
         val root = column()

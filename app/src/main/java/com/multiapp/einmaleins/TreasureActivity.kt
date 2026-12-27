@@ -19,10 +19,17 @@ import com.multiapp.einmaleins.Ui.text
 /** Die Schatzkarte der Woche in groß (Volksschule). */
 class TreasureActivity : Activity() {
     private var playStep = false
+    private lateinit var sounds: Sounds
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sounds = Sounds(Progress(this))
         playStep = savedInstanceState == null && intent.getBooleanExtra(EXTRA_PLAY, false)
+    }
+
+    override fun onDestroy() {
+        sounds.release()
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -31,7 +38,7 @@ class TreasureActivity : Activity() {
         val map = Progress(this).treasureMap()
         val root = column()
         root.addView(header("Schatzkarte", Ui.INK) { finish() }, fullWidth(0))
-        root.addView(TreasureView(this, map, profile).apply { if (playStep) playLastStep() }, fullWidth(18))
+        root.addView(TreasureView(this, map, profile).apply { if (playStep) playLastStep { arrived(map.step) } }, fullWidth(18))
         playStep = false
         root.addView(text(map.island.label, 18f, Font.BODY_BOLD, Ui.MUTED), fullWidth(12))
         root.addView(text(map.line(), 26f, Font.TITLE), fullWidth(4))
@@ -40,6 +47,10 @@ class TreasureActivity : Activity() {
         root.addView(prize(R.drawable.chest_closed, "Schatz: ${TreasureMap.reward(TreasureMap.STEPS)} Münzen"), fullWidth(10))
         root.addView(text("Jeden Montag gibt es eine neue Insel.", 17f, color = Ui.MUTED), fullWidth(18))
         setContentView(screen(root))
+    }
+
+    private fun arrived(step: Int) {
+        if (step == TreasureMap.STEPS) sounds.play(Sound.TREASURE) else if (step == TreasureMap.SMALL) sounds.play(Sound.COIN)
     }
 
     private fun prize(picture: Int, line: String) = row().apply {

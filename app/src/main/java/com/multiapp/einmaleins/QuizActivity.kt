@@ -228,12 +228,13 @@ class QuizActivity : Activity() {
         if (firstTry) progress.logAnswer(op, correct)
         if (task is Fact) progress.record(task, correct)
         if (correct) {
-            sounds.playCorrect()
+            sounds.play(Sound.RIGHT)
             taskView.mark(true)
             val heart = giveHeart(task)
             taskView.showMessage("${TaskView.praise(calm)} ${task.solution}" + if (heart == null) "" else "\n$heart", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
             handler.postDelayed({ showQuestion() }, TaskView.readingTime(task) + if (heart == null) 0 else 900)
         } else {
+            sounds.play(Sound.WRONG)
             taskView.mark(false)
             val explain = calm && task is SchoolTask && task.steps.isNotEmpty()
             val slip = if (calm) Slips.note(task, answer) else null
@@ -271,6 +272,9 @@ class QuizActivity : Activity() {
                 progress.addToHistory(op, table, result)
             }
         }
+        // Nicht noch einmal, wenn Android den Bildschirm nur neu aufbaut.
+        @Suppress("DEPRECATION")
+        if (lastNonConfigurationInstance == null) sounds.play(Sound.done(calm))
         val goal = progress.dailyGoal()
         val today = progress.today()
 

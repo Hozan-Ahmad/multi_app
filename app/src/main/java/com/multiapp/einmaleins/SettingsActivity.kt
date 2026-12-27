@@ -21,6 +21,12 @@ import com.multiapp.einmaleins.Ui.text
 
 /** Einstellungen des Kindes, das gerade übt: Ton ein/aus, Uhr (Mittelschule), Klasse und Kind wechseln. */
 class SettingsActivity : Activity() {
+    private val sounds by lazy { Sounds(Progress(this)) }
+
+    override fun onDestroy() {
+        sounds.release()
+        super.onDestroy()
+    }
 
     override fun onResume() {
         super.onResume()
@@ -40,6 +46,7 @@ class SettingsActivity : Activity() {
 
         root.addView(switchRow(R.drawable.ic_sound, if (progress.soundOn) "Ton ist an" else "Ton ist aus", progress.soundOn) {
             progress.soundOn = !progress.soundOn
+            sounds.play(Sound.RIGHT) // beim Einschalten hört man gleich, wie laut es ist
             render(profile)
         }, fullWidth(26))
 

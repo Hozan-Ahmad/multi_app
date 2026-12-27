@@ -61,7 +61,7 @@ class QuizSessionTest {
 class ChimeTest {
     @Test
     fun correctChimeIsShortAndAudible() {
-        val samples = Chime.correctSamples()
+        val samples = Chime.samples(Sound.RIGHT)
         val seconds = samples.size.toDouble() / Chime.SAMPLE_RATE
         assertTrue("Ton soll kurz sein, war $seconds s", seconds in 0.3..1.0)
         assertTrue("Ton soll hörbar sein", samples.maxOf { kotlin.math.abs(it.toInt()) } > 3000)

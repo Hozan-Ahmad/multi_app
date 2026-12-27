@@ -73,9 +73,10 @@ class TreasureView(context: Context, private val map: TreasureMap, profile: Prof
     private fun picture(res: Int): Drawable = context.getDrawable(res)!!
 
     /** Zeigt den letzten Schritt; sind Animationen am Handy ausgeschaltet, steht das Tier sofort dort. */
-    fun playLastStep() {
+    fun playLastStep(onArrived: () -> Unit) {
         if (map.step == 0) return
         position = map.step - 1f
+        var arrived = false
         animator = ValueAnimator.ofFloat(map.step - 1f, map.step.toFloat()).apply {
             startDelay = 500
             duration = 1400
@@ -84,6 +85,10 @@ class TreasureView(context: Context, private val map: TreasureMap, profile: Prof
                 position = it.animatedValue as Float
                 placeAnimal()
                 invalidate()
+                if (it.animatedFraction >= 1f && !arrived) {
+                    arrived = true
+                    onArrived()
+                }
             }
             start()
         }

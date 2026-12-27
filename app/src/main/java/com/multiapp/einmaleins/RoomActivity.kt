@@ -26,7 +26,13 @@ import com.multiapp.einmaleins.Ui.wrap
 /** Zimmer des Tiers: oben das Zimmer, darunter die Möbel zum Kaufen, Hinstellen und Wegräumen. */
 class RoomActivity : Activity() {
     private var toast: Toast? = null
+    private val sounds by lazy { Sounds(Progress(this)) }
     private var list: ScrollView? = null
+
+    override fun onDestroy() {
+        sounds.release()
+        super.onDestroy()
+    }
 
     override fun onResume() {
         super.onResume()
@@ -137,6 +143,7 @@ class RoomActivity : Activity() {
                 val progress = Progress(this)
                 progress.room().buy(item)?.let {
                     progress.saveRoom(it)
+                    sounds.play(Sound.COIN)
                     render()
                     window.decorView.announceForAccessibility("${item.label} gekauft und hingestellt")
                 }

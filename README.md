@@ -33,7 +33,8 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
   Die Ergebnisse lassen sich verstecken – dann tippt man auf eine Zeile, um sich selbst abzufragen.
 - **Üben:** 10 Aufgaben pro Reihe in zufälliger Reihenfolge (auch vertauscht, z. B. 7 × 3 und 3 × 7),
   Eingabe über eine große Zahlen-Tastatur.
-- **🔔 Ton bei richtigen Antworten:** ein kurzes Glöckchen; in den Einstellungen mit „🔊 Ton ist an“ ein- und ausschaltbar.
+- **🔔 Töne:** ein Glöckchen bei richtig, zwei leise tiefere Töne bei falsch, eine kleine Fanfare nach der Runde (Mittelschule: ruhiger),
+  dazu Schatztruhe und Einkaufen; in den Einstellungen mit „🔊 Ton ist an“ ein- und ausschaltbar.
 - **⚙️ Einstellungen:** im Hauptmenü – Ton ein- und ausschalten, Kind wechseln.
 - **💡 Tipp-Knopf:** erklärt den Rechenweg, z. B. `3 × 8 = 8 + 8 + 8` oder `7 × 6 = 5 × 6 + 2 × 6`.
 - **Fehler werden wiederholt:** Eine falsche Aufgabe kommt drei Fragen später nochmal, bis sie sitzt.
