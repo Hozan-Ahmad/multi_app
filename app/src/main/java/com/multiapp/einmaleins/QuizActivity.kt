@@ -234,7 +234,7 @@ class QuizActivity : Activity() {
             taskView.showMessage("${TaskView.praise(calm)} ${task.solution}" + if (heart == null) "" else "\n$heart", Ui.GREEN_LIGHT, Ui.GREEN_EDGE)
             handler.postDelayed({ showQuestion() }, TaskView.readingTime(task) + if (heart == null) 0 else 900)
         } else {
-            sounds.wrong(window.decorView)
+            sounds.wrong(this)
             taskView.mark(false)
             val explain = calm && task is SchoolTask && task.steps.isNotEmpty()
             val slip = if (calm) Slips.note(task, answer) else null

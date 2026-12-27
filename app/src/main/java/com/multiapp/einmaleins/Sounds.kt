@@ -1,11 +1,12 @@
 package com.multiapp.einmaleins
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Build
-import android.view.HapticFeedbackConstants
-import android.view.View
+import android.os.VibrationEffect
+import android.os.Vibrator
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -60,12 +61,29 @@ object Chime {
     }
 }
 
-/**
- * Kurzes Vibrieren für „noch nicht“. Es läuft über die Tipp-Rückmeldung von Android und braucht deshalb keine Berechtigung;
- * ist sie am Handy ausgeschaltet, passiert nichts und das Ergebnis ist (je nach Android) false.
- */
-fun View.buzz(): Boolean =
-    performHapticFeedback(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+/** Einmal kurz vibrieren für „noch nicht“; auf Geräten ohne Motor passiert nichts. */
+object Buzz {
+    /** Kürzer spürt man es auf manchen Handys nicht: Einfache Motoren können nur an und aus. */
+    const val MILLIS = 300L
+
+    @Suppress("DEPRECATION") // die neuen Wege gibt es erst ab Android 12 und 13
+    private fun motor(context: Context): Vibrator? =
+        (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.takeIf { it.hasVibrator() }
+
+    fun isPossible(context: Context): Boolean = motor(context) != null
+
+    @Suppress("DEPRECATION")
+    fun play(context: Context) {
+        val motor = motor(context) ?: return
+        // Als Spiel angemeldet wie die Töne, sonst sperrt „Lautlos“ auch das Vibrieren.
+        val game = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            motor.vibrate(VibrationEffect.createOneShot(MILLIS, VibrationEffect.DEFAULT_AMPLITUDE), game)
+        } else {
+            motor.vibrate(MILLIS, game)
+        }
+    }
+}
 
 /** Spielt die Töne ab; berücksichtigt die Schalter für Ton und Vibrieren. */
 class Sounds(private val progress: Progress) {
@@ -105,9 +123,9 @@ class Sounds(private val progress: Progress) {
     }
 
     /** Falsche Antwort: Ton und Vibrieren haben eigene Schalter. */
-    fun wrong(view: View) {
+    fun wrong(context: Context) {
         play(Sound.WRONG)
-        if (progress.vibrateOn) view.buzz()
+        if (progress.vibrateOn) Buzz.play(context)
     }
 
     fun release() {

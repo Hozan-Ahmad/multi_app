@@ -136,7 +136,7 @@ class AdventureActivity : Activity() {
         if (task is Fact && move.firstTry) progress.record(task, move.right)
         if (move.firstTry) progress.logAnswer(task.op, move.right)
         if (!move.right) {
-            sounds.wrong(window.decorView)
+            sounds.wrong(this)
             progress.addHard(listOf(task))
             if (move.showSolution) {
                 taskView.mark(false)

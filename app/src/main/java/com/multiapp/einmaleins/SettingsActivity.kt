@@ -6,7 +6,6 @@ import android.content.Intent
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.Toast
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.avatar
 import com.multiapp.einmaleins.Ui.card
@@ -59,14 +58,13 @@ class SettingsActivity : Activity() {
             }, fullWidth(20))
         }
 
-        root.addView(switchRow(R.drawable.ic_vibrate, if (progress.vibrateOn) "Vibrieren ist an" else "Vibrieren ist aus", progress.vibrateOn) {
-            progress.vibrateOn = !progress.vibrateOn
-            // Beim Einschalten spürt man es gleich; geht es nicht, liegt es an den Einstellungen vom Handy.
-            if (progress.vibrateOn && !window.decorView.buzz()) {
-                Toast.makeText(this, "Am Handy ist das Vibrieren beim Tippen ausgeschaltet.", Toast.LENGTH_LONG).show()
-            }
-            render(profile)
-        }, fullWidth(20))
+        if (Buzz.isPossible(this)) {
+            root.addView(switchRow(R.drawable.ic_vibrate, if (progress.vibrateOn) "Vibrieren ist an" else "Vibrieren ist aus", progress.vibrateOn) {
+                progress.vibrateOn = !progress.vibrateOn
+                if (progress.vibrateOn) Buzz.play(this) // beim Einschalten spürt man es gleich
+                render(profile)
+            }, fullWidth(20))
+        }
 
         if (profile.grade.isMiddleSchool) {
             root.addView(switchRow(R.drawable.ic_clock, if (progress.timeOn) "Zeit messen ist an" else "Zeit messen ist aus", progress.timeOn) {
