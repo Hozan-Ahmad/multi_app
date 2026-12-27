@@ -48,6 +48,8 @@ class WorldsTest {
         val w = Worlds.forOp(Op.MULTIPLY)!!
         assertEquals("Neuer Sticker: Baumhaus!", Worlds.stickerText(w, 1))
         assertEquals("Schon 3-mal am Baumhaus!", Worlds.stickerText(w, 3))
+        assertEquals("Sticker: Baumhaus", Worlds.stickerText(w, 1, calm = true))
+        assertEquals("Baumhaus: 3-mal erreicht", Worlds.stickerText(w, 3, calm = true))
         assertEquals("Schon 2-mal am Zug!", Worlds.stickerText(Worlds.forOp(Op.CLOCK)!!, 2))
     }
 }

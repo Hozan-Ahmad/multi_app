@@ -137,4 +137,31 @@ class AdventureTest {
             }
         }
     }
+
+    @Test
+    fun countsTasksSolvedAtTheFirstTry() {
+        val perfect = game()
+        repeat(8) { perfect.right() }
+        assertEquals(8 to 8, perfect.firstTry to perfect.total)
+        val g = game()
+        g.wrong()
+        g.wrong() // diese Aufgabe kommt später nochmal, zählt aber nur einmal
+        while (!g.isFinished) g.right()
+        assertEquals(1, g.missed.size)
+        assertEquals(g.total - 1, g.firstTry)
+        assertTrue(g.total <= 10)
+    }
+
+    @Test
+    fun textsAfterARightAnswer() {
+        fun say(calm: Boolean, from: Int, to: Int, jump: Boolean = false, chest: Boolean = false) =
+            AdventureTexts.right("Richtig.", "3 × 4 = 12", Move(true, from, to, true, jump, chest), calm)
+        assertEquals("Richtig. 3 × 4 = 12", say(false, 0, 1))
+        assertEquals("Super-Sprung! 3 × 4 = 12\nHalbzeit! Noch 4 Felder.", say(false, 4, 6, jump = true, chest = true))
+        assertEquals("Richtig. 3 × 4 = 12", say(true, 0, 1))
+        assertEquals("Richtig. 3 × 4 = 12\n3 in Folge: 2 Felder weiter.", say(true, 2, 4, jump = true))
+        assertEquals("Richtig. 3 × 4 = 12\nNoch 5 Felder bis zum Ziel.", say(true, 4, 5, chest = true))
+        assertEquals("Richtig. 3 × 4 = 12\n3 in Folge: 2 Felder weiter.\nNoch 4 Felder bis zum Ziel.", say(true, 4, 6, jump = true, chest = true))
+        assertEquals("Richtig. 3 × 4 = 12\n3 in Folge.", say(true, 9, 10, jump = true))
+    }
 }
