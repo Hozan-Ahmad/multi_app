@@ -25,6 +25,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🍨 Gemischte Zahlen (2. Klasse Mittelschule):** ablesen, in einen Bruch und zurück umwandeln, plus, minus und mal; mit eigener Taste „Ganze“.
 - **🛒 Mathe im Alltag (2. Klasse Mittelschule):** Einkaufen, Angebote, Rezepte, Rabatt, Handy-Tarife, Sparen und Wege.
 - **🏊 Volumen (3. Klasse Mittelschule):** Volumen und Oberfläche von Quader und Würfel, Raummaße und Liter.
+- **🧭 Verhältnisse und Maßstab (3. Klasse Mittelschule):** Verhältnisse kürzen, ergänzen und aufteilen; Längen auf Plan und Karte umrechnen, mit Lineal zum Ablesen.
 - **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln.
 - **🔬 Potenzen (4. Klasse Mittelschule):** Potenzen ausrechnen, Rechenregeln und große Zahlen mit Zehnerpotenzen.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,

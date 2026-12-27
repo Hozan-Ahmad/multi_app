@@ -39,7 +39,8 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
     VOLUME("Volumen", "🏊", "", "stars_volumen_", 6),
     EVERYDAY("Mathe im Alltag", "🛒", "", "stars_alltag_", 6),
     FRACTION_CALC("Rechnen mit Brüchen", "🍫", "/", "stars_bruchrechnen_", 6),
-    MIXED_NUMBERS("Gemischte Zahlen", "🍨", "", "stars_gemischt_", 6);
+    MIXED_NUMBERS("Gemischte Zahlen", "🍨", "", "stars_gemischt_", 6),
+    RATIO("Verhältnisse und Maßstab", "🧭", "", "stars_verhaeltnis_", 6);
 
     /** Alle Themen außer dem Einmaleins haben Stufen mit Namen statt der Reihen 1 bis 10. */
     val hasLevels: Boolean get() = this != MULTIPLY && this != DIVIDE
@@ -51,7 +52,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         this == DOUBLES || this == REMAINDER || this == LARGE_NUMBERS || this == WRITTEN_TIMES || this == WRITTEN_DIVIDE ||
         this == WEIGHTS || this == SHAPES || this == CALENDAR || this == ROMAN || this == ANGLES ||
         this == EQUATIONS || this == DATA || this == DIVISIBILITY || this == POWERS || this == VOLUME ||
-        this == EVERYDAY || this == FRACTION_CALC || this == MIXED_NUMBERS
+        this == EVERYDAY || this == FRACTION_CALC || this == MIXED_NUMBERS || this == RATIO
 
     /** Nur diese Themen brauchen die Komma-Taste. */
     val hasComma: Boolean get() = this == LENGTHS || this == DECIMALS || this == DECIMAL_CALC || this == PERCENT ||
@@ -89,6 +90,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         REMAINDER -> REMAINDER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         EVERYDAY -> EVERYDAY_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         FRACTION_CALC -> FRACTION_CALC_LEVELS.getOrElse(n - 1) { "Stufe $n" }
+        RATIO -> RATIO_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         MIXED_NUMBERS -> MIXED_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         VOLUME -> VOLUME_LEVELS.getOrElse(n - 1) { "Stufe $n" }
         POWERS -> POWER_LEVELS.getOrElse(n - 1) { "Stufe $n" }
@@ -129,6 +131,7 @@ enum class Op(val title: String, val icon: String, val symbol: String, private v
         val REMAINDER_LEVELS = listOf("Mit Bild", "Wie oft passt es?", "Der Rest", "Ganze Aufgabe", "Probe", "Textaufgaben")
         val EVERYDAY_LEVELS = listOf("Einkaufen", "Angebote", "Rezepte", "Rabatt", "Handy-Tarife", "Sparen und Wege")
         val FRACTION_CALC_LEVELS = listOf("Erweitern und kürzen", "Vergleichen", "Plus", "Minus", "Mal", "Geteilt")
+        val RATIO_LEVELS = listOf("Kürzen", "Ergänzen", "Aufteilen", "In echt", "Auf der Karte", "Maßstab")
         val MIXED_LEVELS = listOf("Ablesen", "Als Bruch", "Als gemischte Zahl", "Plus", "Minus", "Mal")
         val VOLUME_LEVELS = listOf("Würfel zählen", "Quader", "Würfel", "Oberfläche", "Umwandeln", "Textaufgaben")
         val POWER_LEVELS = listOf("Ausrechnen", "Kurz schreiben", "Nullen zählen", "Mit Minus", "Rechenregeln", "Große Zahlen")

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/zeichnungen.py – dort ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <path
+        android:pathData="M27,8 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"
+        android:fillColor="#F2B632"
+        android:strokeColor="#8A5A00"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M7,36 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0 Z"
+        android:fillColor="#F2B632"
+        android:strokeColor="#8A5A00"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.5,36 a19.5,19.5 0 1,0 39.0,0 a19.5,19.5 0 1,0 -39.0,0 Z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#8A5A00"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M32,19 V23 M32,49 V53 M15,36 H19 M45,36 H49"
+        android:strokeColor="#1B2559"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M41,22 L35.500,38 L28.500,34 Z"
+        android:fillColor="#D92D3A" />
+    <path
+        android:pathData="M23,50 L28.500,34 L35.500,38 Z"
+        android:fillColor="#54678C" />
+    <path
+        android:pathData="M29.4,36 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z"
+        android:fillColor="#1B2559" />
+</vector>

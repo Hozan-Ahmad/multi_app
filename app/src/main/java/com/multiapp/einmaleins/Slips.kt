@@ -77,6 +77,7 @@ object Slips {
             when (task.op) {
                 Op.FRACTION_CALC -> fractionCalc()
                 Op.MIXED_NUMBERS -> mixedNumbers()
+                Op.RATIO -> { ratio(); if (level >= 4) place("Die Ziffern stimmen, aber nicht die Umrechnung.") }
                 Op.FRACTIONS -> fractions()
                 Op.NEGATIVES -> negatives()
                 Op.EQUATIONS -> equations()
@@ -344,6 +345,51 @@ object Slips {
                     val (price, have, weekly) = n
                     add(price - have, "So viel Euro fehlen noch. Teile sie noch durch ${show(weekly)}.")
                     divide(price, weekly)?.let { add(it, "Vergiss nicht die ${show(have)} €, die du schon hast.") }
+                }
+            }
+        }
+
+        private fun ratio() {
+            // „50 000“ zählt hier als eine Zahl.
+            val s = Regex("(?<=\\d) (?=\\d{3}(?!\\d))").replace(q, "")
+            fun numbers(pattern: String) = Regex(pattern).find(s)?.groupValues?.drop(1)?.map { it.toInt() }
+            when (level) {
+                1 -> {
+                    val (a, b) = plain(task.answer).split(" : ").map { it.toInt() }
+                    for (choice in task.choices!! - task.answer) {
+                        val (c, d) = plain(choice).split(" : ").map { it.toInt() }
+                        if (c == b && d == a) add(choice, "Die Reihenfolge ist vertauscht.")
+                        else if (c * b == d * a) add(choice, "Der Wert stimmt, aber du kannst noch weiter kürzen.")
+                    }
+                }
+                2 -> {
+                    val (a, b, c, d) = Regex("[\\d?]+").findAll(s).map { it.value.toIntOrNull() }.toList()
+                    val (from, to, other) = if (d == null) Triple(a!!, c!!, b!!) else Triple(b!!, d, a!!)
+                    if (other + to - from > 0) add(other + to - from, if (to > from) "Hier wird nicht addiert. Beide Zahlen werden mit derselben Zahl malgenommen." else "Hier wird nicht subtrahiert. Beide Zahlen werden durch dieselbe Zahl geteilt.")
+                    add(other, "Die Zahl ist gleich geblieben. Sie ändert sich genauso wie die andere.")
+                }
+                3 -> {
+                    val (a, b) = numbers("(\\d+) : (\\d+)")!!
+                    val (total) = numbers("(\\d+) (?:€|ml|kg)")!!
+                    val one = total / (a + b)
+                    val mine = task.answer.toInt() / one
+                    add(one, "Das ist erst 1 Teil. Gefragt sind $mine Teile.")
+                    add(total - task.answer.toInt(), "Das ist der andere Anteil. Lies noch einmal, was gefragt ist.")
+                    if (mine > 1) divide(BigDecimal(total), BigDecimal(mine))?.let { add(it, "Zähl zuerst alle Teile zusammen: $a + $b.") }
+                }
+                4 -> {
+                    val (scale) = numbers("1 : (\\d+)")!!
+                    val cm = (picture as? Picture.MapRoute)?.cm ?: numbers("(\\d+) cm")!![0]
+                    add(cm * scale, "Das sind cm. Rechne noch in ${if ("km" in q) "km" else "m"} um.")
+                    if ("km" in q) add(cm * scale / 100, "Das sind m. Gefragt sind km.")
+                    add(cm, "Das ist die Länge auf ${if (scale >= 10_000) "der Karte" else "dem Plan"}. Gefragt ist die Länge in echt.")
+                }
+                6 -> {
+                    val (cm) = numbers("(\\d+) cm")!!
+                    val (real) = numbers("(\\d+) k?m[ .]")!!
+                    divide(BigDecimal(real), BigDecimal(cm))?.let { add(it, "Rechne zuerst alles in cm um.") }
+                    if ("km" in q) add(real * 1000 / cm, "So viele m sind 1 cm. Rechne alles in cm um.")
+                    add(real * if ("km" in q) 100_000 else 100, "Das ist die Länge in cm. Teile sie noch durch $cm.")
                 }
             }
         }

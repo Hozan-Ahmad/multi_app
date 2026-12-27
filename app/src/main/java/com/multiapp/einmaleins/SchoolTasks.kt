@@ -180,6 +180,7 @@ object SchoolTasks {
             Op.EVERYDAY -> everyday(level, r)
             Op.FRACTION_CALC -> fractionCalc(level, r)
             Op.MIXED_NUMBERS -> mixedNumbers(level, r)
+            Op.RATIO -> ratio(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -222,6 +223,7 @@ object SchoolTasks {
         Op.EVERYDAY -> 33
         Op.FRACTION_CALC -> 34
         Op.MIXED_NUMBERS -> 35
+        Op.RATIO -> 36
         else -> 16
     }
 
@@ -574,6 +576,130 @@ object SchoolTasks {
             (if (kind < 2) "Zähler mal ${second.second}" else "Zähler mal Zähler, Nenner mal Nenner") + ": ${plain(x)} · ${plain(y)} = $top/$bottom",
             if (chain.size > 1) "Ergebnis: ${chain.joinToString(" = ")}" else null,
         ).toTypedArray())
+    }
+
+    // --- Verhältnisse und Maßstab (Mittelschule) ---
+
+    /** Was auf einem Plan oder einer Karte 1 : [scale] passt und wie viele cm lang es dort ist. */
+    private class Sheet(val scale: Int, val thing: String, val cm: IntRange, val km: Boolean = false) {
+        val isMap: Boolean get() = scale >= 10_000
+        /** So viele Meter sind 1 cm in echt. */
+        val meters: Int get() = scale / 100
+    }
+
+    private val SHEETS = listOf(
+        Sheet(100, "ein Zimmer", 3..9), Sheet(200, "ein Haus", 4..9), Sheet(500, "ein Schulhof", 4..12),
+        Sheet(1000, "ein Sportplatz", 5..12), Sheet(2000, "eine Straße", 4..12),
+        Sheet(10_000, "ein Weg", 2..9), Sheet(25_000, "ein Weg", 2..9),
+        Sheet(50_000, "ein Weg", 2..9, km = true), Sheet(100_000, "ein Weg", 2..9, km = true), Sheet(200_000, "ein Weg", 2..9, km = true),
+    )
+
+    /** Modell in cm und Original in m. */
+    private val MODELS = listOf("Ein Modellauto" to "das echte Auto", "Ein Modellflugzeug" to "das echte Flugzeug", "Ein Modellschiff" to "das echte Schiff")
+        .zip(listOf(listOf(20 to 4, 40 to 4, 8 to 4, 10 to 5, 25 to 5), listOf(30 to 60, 40 to 20, 50 to 50, 20 to 40), listOf(25 to 50, 50 to 100, 20 to 20, 30 to 30)))
+
+    /** Zwei verschiedene Zahlen von 1 bis [max] ohne gemeinsamen Teiler. */
+    private fun ratioOf(r: Random, max: Int): Pair<Int, Int> =
+        generateSequence { r.nextInt(1, max + 1) to r.nextInt(1, max + 1) }.first { (a, b) -> a != b && gcf(a, b) == 1 }
+
+    private fun ratio(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        /** 1000 ohne Lücke, 50 000 mit. */
+        fun big(n: Int) = if (n < 10_000) "$n" else grouped(n)
+        when (level) {
+            1 -> {
+                val (a, b) = ratioOf(r, 9)
+                val g = r.nextInt(2, 10)
+                val x = a * g; val y = b * g
+                val right = nb("$a : $b")
+                val part = (2 until g).firstOrNull { g % it == 0 }
+                val other = if (part != null) nb("${a * part} : ${b * part}") else nb("$a : ${b + 1}")
+                val question = when (r.nextInt(3)) {
+                    0 -> "Im Korb sind $x rote und $y grüne Äpfel. Wie ist das Verhältnis rot zu grün, ganz gekürzt?"
+                    1 -> "In der Klasse sind $x Mädchen und $y Buben. Wie ist das Verhältnis Mädchen zu Buben, ganz gekürzt?".takeIf { x + y in 10..30 }
+                    else -> null
+                } ?: "Kürze ${nb("$x : $y")} so weit wie möglich."
+                return Draft(
+                    question, right, "Suche die größte Zahl, durch die du $x und $y teilen kannst.", "${nb("$x : $y")} ist gekürzt $right",
+                    listOf(right, other, nb("$b : $a")).shuffled(r),
+                ).by("Beide Zahlen durch $g: ${nb("$x : $g = $a")} und ${nb("$y : $g = $b")}", "Das Verhältnis ist $right")
+            }
+            2 -> {
+                val (a, b) = ratioOf(r, 9)
+                val k = r.nextInt(2, 10)
+                val swap = r.nextBoolean()
+                val (p, q) = if (swap) b to a else a to b // q fehlt auf einer Seite
+                fun pair(known: Int, other: String) = if (swap) "$other : $known" else "$known : $other"
+                return if (r.nextInt(3) > 0) Draft(
+                    nb("${pair(p, "$q")} = ${pair(p * k, "?")}"), "${q * k}", "Womit wird $p malgenommen, damit ${p * k} herauskommt? Mach das auch mit $q.",
+                    nb("$a : $b = ${a * k} : ${b * k}"),
+                ).by("Aus $p wird ${p * k}: ${nb("${p * k} : $p = $k")}, also mal $k", "Auch die andere Zahl mal $k: ${nb("$q · $k = ${q * k}")}")
+                else Draft(
+                    nb("${pair(p * k, "${q * k}")} = ${pair(p, "?")}"), "$q", "Wodurch wird ${p * k} geteilt, damit $p herauskommt? Mach das auch mit ${q * k}.",
+                    nb("${a * k} : ${b * k} = $a : $b"),
+                ).by("Aus ${p * k} wird $p: ${nb("${p * k} : $p = $k")}, also durch $k", "Auch die andere Zahl durch $k: ${nb("${q * k} : $k = $q")}")
+            }
+            3 -> {
+                val kind = r.nextInt(3)
+                val (a, b) = if (kind == 0) ratioOf(r, 5) else 1 to r.nextInt(2, 8)
+                val one = when (kind) { 0 -> r.nextInt(2, 13); 1 -> r.nextInt(1, 5) * 50; else -> r.nextInt(2, 11) }
+                val total = one * (a + b)
+                val second = r.nextBoolean()
+                val mine = if (second) b else a
+                val (names, unit) = when (kind) {
+                    0 -> listOf("Lena" to "Ali", "Tom" to "Sara", "Mia" to "Emre").random(r) to "€"
+                    1 -> ("Sirup" to "Wasser") to "ml"
+                    else -> ("Zement" to "Sand") to "kg"
+                }
+                val who = if (second) names.second else names.first
+                val sum = nb("$total $unit")
+                val ratio = nb("$a : $b")
+                return Draft(
+                    when (kind) {
+                        0 -> "${names.first} und ${names.second} teilen $sum im Verhältnis $ratio. Wie viel Euro bekommt $who?"
+                        1 -> "Mische Sirup und Wasser im Verhältnis $ratio. Wie viel ml $who brauchst du für $sum Saft?"
+                        else -> "Mörtel ist Zement und Sand im Verhältnis $ratio. Wie viel kg $who brauchst du für $sum Mörtel?"
+                    },
+                    "${mine * one}", "Zusammen sind es ${nb("$a + $b = ${a + b}")} Teile. Rechne aus, wie viel 1 Teil ist.", "$who: ${nb("$mine · $one = ${mine * one} $unit")}",
+                ).by("Alle Teile zusammen: $a + $b = ${a + b}", "1 Teil: $total : ${a + b} = $one $unit", if (mine == 1) "$who ${if (kind == 0) "bekommt" else "ist"} 1 Teil, also $one $unit" else "$who: $mine Teile, also $mine · $one = ${mine * one} $unit")
+            }
+        }
+        val s = SHEETS.random(r)
+        val cm = s.cm.filter { !s.km || it * s.meters % 1000 == 0 }.random(r)
+        val meters = cm * s.meters
+        val unit = if (s.km) "km" else "m"
+        val real = if (s.km) meters / 1000 else meters
+        val scale = nb("1 : ${big(s.scale)}")
+        val sheet = if (s.isMap) "der Karte" else "dem Plan"
+        val oneCm = "1 cm sind in echt ${nb("${big(s.scale)} cm = ${s.meters} m")}"
+        return when (level) {
+            4 -> {
+                val drawn = s.isMap && r.nextInt(3) > 0
+                Draft(
+                    if (drawn) "Maßstab $scale\nWie viele\u00A0$unit sind es in echt von A nach B?"
+                    else "Auf $sheet $scale ist ${s.thing} ${nb("$cm cm")} lang. Wie viele\u00A0$unit sind das in echt?",
+                    "$real", (if (drawn) "Lies zuerst am Lineal ab. " else "") + "$oneCm.", "${nb("$cm cm")} sind in echt ${nb("$real $unit")}", picture = if (drawn) Picture.MapRoute(cm) else Picture.None,
+                ).by(oneCm, nb("$cm cm:") + " " + nb("$cm · ${s.meters} m = $meters m" + if (s.km) " = $real km" else ""))
+            }
+            5 -> Draft(
+                "In echt ist ${s.thing} ${nb("$real $unit")} lang. Wie viele\u00A0cm sind das auf $sheet $scale?", "$cm",
+                "$oneCm. Wie oft passt das in ${nb("$real $unit")}?", "${nb("$real $unit")} sind auf $sheet ${nb("$cm cm")}",
+            ).by(*listOfNotNull(oneCm, if (s.km) "In m: ${nb("$real km = $meters m")}" else null, "Auf $sheet: ${nb("$meters : ${s.meters} = $cm cm")}").toTypedArray())
+            else -> if (r.nextInt(3) == 0) {
+                val (names, sizes) = MODELS.random(r)
+                val (small, large) = sizes.random(r)
+                scaleOf("${names.first} ist ${nb("$small cm")} lang, ${names.second} ${nb("$large m")}.", small, large, "m", ::big)
+            } else scaleOf("Auf $sheet ist ${s.thing} ${nb("$cm cm")} lang, in echt ${nb("$real $unit")}.", cm, real, unit, ::big)
+        }
+    }
+
+    private fun scaleOf(text: String, cm: Int, real: Int, unit: String, big: (Int) -> String): Draft {
+        val inCm = real * if (unit == "km") 100_000 else 100
+        val scale = inCm / cm
+        return Draft(
+            "$text Wie ist der Maßstab?\n1\u00A0:\u00A0?", "$scale", "Rechne zuerst alles in cm um: " + "$real $unit = ${big(inCm)} cm.".replace(' ', '\u00A0'),
+            "Der Maßstab ist 1\u00A0:\u00A0${big(scale)}",
+        ).by("Alles in cm: $real $unit = ${big(inCm)} cm", "${big(inCm)} : $cm = ${big(scale)}, also 1\u00A0:\u00A0${big(scale)}")
     }
 
     // --- Zahlen vergleichen ---
