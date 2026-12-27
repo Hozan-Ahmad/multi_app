@@ -27,6 +27,7 @@ Eine einfache Android-App, mit der Kinder (z. B. in der 5. Klasse) das kleine Ei
 - **🏊 Volumen (3. Klasse Mittelschule):** Volumen und Oberfläche von Quader und Würfel, Raummaße und Liter.
 - **🧭 Verhältnisse und Maßstab (3. Klasse Mittelschule):** Verhältnisse kürzen, ergänzen und aufteilen; Längen auf Plan und Karte umrechnen, mit Lineal zum Ablesen.
 - **🚲 Kreis: Umfang und Fläche (4. Klasse Mittelschule):** Radius, Durchmesser, Umfang, Fläche, Halb- und Viertelkreis, Aufgaben aus dem Alltag; gerechnet wird mit π = 3,14.
+- **🥁 Zylinder (4. Klasse Mittelschule):** Volumen, Mantel und Oberfläche, die Höhe zurückrechnen, Aufgaben aus dem Alltag wie Dose und Regentonne; gerechnet wird mit π = 3,14.
 - **🏆 Daten und Zufall (4. Klasse Mittelschule):** Mittelwert, Median, Spannweite und Wahrscheinlichkeit mit Würfel und Kugeln.
 - **🔬 Potenzen (4. Klasse Mittelschule):** Potenzen ausrechnen, Rechenregeln und große Zahlen mit Zehnerpotenzen.
 - **➗ Dividieren:** Geteilt-Aufgaben ohne Rest (z. B. `28 : 4`) mit denselben Möglichkeiten wie beim Multiplizieren,

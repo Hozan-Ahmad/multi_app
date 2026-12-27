@@ -42,6 +42,7 @@ object Worlds {
         World(Op.RATIO, R.drawable.world_mountains, R.drawable.goal_compass, "Kompass", "beim Kompass"),
         World(Op.PYTHAGORAS, R.drawable.world_egypt, R.drawable.goal_pyramid, "Pyramide", "an der Pyramide"),
         World(Op.CIRCLE, R.drawable.world_biketour, R.drawable.goal_bike, "Fahrrad", "beim Fahrrad"),
+        World(Op.CYLINDER, R.drawable.world_festival, R.drawable.goal_drums, "Schlagzeug", "beim Schlagzeug"),
         World(Op.DATA, R.drawable.world_stadium, R.drawable.goal_cup, "Pokal", "beim Pokal"),
         World(Op.POWERS, R.drawable.world_lab, R.drawable.goal_microscope, "Mikroskop", "beim Mikroskop"),
     )

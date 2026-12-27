@@ -44,6 +44,17 @@ sealed interface Picture {
      */
     data class CircleShape(val label: String, val radius: Boolean, val area: Boolean = false, val part: Int = 1) : Picture
 
+    /**
+     * Zylinder mit dem Text [label] am Kreis oben ([radius]: null = keine Strecke, sonst Radius oder Durchmesser) und der Höhe [height].
+     * [tall] ist Höhe durch Durchmesser, [paint] sagt, was gelb ist.
+     */
+    data class Cylinder(val label: String, val height: String, val tall: Float, val radius: Boolean?, val paint: Paint = Paint.NONE) : Picture {
+        enum class Paint { NONE, BASE, SIDE, ALL }
+    }
+
+    /** Aufgerollter Zylinder: zwei Kreise und der Mantel als Rechteck. */
+    data object CylinderNet : Picture
+
     /** Landkarte mit einem Weg von A nach B, darunter ein Lineal: Der Weg ist [cm] lang (höchstens 9). */
     data class MapRoute(val cm: Int) : Picture
 
@@ -249,6 +260,7 @@ object Topics {
         Topic("verhaeltnisse", Op.RATIO, Grade.MS3, Explanations.RATIO),
         Topic("pythagoras", Op.PYTHAGORAS, Grade.MS4, Explanations.PYTHAGORAS),
         Topic("kreis", Op.CIRCLE, Grade.MS4, Explanations.CIRCLE),
+        Topic("zylinder", Op.CYLINDER, Grade.MS4, Explanations.CYLINDER),
         Topic("daten-zufall", Op.DATA, Grade.MS4, Explanations.DATA),
         Topic("potenzen", Op.POWERS, Grade.MS4, Explanations.POWERS),
     )

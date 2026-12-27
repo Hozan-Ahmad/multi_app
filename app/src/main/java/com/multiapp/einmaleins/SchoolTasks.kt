@@ -60,9 +60,9 @@ data class SchoolTask(
     override fun isRight(input: String): Boolean =
         if (choices != null) input == answer else if (op.hasSlash) (sameFraction(input, answer) && (!asksForMixed || isMixed(input))) || isWholeFraction(input) else number(input)?.let { it.compareTo(number(answer)) == 0 || isExactPi(it) } ?: false
 
-    /** Wer beim Kreis mit der π-Taste vom Taschenrechner rechnet und rundet, hat auch recht: 31,42 oder 31,4 bei 10 · π. */
+    /** Wer bei Kreis und Zylinder mit der π-Taste vom Taschenrechner rechnet und rundet, hat auch recht: 31,42 oder 31,4 bei 10 · π. */
     private fun isExactPi(input: BigDecimal): Boolean {
-        if (op != Op.CIRCLE || level == 1 || level == 4 || input.scale() !in 1..2) return false
+        if (!(op == Op.CIRCLE && level != 1 && level != 4 || op == Op.CYLINDER && level != 1 && level != 5) || input.scale() !in 1..2) return false
         val exact = number(answer)!!.toDouble() / 3.14 * Math.PI
         return BigDecimal(exact).setScale(input.scale(), RoundingMode.HALF_UP).compareTo(input) == 0
     }
@@ -189,6 +189,7 @@ object SchoolTasks {
             Op.MIXED_NUMBERS -> mixedNumbers(level, r)
             Op.RATIO -> ratio(level, r)
             Op.CIRCLE -> circle(level, r)
+            Op.CYLINDER -> cylinder(level, r)
             else -> error("$op hat keine Schulaufgaben")
         }
         // „€“ und „%“ sollen nie allein in der nächsten Zeile stehen.
@@ -233,6 +234,7 @@ object SchoolTasks {
         Op.MIXED_NUMBERS -> 35
         Op.RATIO -> 36
         Op.CIRCLE -> 37
+        Op.CYLINDER -> 38
         else -> 16
     }
 
@@ -816,6 +818,115 @@ object SchoolTasks {
             3 -> r.nextInt(2, 11).let { around("Ein runder Teich hat ${nb("$it m")} Radius. Wie viele Meter Zaun braucht man rundherum?", 2 * it, "m", radius = true) }
             4 -> listOf(20, 24, 26, 28, 30, 32, 40).random(r).let { area("Eine Pizza hat ${nb("$it cm")} Durchmesser. Wie viele\u00A0cm² ist sie groß?", it / 2, "cm", it) }
             else -> r.nextInt(3, 13).let { area("Ein Rasensprenger spritzt ${nb("$it m")} weit im Kreis. Wie viele\u00A0m² Rasen macht er nass?", it, "m") }
+        }
+    }
+
+    // --- Zylinder (Mittelschule, immer mit π = 3,14) ---
+
+    private fun cylinder(level: Int, r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        if (level > 5) return cylinderInLife(r)
+        val unit = if (r.nextInt(4) == 0) "dm" else "cm"
+        if (level == 1) {
+            val base = r.nextInt(5, 61); val h = r.nextInt(2, 13)
+            return Draft(
+                "G ist die Grundfläche.\nWie groß ist das Volumen in\u00A0$unit³?", "${base * h}", "Rechne Grundfläche mal Höhe. Die Grundfläche ist der Kreis.", nb("$base · $h = ${base * h} $unit³"),
+                picture = Picture.Cylinder(nb("G = $base $unit²"), nb("h = $h $unit"), h / 6f, null, Picture.Cylinder.Paint.BASE),
+            ).by("Volumen ist Grundfläche mal Höhe", "$base · $h = ${base * h} $unit³")
+        }
+        val n = (listOf(1) + (3..10)).random(r) // bei Radius 2 wären Volumen und Mantel gleich, dann fällt Verwechseln nicht auf
+        val h = r.nextInt(2, 13)
+        val radius = level == 5 || r.nextInt(3) > 0
+        val d = if (radius) null else 2 * n
+        fun picture(paint: Picture.Cylinder.Paint, high: String = nb("h = $h $unit")) =
+            Picture.Cylinder(nb(if (radius) "r = $n $unit" else "d = ${2 * n} $unit"), high, h / (2f * n), radius, paint)
+        val base = PI * BigDecimal(n * n)
+        val around = PI * BigDecimal(2 * n)
+        return when (level) {
+            2 -> show(base * BigDecimal(h)).let { v ->
+                Draft(
+                    "Wie groß ist das Volumen in\u00A0$unit³?\n$WITH_PI", v, "Volumen ist Grundfläche mal Höhe. Die Grundfläche ist Radius mal Radius mal π.", nb("${show(base)} · $h = $v $unit³"),
+                    picture = picture(Picture.Cylinder.Paint.NONE),
+                ).by(*volumeSteps(n, h, unit, d))
+            }
+            3 -> show(around * BigDecimal(h)).let { m ->
+                Draft(
+                    "Wie groß ist der Mantel in\u00A0$unit²?\n$WITH_PI", m, "Aufgerollt ist der Mantel ein Rechteck: Umfang mal Höhe. Der Umfang ist Durchmesser mal π.", "Mantel: ${nb("${show(around)} · $h = $m $unit²")}",
+                    picture = picture(Picture.Cylinder.Paint.SIDE),
+                ).by(*sideSteps(n, h, unit, radius))
+            }
+            4 -> {
+                val two = base * BigDecimal(2); val side = around * BigDecimal(h); val all = show(two + side)
+                Draft(
+                    "Wie groß ist die Oberfläche in\u00A0$unit²?\n$WITH_PI", all, "Rechne Boden, Deckel und Mantel zusammen. Boden und Deckel sind gleich große Kreise.",
+                    "Oberfläche: ${nb("${show(two)} + ${show(side)} = $all $unit²")}", picture = picture(Picture.Cylinder.Paint.ALL),
+                ).by(*listOfNotNull(
+                    if (d != null) "Radius: $d : 2 = $n $unit" else null, "Boden und Deckel: ${nb("2 · $n · $n · 3,14 = ${show(two)} $unit²")}",
+                    "Mantel: ${nb("${2 * n} · 3,14 · $h = ${show(side)} $unit²")}", "Zusammen: ${show(two)} + ${show(side)} = $all $unit²",
+                ).toTypedArray())
+            }
+            else -> {
+                val open = nb("h = ?")
+                if (r.nextInt(3) > 0) show(base * BigDecimal(h)).let { v ->
+                    Draft(
+                        "Das Volumen ist ${nb("$v $unit³")}. Wie viele\u00A0$unit ist die\u00A0Höhe?\n$WITH_PI", "$h", "Rechne zuerst die Grundfläche aus. Teile dann das Volumen dadurch.",
+                        "Höhe: ${nb("$v : ${show(base)} = $h $unit")}", picture = picture(Picture.Cylinder.Paint.NONE, open),
+                    ).by("Grundfläche: ${nb("$n · $n · 3,14 = ${show(base)} $unit²")}", "Höhe: $v : ${show(base)} = $h $unit")
+                } else show(around * BigDecimal(h)).let { m ->
+                    Draft(
+                        "Der Mantel ist ${nb("$m $unit²")}. Wie viele\u00A0$unit ist die\u00A0Höhe?\n$WITH_PI", "$h", "Rechne zuerst den Umfang aus. Teile dann den Mantel dadurch.",
+                        "Höhe: ${nb("$m : ${show(around)} = $h $unit")}", picture = picture(Picture.Cylinder.Paint.SIDE, open),
+                    ).by("Umfang: 2 · $n · 3,14 = ${show(around)} $unit", "Höhe: $m : ${show(around)} = $h $unit")
+                }
+            }
+        }
+    }
+
+    /** Volumen mit dem Radius [n]; [d], wenn zuerst der Durchmesser halbiert werden muss. */
+    private fun volumeSteps(n: Int, h: Int, unit: String, d: Int?): Array<String> {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        val base = PI * BigDecimal(n * n)
+        return listOfNotNull(
+            if (d != null) "Radius: $d : 2 = $n $unit" else null, "Grundfläche: ${nb("$n · $n · 3,14 = ${show(base)} $unit²")}",
+            "Mal Höhe: ${show(base)} · $h = ${show(base * BigDecimal(h))} $unit³",
+        ).toTypedArray()
+    }
+
+    private fun sideSteps(n: Int, h: Int, unit: String, radius: Boolean): Array<String> {
+        val around = PI * BigDecimal(2 * n)
+        return listOfNotNull(
+            if (radius) "Durchmesser: 2 · $n = ${2 * n} $unit" else null, "Umfang: ${2 * n} · 3,14 = ${show(around)} $unit",
+            "Mal Höhe: ${show(around)} · $h = ${show(around * BigDecimal(h))} $unit²",
+        ).toTypedArray()
+    }
+
+    private fun cylinderInLife(r: Random): Draft {
+        fun nb(s: String) = s.replace(' ', '\u00A0')
+        fun inside(text: String, n: Int, h: Int, unit: String, radius: Boolean, result: String = "$unit³", hint: String? = null): Draft {
+            val base = PI * BigDecimal(n * n); val v = show(base * BigDecimal(h))
+            return Draft(
+                "$text\n$WITH_PI", v, "Gefragt ist das Volumen: Radius mal Radius mal π mal Höhe." + if (hint != null) " $hint." else "", "Volumen: ${nb("${show(base)} · $h = $v $unit³")}" + if (hint != null) ", also ${nb("$v $result")}" else "",
+            ).by(*volumeSteps(n, h, unit, if (radius) null else 2 * n), *listOfNotNull(hint?.let { "$it, also $v $result" }).toTypedArray())
+        }
+        fun around(text: String, n: Int, h: Int, unit: String, radius: Boolean): Draft {
+            val side = PI * BigDecimal(2 * n)
+            return Draft(
+                "$text\n$WITH_PI", show(side * BigDecimal(h)), "Gefragt ist der Mantel: Durchmesser mal π mal Höhe.", "Mantel: ${nb("${show(side)} · $h = ${show(side * BigDecimal(h))} $unit²")}",
+            ).by(*sideSteps(n, h, unit, radius))
+        }
+        return when (r.nextInt(6)) {
+            0 -> { val n = r.nextInt(3, 6); val h = r.nextInt(8, 16)
+                inside("Eine Dose hat ${nb("$n cm")} Radius und ist ${nb("$h cm")} hoch. Wie viele\u00A0ml passen hinein?", n, h, "cm", true, "ml", "1 cm³ ist 1 ml") }
+            1 -> { val n = r.nextInt(3, 6); val h = r.nextInt(8, 16)
+                around("Eine Dose hat ${nb("${2 * n} cm")} Durchmesser und ist ${nb("$h cm")} hoch. Wie viele\u00A0cm² Papier braucht man für das Etikett rundherum?", n, h, "cm", false) }
+            2 -> { val n = r.nextInt(3, 6); val h = r.nextInt(8, 13)
+                inside("Eine Regentonne hat ${nb("$n dm")} Radius und ist ${nb("$h dm")} hoch. Wie viele Liter passen hinein?", n, h, "dm", true, "l", "1 dm³ ist 1 Liter") }
+            3 -> { val n = listOf(1, 3).random(r); val h = r.nextInt(2, 7)
+                inside("Ein Brunnen hat ${nb("${2 * n} m")} Durchmesser. Das Wasser ist ${nb("$h m")} tief. Wie viele\u00A0m³ Wasser sind das?", n, h, "m", false) }
+            4 -> { val n = r.nextInt(3, 7); val h = r.nextInt(8, 21)
+                inside("Eine Kerze hat ${nb("${2 * n} cm")} Durchmesser und ist ${nb("$h cm")} hoch. Wie viele\u00A0cm³ Wachs sind das?", n, h, "cm", false) }
+            else -> { val n = listOf(1, 3).random(r); val h = r.nextInt(3, 7)
+                around("Ein runder Turm hat ${nb("$n m")} Radius und ist ${nb("$h m")} hoch. Die Wand wird rundherum gestrichen. Wie viele\u00A0m² sind das?", n, h, "m", true) }
         }
     }
 

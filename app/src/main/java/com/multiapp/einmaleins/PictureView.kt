@@ -37,6 +37,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
         is Picture.TwoBars -> 92f
         is Picture.MixedCircles -> 62f
         is Picture.MapRoute -> 132f
+        is Picture.Cylinder -> 98f
+        is Picture.CylinderNet -> 122f
         is Picture.CircleShape -> if (picture.part == 1) 94f else 92f
         is Picture.Shared -> 82f
         is Picture.PlaceTable -> 86f
@@ -93,6 +95,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
                 bar(canvas, px(6f), px(52f), picture.parts, picture.first, color, picture.second)
             }
             is Picture.MapRoute -> mapRoute(canvas, picture)
+            is Picture.Cylinder -> cylinder(canvas, picture)
+            is Picture.CylinderNet -> cylinderNet(canvas)
             is Picture.CircleShape -> circleShape(canvas, picture)
             is Picture.MixedCircles -> {
                 val count = picture.whole + 1
@@ -174,6 +178,53 @@ class PictureView(context: Context, private val picture: Picture, private val co
         fill.color = Ui.INK
         canvas.drawCircle(cx, cy, px(4.5f), fill)
         name(canvas, c.label, cx + r + text / 2f, cy, Ui.PINK, 20f)
+    }
+
+    /** Die Texte stehen rechts: oben das Maß vom Kreis, darunter an einer Linie die Höhe. */
+    private fun cylinder(canvas: Canvas, c: Picture.Cylinder) {
+        val tall = c.tall.coerceIn(.35f, 1.6f)
+        val w = px(minOf(112f, 92f / (tall + ROUND)))
+        val rx = w / 2f; val ry = w * ROUND / 2f; val h = w * tall
+        label.textSize = px(20f)
+        val text = maxOf(label.measureText(c.label), label.measureText(c.height))
+        val left = maxOf(px(3f), (width - w - px(24f) - text) / 2f)
+        val cx = left + rx; val top = px(49f) - h / 2f; val bottom = top + h
+        val body = Path().apply {
+            moveTo(left, top); lineTo(left, bottom)
+            arcTo(RectF(left, bottom - ry, left + w, bottom + ry), 180f, -180f)
+            lineTo(left + w, top); close()
+        }
+        val lid = RectF(left, top - ry, left + w, top + ry)
+        val paint = c.paint
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+        fill.color = if (paint == Picture.Cylinder.Paint.SIDE || paint == Picture.Cylinder.Paint.ALL) Ui.YELLOW else mix(color, Ui.WHITE, .55f)
+        canvas.drawPath(body, fill); canvas.drawPath(body, stroke)
+        fill.color = when (paint) { Picture.Cylinder.Paint.BASE, Picture.Cylinder.Paint.ALL -> mix(Ui.YELLOW, Ui.WHITE, .35f); else -> mix(color, Ui.WHITE, .8f) }
+        canvas.drawOval(lid, fill); canvas.drawOval(lid, stroke)
+        c.radius?.let { half ->
+            line(canvas, if (half) cx else left, top, left + w, top, Ui.PINK, 4f)
+            fill.color = Ui.INK
+            canvas.drawCircle(cx, top, px(3.5f), fill)
+        }
+        val ruler = left + w + px(10f)
+        line(canvas, ruler, top + px(12f), ruler, bottom, Ui.BLUE, 3f)
+        line(canvas, ruler - px(4f), bottom, ruler + px(4f), bottom, Ui.BLUE, 3f)
+        val x = left + w + px(20f)
+        name(canvas, c.label, x + label.measureText(c.label) / 2f, top - px(1f), Ui.PINK, 20f)
+        name(canvas, c.height, x + label.measureText(c.height) / 2f, maxOf((top + bottom) / 2f + px(8f), top + px(23f)), Ui.BLUE, 20f)
+    }
+
+    private fun cylinderNet(canvas: Canvas) {
+        val cx = width / 2f; val r = px(17f); val half = px(17f * Math.PI.toFloat())
+        val top = px(38f); val bottom = px(84f)
+        stroke.color = Ui.INK; stroke.strokeWidth = px(2.5f)
+        fill.color = mix(Ui.YELLOW, Ui.WHITE, .35f)
+        for (y in listOf(top - r, bottom + r)) { canvas.drawCircle(cx + px(32f), y, r, fill); canvas.drawCircle(cx + px(32f), y, r, stroke) }
+        fill.color = Ui.YELLOW
+        canvas.drawRect(cx - half, top, cx + half, bottom, fill); canvas.drawRect(cx - half, top, cx + half, bottom, stroke)
+        name(canvas, "Mantel", cx, (top + bottom) / 2f, sizeDp = 18f)
+        name(canvas, "Höhe", cx + half + px(28f), (top + bottom) / 2f, Ui.BLUE, 17f)
+        name(canvas, "Umfang", cx - px(20f), top - px(11f), Ui.PINK, 17f)
     }
 
     /** Karte mit Fluss, Wald und Weg; das Lineal beginnt genau unter A. */
@@ -897,6 +948,8 @@ class PictureView(context: Context, private val picture: Picture, private val co
     private companion object {
         private val SHAPE_COLORS = intArrayOf(0xFF2C6FD1.toInt(), 0xFFD6336C.toInt(), 0xFFE07B00.toInt(), 0xFF2B8A3E.toInt())
         const val FRAME_GAP_DP = 8f
+        /** Höhe der Kreise beim Zylinder im Verhältnis zur Breite, weil man schräg darauf schaut. */
+        private const val ROUND = .26f
         /** Durchmesser der Kreise bei gemischten Zahlen; vier passen nebeneinander. */
         const val MIXED_DP = 56f
         const val GRID_DP = 23f
