@@ -81,4 +81,25 @@ class SlipsTest {
         assertEquals("Das ist der Rabatt. Zieh ihn noch vom Preis ab.", says(Op.PERCENT, 6, "Eine Tasche kostet 100 €. Es gibt 25 %", "25"))
         assertEquals("Das ist das kgV. Gesucht ist ein Teiler, also eine kleinere Zahl.", says(Op.DIVISIBILITY, 4, "Wie groß ist der ggT von 24 und 18", "72"))
     }
+
+    /** Wer richtig angefangen hat, soll nicht hören, dass sein Weg falsch ist. */
+    @Test
+    fun firstStepsAreRecognized() {
+        assertEquals("Das sind Länge und Breite zusammen. Zieh noch die Seite ab, die du kennst.", says(Op.AREA, 5, "Ein Rechteck hat 28 mm Umfang. Eine Seite ist 2 mm", "14"))
+        assertEquals("Das sind zwei Seiten zusammen. Gefragt ist nur eine.", says(Op.AREA, 5, "Ein Quadrat hat 32 m Umfang", "16"))
+        assertEquals("Das ist erst eine Fläche. Nimm sie noch mal 3.", says(Op.VOLUME, 3, "Ein Würfel hat 3 cm lange Kanten. Wie viele", "9"))
+        assertEquals("Das ist erst eine Fläche. Der Würfel hat 6.", says(Op.VOLUME, 3, "Ein Würfel hat 3 cm lange Kanten. Oberfläche", "9"))
+        assertEquals("Das ist das Volumen. Gefragt ist die Oberfläche.", says(Op.VOLUME, 3, "Ein Würfel hat 3 cm lange Kanten. Oberfläche", "27"))
+        assertEquals("Das ist die Länge in cm. Gefragt ist die Länge in m.", says(Op.LENGTHS, 4, "11 m 5 cm = ? m", "1105"))
+        assertEquals("11 und 5 stehen nur nebeneinander. Rechne zuerst alles in die gleiche Einheit um.", says(Op.LENGTHS, 4, "11 m 5 cm = ? m", "11,5"))
+        val cube = tasks().first { it.op == Op.VOLUME && it.level == 1 && it.picture == Picture.Cuboid(3, 3, 3, true) }
+        assertEquals("Das ist nur eine Schicht. Es gibt 3 davon.", Slips.explain(cube, "9"))
+    }
+
+    /** Eine Ausnahme hier würde die App mitten in der Runde beenden. */
+    @Test
+    fun oddInputsAreHarmless() {
+        val odd = listOf("", "−", "1,", ",5", "−,", "0", "00", "/", "1/", "1/0", "0/0", "/5", "99999999", "99999/99999", "<", "=", "x", "Ja")
+        for (t in tasks() + Fact(6, 7)) for (input in odd) { Slips.note(t, input); Slips.hint(t, input) }
+    }
 }

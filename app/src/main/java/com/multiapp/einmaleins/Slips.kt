@@ -47,6 +47,7 @@ object Slips {
     /** Eine Rechnung soll nicht mittendrin umbrechen. */
     private val CALCULATION = Regex("(?<=[\\dx°²]) ([+−·:]) (?=[\\d(−x])")
     private const val HIGH = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+    private val MILLIMETERS = mapOf("mm" to 1, "cm" to 10, "dm" to 100, "m" to 1000, "km" to 1_000_000).mapValues { BigDecimal(it.value) }
 
     private class Finder(private val task: SchoolTask) {
         val slips = mutableListOf<Slip>()
@@ -100,9 +101,11 @@ object Slips {
             for (k in listOf(-1, 1, -2, 2, -3, 3)) add(right.movePointRight(k), text)
         }
 
-        /** „11 m 5 cm = ? m“: einfach 11,5 oder 115 geschrieben. */
+        /** „11 m 5 cm = ? m“: in die andere Einheit umgerechnet (1105) oder einfach 11,5 geschrieben. */
         private fun mixedLengths() {
-            val (a, b) = match("^(\\d+) \\p{L}+ (\\d+) \\p{L}+ = ")?: return
+            val (a, big, b, small, asked) = match("^(\\d+) (\\p{L}+) (\\d+) (\\p{L}+) = \\? (\\p{L}+)$") ?: return
+            val total = BigDecimal(a) * MILLIMETERS.getValue(big) + BigDecimal(b) * MILLIMETERS.getValue(small)
+            for (unit in listOf(big, small)) if (unit != asked) add(total.divide(MILLIMETERS.getValue(unit)), "Das ist die Länge in $unit. Gefragt ist die Länge in $asked.")
             for (x in listOf("$a,$b", "$a$b")) add(x, "$a und $b stehen nur nebeneinander. Rechne zuerst alles in die gleiche Einheit um.")
         }
 
@@ -238,8 +241,8 @@ object Slips {
                 }
                 3 -> add(n[1] - n[1] * n[0].movePointLeft(2), "Das ist der Rest. Gefragt ist der Anteil von ${show(n[0])} %.")
                 4 -> {
-                    SchoolTask.number(task.answer)?.let { add(BigDecimal(100) - it, "Das ist der andere Teil bis 100 %.") }
                     add(n[0], "${show(n[0])} ist der Anteil, aber noch nicht in Prozent.")
+                    SchoolTask.number(task.answer)?.let { add(BigDecimal(100) - it, "Das ist der andere Teil bis 100 %.") }
                 }
                 5 -> {
                     add(n[1] * n[0].movePointLeft(2), "Das sind ${show(n[0])} % von ${show(n[1])}. ${show(n[1])} ist aber schon der Anteil.")
@@ -297,19 +300,21 @@ object Slips {
                     add((a + b) * BigDecimal(2), "Das ist der Umfang. Für die Fläche rechnest du mal.")
                     add(a + b, "Das ist ${show(a)} + ${show(b)}. Für die Fläche rechnest du mal.")
                 } else {
-                    add(a * b, "Das ist die Fläche. Der Umfang geht außen herum.")
                     add(a + b, "Das sind erst zwei Seiten. Es gibt vier.")
+                    add(a * b, "Das ist die Fläche. Der Umfang geht außen herum.")
                 }
             }
             if (level == 4) place("Die Ziffern stimmen. Bei Flächen ist aber jeder Schritt mal 100 oder durch 100.")
             if (level == 5 && n.size == 2) {
                 val (all, one) = n
                 if ("Umfang" in q) {
+                    divide(all, BigDecimal(2))?.let { add(it, "Das sind Länge und Breite zusammen. Zieh noch die Seite ab, die du kennst.") }
                     add(all - one, "Das sind noch drei Seiten zusammen.")
                     add(all - one - one, "Das sind zwei Seiten zusammen. Gefragt ist nur eine.")
                     divide(all, one)?.let { add(it, "Teilen passt bei der Fläche. Hier geht es um den Umfang.") }
                 } else add(all - one, "Fläche heißt Länge mal Breite. Du musst also teilen.")
             }
+            if (level == 5 && n.size == 1 && "Umfang" in q) divide(n[0], BigDecimal(2))?.let { add(it, "Das sind zwei Seiten zusammen. Gefragt ist nur eine.") }
             if (level == 6 && n.size == 2) {
                 val (a, b) = n
                 if ("m²" in q) add((a + b) * BigDecimal(2), "Das ist der Umfang. Gefragt ist die Fläche.")
@@ -327,19 +332,25 @@ object Slips {
                 val volume = w * d * h
                 val half = w * d + w * h + d * h
                 if (level == 4) {
-                    add(volume, "Das ist das Volumen. Die Oberfläche besteht aus 6 Flächen.")
                     add(half, "Das sind erst 3 Flächen. Jede gibt es zweimal.")
+                    add(volume, "Das ist das Volumen. Die Oberfläche besteht aus 6 Flächen.")
                 } else {
                     add(2 * half, "Das ist die Oberfläche. Für das Volumen rechnest du Länge mal Breite mal Höhe.")
-                    add(w + d + h, "Das ist $w + $d + $h. Für das Volumen rechnest du mal.")
                     add(w * d, "Das ist nur eine Schicht. Es gibt $h davon.")
+                    add(w + d + h, "Das ist $w + $d + $h. Für das Volumen rechnest du mal.")
                 }
             }
             if (level == 3 && n.size == 1) {
                 val a = n[0]
-                add(a * BigDecimal(3), "Das ist 3 mal ${show(a)}. Beim Würfel rechnest du Kante mal Kante mal Kante.")
-                add(a * a, "Das ist erst eine Fläche. Nimm sie noch mal ${show(a)}.")
-                add(a * a * BigDecimal(6), "Das ist die Oberfläche. Gefragt ist das Volumen.")
+                if ("Oberfläche" in q) {
+                    add(a * a, "Das ist erst eine Fläche. Der Würfel hat 6.")
+                    add(a * a * BigDecimal(4), "Das sind erst 4 Flächen. Der Würfel hat 6.")
+                    add(a * a * a, "Das ist das Volumen. Gefragt ist die Oberfläche.")
+                } else {
+                    add(a * a, "Das ist erst eine Fläche. Nimm sie noch mal ${show(a)}.")
+                    add(a * BigDecimal(3), "Das ist 3 mal ${show(a)}. Beim Würfel rechnest du Kante mal Kante mal Kante.")
+                    add(a * a * BigDecimal(6), "Das ist die Oberfläche. Gefragt ist das Volumen.")
+                }
             }
             if (level == 5) place(if (n[0].compareTo(SchoolTask.number(task.answer)) == 0) "Die Ziffern stimmen. Schau die Einheiten an: Beide sind genau gleich groß."
                 else "Die Ziffern stimmen. Bei Raummaßen ist aber jeder Schritt mal 1000 oder durch 1000.")
