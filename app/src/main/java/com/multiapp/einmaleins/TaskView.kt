@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Space
 import com.multiapp.einmaleins.Ui.Font
 import com.multiapp.einmaleins.Ui.card
 import com.multiapp.einmaleins.Ui.dp
@@ -265,4 +266,21 @@ fun Context.deleteKey(onKey: () -> Unit): LinearLayout = pressable(Ui.TRACK, 0xF
 fun Context.doneKey(onKey: () -> Unit): LinearLayout = pressable(Ui.GREEN, Ui.GREEN_EDGE, 20) { onKey() }.apply {
     setPadding(0, 0, 0, dp(6))
     addView(text("Fertig", 22f, Font.TITLE, Ui.WHITE))
+}
+
+/** Zahlentastatur für ganze Zahlen; [input] ist die Eingabe bis jetzt, „Fertig“ wirkt erst mit einer Zahl. */
+fun Context.numberPad(input: () -> String, onInput: (String) -> Unit, onDone: () -> Unit): LinearLayout = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    val keys = listOf("1", "2", "3", "⌫", "4", "5", "6", "", "7", "8", "9", "0").map { key ->
+        when (key) {
+            "⌫" -> deleteKey { onInput(input().dropLast(1)) }
+            "" -> Space(context)
+            else -> pressable(Ui.WHITE, Ui.LINE, 20) { if (input().length < 4) onInput(input() + key) }.apply {
+                setPadding(0, 0, 0, dp(6))
+                addView(text(key, 30f, Font.TITLE))
+            }
+        }
+    }
+    addView(grid(4, keys, 10, 8, cellHeightDp = 56), fullWidth(0))
+    addView(doneKey { if (input().isNotEmpty()) onDone() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply { topMargin = dp(10) })
 }

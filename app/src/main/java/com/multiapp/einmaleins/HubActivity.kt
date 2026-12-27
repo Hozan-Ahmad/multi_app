@@ -67,6 +67,7 @@ class HubActivity : Activity() {
         if (calm) root.addView(examCard(progress.exam(), today), fullWidth(22))
         root.addView(goalCard(goal.roundsOn(today), goal.line(today)), fullWidth(if (calm) 16 else 22))
         if (!calm) root.addView(treasureCard("Schatzkarte", progress.treasureMap().line(), play = false), fullWidth(16))
+        root.addView(riddleCard(progress), fullWidth(16))
         val album = Worlds.album(profile.grade) { progress.stickers(it) }
         val stickers = if (album.isEmpty()) null else stickerCard(album, album.count { progress.stickers(it.op) > 0 })
         if (!calm && stickers != null) root.addView(stickers, fullWidth(16))

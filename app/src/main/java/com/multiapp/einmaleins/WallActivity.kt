@@ -16,7 +16,6 @@ import com.multiapp.einmaleins.Ui.column
 import com.multiapp.einmaleins.Ui.dp
 import com.multiapp.einmaleins.Ui.fullWidth
 import com.multiapp.einmaleins.Ui.goalCard
-import com.multiapp.einmaleins.Ui.grid
 import com.multiapp.einmaleins.Ui.icon
 import com.multiapp.einmaleins.Ui.iconButton
 import com.multiapp.einmaleins.Ui.op
@@ -174,21 +173,7 @@ class WallActivity : Activity() {
         }
     }
 
-    private fun keypad(g: Running) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        val keys = listOf("1", "2", "3", "⌫", "4", "5", "6", "", "7", "8", "9", "0").map { key ->
-            when (key) {
-                "⌫" -> deleteKey { type(g, input.dropLast(1)) }
-                "" -> Space(context)
-                else -> pressable(Ui.WHITE, Ui.LINE, 20) { if (input.length < 4) type(g, input + key) }.apply {
-                    setPadding(0, 0, 0, dp(6))
-                    addView(text(key, 30f, Font.TITLE))
-                }
-            }
-        }
-        addView(grid(4, keys, 10, 8, cellHeightDp = 56), fullWidth(0))
-        addView(doneKey { if (input.isNotEmpty()) check(g) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply { topMargin = dp(10) })
-    }
+    private fun keypad(g: Running) = numberPad({ input }, { type(g, it) }) { check(g) }
 
     private fun type(g: Running, text: String) {
         input = text
